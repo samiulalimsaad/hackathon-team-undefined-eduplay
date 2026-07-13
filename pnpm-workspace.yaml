@@ -1,2 +1,9 @@
 packages:
   - "apps/*"
+  - "packages/*"
+
+# Force a single mongodb version across mongoose + better-auth so the native
+# `Db` type passed to better-auth's mongodbAdapter matches (avoids the
+# dual-package type conflict between mongoose's bundled mongodb and better-auth's).
+overrides:
+  mongodb: "6.20.0"

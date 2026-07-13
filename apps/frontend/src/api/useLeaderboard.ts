@@ -1,0 +1,16 @@
+import useSWR from 'swr'
+import { fetcher } from './client'
+
+export interface LeaderboardEntry {
+  userId: string
+  score: number
+}
+
+export interface LeaderboardResponse {
+  leaderboard: LeaderboardEntry[]
+}
+
+/** Fetch the global leaderboard. */
+export function useLeaderboard() {
+  return useSWR<LeaderboardResponse>('/api/leaderboard', fetcher)
+}

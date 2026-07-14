@@ -2,10 +2,10 @@ import { Router } from "express";
 import {
   TopicModel,
   SubtopicModel,
-  GameModel,
   UserProgressModel,
 } from "../models/index.js";
 import { requireUser } from "../lib/session.js";
+import { ENGINE_CATEGORIES, ENGINES, type Engine } from "@eduplay/schemas";
 
 export const topicsRouter = Router();
 
@@ -21,16 +21,21 @@ topicsRouter.get("/", async (req, res) => {
     const subtopics = await SubtopicModel.find({ topicId: { $in: topicIds } })
       .sort({ order: 1 })
       .lean();
-    const subtopicIds = subtopics.map((s) => s._id);
 
-    // engine per subtopic (null when no game exists yet).
-    const games = await GameModel.find(
-      { subtopicId: { $in: subtopicIds } },
-      { subtopicId: 1, engine: 1 },
-    ).lean();
-    const engineBySubtopic = new Map<string, string>(
-      games.map((g: any) => [String(g.subtopicId), g.engine as string]),
-    );
+    // The engine is chosen per play from prefs, so a subtopic advertises its
+    // category set (union of its valid engines' categories) instead of one engine.
+    const categoriesFor = (validEngines?: string[]): string[] => {
+      const engines = (validEngines?.length
+        ? validEngines
+        : [...ENGINES]) as string[];
+      const cats = new Set<string>();
+      for (const e of engines) {
+        if ((ENGINES as readonly string[]).includes(e)) {
+          for (const c of ENGINE_CATEGORIES[e as Engine]) cats.add(c);
+        }
+      }
+      return [...cats];
+    };
 
     // This user's progress, keyed by subtopic.
     const progress = await UserProgressModel.find({ userId: user.id }).lean();
@@ -71,7 +76,7 @@ topicsRouter.get("/", async (req, res) => {
           id: String(s._id),
           name: s.name,
           order: s.order,
-          engine: engineBySubtopic.get(String(s._id)) ?? null,
+          categories: categoriesFor(s.validEngines),
           completed,
           bestScore,
           locked,

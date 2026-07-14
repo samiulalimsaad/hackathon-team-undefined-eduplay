@@ -43,7 +43,8 @@ export function TopicSelect() {
 
 function SubtopicCard({ subtopic }: { subtopic: Subtopic }) {
   const navigate = useNavigate()
-  const { id, name, engine, completed, bestScore, locked } = subtopic
+  const { id, name, categories, completed, bestScore, locked } = subtopic
+  const categoryLabel = categories.length ? categories.join(' · ') : 'Any style'
 
   const baseClass =
     'rounded-2xl border border-border bg-surface/40 p-5 text-left transition-colors'
@@ -61,7 +62,7 @@ function SubtopicCard({ subtopic }: { subtopic: Subtopic }) {
           </span>
         </div>
         <p className="mt-2 text-xs uppercase tracking-wide text-muted">
-          {engine ?? 'No engine'}
+          {categoryLabel}
         </p>
         <p className="mt-3 text-xs text-muted">Locked</p>
       </div>
@@ -85,7 +86,7 @@ function SubtopicCard({ subtopic }: { subtopic: Subtopic }) {
         )}
       </div>
       <p className="mt-2 text-xs uppercase tracking-wide text-accent">
-        {engine ?? 'No engine'}
+        {categoryLabel}
       </p>
       <p className="mt-3 text-xs text-muted">
         {completed ? `Best score: ${bestScore}` : 'Not started'}

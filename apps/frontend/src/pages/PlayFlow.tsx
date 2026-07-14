@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useSWRConfig } from 'swr'
-import { useGame } from '../api/useGame'
+import type { PreferencesOverride } from '@eduplay/schemas'
+import { startPlay } from '../api/usePlay'
+import { usePreferences } from '../api/usePreferences'
 import {
   submitScore,
   submitQuiz,
@@ -9,48 +11,70 @@ import {
 } from '../api/useScore'
 import { useGameStore } from '../store/gameStore'
 import { EngineRenderer } from '../components/games/EngineRenderer'
+import { PreferencesForm } from '../components/PreferencesForm'
 import { LearnCard } from '../components/LearnCard'
 import { Quiz } from '../components/Quiz'
 import { Reward } from '../components/Reward'
 
 /**
- * Orchestrates the play loop for one subtopic:
- * play -> learn -> quiz -> done, driven by the game store's phase machine.
+ * Orchestrates the personalized play loop for one subtopic:
+ * prestart -> generating -> play -> learn -> quiz -> done (error on failure),
+ * driven by the game store's phase machine. Content is generated per-play by
+ * POST /api/play/start; there is no cache or seeded fallback.
  */
 export function PlayFlow({ subtopicId }: { subtopicId: string }) {
   const navigate = useNavigate()
   const { mutate } = useSWRConfig()
-
-  const { data, error, isLoading } = useGame(subtopicId)
+  const { data: prefsData } = usePreferences()
 
   const phase = useGameStore((s) => s.phase)
+  const engine = useGameStore((s) => s.engine)
+  const contentJson = useGameStore((s) => s.contentJson)
+  const playId = useGameStore((s) => s.playId)
+  const errorMsg = useGameStore((s) => s.error)
   const scoreResponse = useGameStore((s) => s.scoreResponse)
   const setPhase = useGameStore((s) => s.setPhase)
   const setScoreResponse = useGameStore((s) => s.setScoreResponse)
-  const startGame = useGameStore((s) => s.startGame)
+  const beginPlay = useGameStore((s) => s.beginPlay)
+  const startGenerating = useGameStore((s) => s.startGenerating)
+  const setPlay = useGameStore((s) => s.setPlay)
+  const setError = useGameStore((s) => s.setError)
   const reset = useGameStore((s) => s.reset)
 
   const [submitting, setSubmitting] = useState(false)
   const [quizResult, setQuizResult] = useState<QuizResultResponse | null>(null)
 
-  const game = data?.game
-
-  // Start the game once, keyed on subtopic + loaded engine.
-  const startedKey = useRef<string | null>(null)
+  // Enter the prestart step once per subtopic.
+  const begunFor = useRef<string | null>(null)
   useEffect(() => {
-    if (!subtopicId || !game) return
-    const key = `${subtopicId}:${game.engine}`
-    if (startedKey.current === key) return
-    startedKey.current = key
-    startGame(subtopicId, game.engine)
+    if (!subtopicId || begunFor.current === subtopicId) return
+    begunFor.current = subtopicId
+    beginPlay(subtopicId)
     setQuizResult(null)
-  }, [subtopicId, game, startGame])
+  }, [subtopicId, beginPlay])
+
+  // Generate content; ignore stale responses if the subtopic changed mid-flight.
+  const generate = useCallback(
+    async (override?: PreferencesOverride) => {
+      const forSubtopic = subtopicId
+      startGenerating()
+      try {
+        const resp = await startPlay(forSubtopic, override)
+        if (begunFor.current !== forSubtopic) return // stale — user navigated away
+        setPlay(resp)
+      } catch (err) {
+        if (begunFor.current !== forSubtopic) return
+        setError(err instanceof Error ? err.message : 'Failed to generate game.')
+      }
+    },
+    [subtopicId, startGenerating, setPlay, setError],
+  )
 
   const handlePlayComplete = async (result: unknown) => {
-    if (!subtopicId) return
+    if (!playId) return
     setSubmitting(true)
     try {
-      const resp = await submitScore(subtopicId, result)
+      const resp = await submitScore(playId, result)
       setScoreResponse(resp)
       setPhase('learn')
     } finally {
@@ -80,62 +104,73 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
 
   const handleBackToTopics = () => {
     reset()
+    begunFor.current = null
     navigate({ to: '/' })
-  }
-
-  if (isLoading) {
-    return (
-      <p className="animate-pulse text-sm text-muted">Loading game…</p>
-    )
-  }
-
-  if (error || !game) {
-    return (
-      <div className="space-y-4">
-        <p className="rounded-lg border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-300">
-          Failed to load this game.
-        </p>
-        <button
-          type="button"
-          onClick={handleBackToTopics}
-          className="rounded-xl border border-border px-4 py-2 text-sm text-muted hover:bg-surface"
-        >
-          Back to topics
-        </button>
-      </div>
-    )
-  }
-
-  // Deep-linked into a post-play phase without a score response: restart at play.
-  if (phase !== 'play' && !scoreResponse) {
-    if (submitting) {
-      return (
-        <p className="animate-pulse text-sm text-muted">Scoring…</p>
-      )
-    }
-    return (
-      <div className="space-y-4">
-        <p className="text-sm text-muted">
-          Let's start this one from the top.
-        </p>
-        <button
-          type="button"
-          onClick={() => setPhase('play')}
-          className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-        >
-          Restart
-        </button>
-      </div>
-    )
   }
 
   return (
     <div className="mx-auto max-w-3xl">
-      {phase === 'play' && (
+      {phase === 'prestart' && (
+        <div className="space-y-6">
+          <div className="space-y-1">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground">
+              Tune this game
+            </h2>
+            <p className="text-sm text-muted">
+              Tweak the vibe for this round, or start with your saved
+              preferences.
+            </p>
+          </div>
+          <PreferencesForm
+            mode="override"
+            initial={prefsData?.preferences ?? undefined}
+            onSubmit={(prefs) => void generate(prefs)}
+            onSecondary={() => void generate()}
+            secondaryLabel="Use my defaults"
+          />
+        </div>
+      )}
+
+      {phase === 'generating' && (
+        <div className="flex flex-col items-center gap-3 py-16 text-center">
+          <span className="animate-pulse text-sm text-muted">
+            Crafting your game…
+          </span>
+          <p className="text-xs text-muted">
+            Personalizing content — this takes a few seconds.
+          </p>
+        </div>
+      )}
+
+      {phase === 'error' && (
+        <div className="space-y-4">
+          <p className="rounded-lg border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-300">
+            {errorMsg ?? 'Failed to generate this game.'}
+          </p>
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => void generate()}
+              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              onClick={handleBackToTopics}
+              className="rounded-xl border border-border px-4 py-2.5 text-sm text-muted hover:bg-surface"
+            >
+              Back to topics
+            </button>
+          </div>
+        </div>
+      )}
+
+      {phase === 'play' && engine && (
         <div className="space-y-4">
           <EngineRenderer
-            engine={game.engine}
-            contentJson={game.contentJson}
+            engine={engine}
+            contentJson={contentJson}
             onComplete={handlePlayComplete}
           />
           {submitting && (

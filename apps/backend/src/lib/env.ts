@@ -6,8 +6,9 @@ import { z } from "zod";
  * import `env` instead of reading `process.env` directly. Validation runs once
  * at first import; missing/invalid required vars throw early with a clear error.
  *
- * AI keys are for the OFFLINE seed script only and are optional so the server
- * (and the whole app) boots and runs with no AI key present.
+ * AI keys drive both the offline seed script AND the runtime /api/play/start
+ * personalized generation. Kept optional so the server boots with no key; the
+ * play route returns a clear 503 when it's unset rather than crashing at boot.
  */
 export const env = createEnv({
   server: {

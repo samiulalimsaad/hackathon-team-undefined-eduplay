@@ -20,6 +20,30 @@ export const ENGINE_SCHEMAS = {
   "bug-hunter": BugHunterSchema,
 } as const;
 
+/**
+ * Category taxonomy — a layer ABOVE engines. Each engine belongs to one or more
+ * player-facing categories (the kinds of games a user says they enjoy). User
+ * preferences pick categories; `selectEngine` maps those to a concrete engine.
+ * Additive metadata only — the frozen engine contract is untouched. Adding a
+ * category = extend CATEGORIES + tag engines in ENGINE_CATEGORIES.
+ */
+export const CATEGORIES = [
+  "puzzle",
+  "action",
+  "card",
+  "memory",
+  "logic",
+] as const;
+export type Category = (typeof CATEGORIES)[number];
+export const CategorySchema = z.enum(CATEGORIES);
+
+/** Engine -> the categories it satisfies. Drives preference-based selection. */
+export const ENGINE_CATEGORIES: Record<Engine, readonly Category[]> = {
+  "layout-match": ["puzzle", "logic"],
+  "code-assembler": ["puzzle", "logic"],
+  "bug-hunter": ["logic", "action"],
+} as const;
+
 /** Discriminated union of { engine, content } — the shape stored in games.contentJson. */
 export const GameContentSchema = z.discriminatedUnion("engine", [
   z.object({ engine: z.literal("layout-match"), content: LayoutMatchSchema }),

@@ -21,14 +21,15 @@ export interface ScoreResponse {
 }
 
 /**
- * Submit a raw game result for a subtopic. The `result` is the engine's raw
- * output (e.g. LayoutMatchResult) — NEVER a score; the server re-derives it.
+ * Submit a raw game result for a play session. The `result` is the engine's raw
+ * output (e.g. LayoutMatchResult) — NEVER a score; the server re-derives it
+ * against the session's generated content, identified by `playId`.
  */
 export function submitScore(
-  subtopicId: string,
+  playId: string,
   result: unknown,
 ): Promise<ScoreResponse> {
-  return postJson<ScoreResponse>('/api/score', { subtopicId, result })
+  return postJson<ScoreResponse>('/api/score', { playId, result })
 }
 
 export interface QuizResultResponse {

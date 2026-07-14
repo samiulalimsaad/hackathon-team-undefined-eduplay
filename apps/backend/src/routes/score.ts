@@ -1,11 +1,11 @@
 import { Router } from "express";
 import {
-  GameModel,
   LearnCardModel,
   QuizQuestionModel,
   ProfileModel,
   UserProgressModel,
   SubtopicModel,
+  GameSessionModel,
 } from "../models/index.js";
 import { requireUser } from "../lib/session.js";
 import { scoreResult, xpForScore } from "../lib/scoring.js";
@@ -16,23 +16,29 @@ import type { Engine } from "@eduplay/schemas";
 
 export const scoreRouter = Router();
 
-// POST /api/score  body: { subtopicId, result }
+// POST /api/score  body: { playId, result }
 scoreRouter.post("/score", async (req, res) => {
   try {
     const user = await requireUser(req);
     if (!user) return res.status(401).json({ error: "Unauthorized" });
 
-    const { subtopicId, result } = req.body ?? {};
-    if (!subtopicId) {
-      return res.status(400).json({ error: "subtopicId required" });
+    const { playId, result } = req.body ?? {};
+    if (!playId) {
+      return res.status(400).json({ error: "playId required" });
     }
 
-    const game = await GameModel.findOne({ subtopicId }).lean();
-    if (!game) return res.status(404).json({ error: "No game for subtopic" });
+    // Score against THIS play's generated content (ownership-checked so a
+    // playId can't be replayed against another user's session).
+    const session = await GameSessionModel.findOne({
+      _id: playId,
+      userId: user.id,
+    }).lean();
+    if (!session) return res.status(404).json({ error: "Play session not found" });
+    const subtopicId = String(session.subtopicId);
 
     const outcome = scoreResult(
-      game.engine as Engine,
-      game.contentJson,
+      session.engine as Engine,
+      session.contentJson,
       result,
     );
 
@@ -93,6 +99,12 @@ scoreRouter.post("/score", async (req, res) => {
 
       newBadges = await awardBadges(user.id, { firstWin, topicComplete });
     }
+
+    // Mark the play consumed (idempotent for replays of the same request).
+    await GameSessionModel.updateOne(
+      { _id: playId },
+      { $set: { status: "scored" } },
+    );
 
     const learnCardDoc = await LearnCardModel.findOne({ subtopicId }).lean();
     const quizDocs = await QuizQuestionModel.find({ subtopicId }).lean();

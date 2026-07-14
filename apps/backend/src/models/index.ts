@@ -7,3 +7,5 @@ export * from "./profile.js";
 export * from "./userProgress.js";
 export * from "./badge.js";
 export * from "./userBadge.js";
+export * from "./userPreferences.js";
+export * from "./gameSession.js";

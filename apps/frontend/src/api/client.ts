@@ -19,13 +19,24 @@ export const fetcher = <T>(url: string): Promise<T> =>
   })
 
 /** POST helper for submitting results/answers. Sends JSON + auth cookie. */
-export async function postJson<T>(url: string, body: unknown): Promise<T> {
+export async function postJson<T>(
+  url: string,
+  body: unknown,
+  method: 'POST' | 'PUT' = 'POST',
+): Promise<T> {
   const r = await fetch(url, {
-    method: 'POST',
+    method,
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
-  if (!r.ok) throw new Error(String(r.status))
+  if (!r.ok) {
+    // Surface the server's { error } message when present, else the status.
+    const msg = await r
+      .json()
+      .then((d: { error?: string }) => d?.error)
+      .catch(() => undefined)
+    throw new Error(msg ?? String(r.status))
+  }
   return r.json() as Promise<T>
 }

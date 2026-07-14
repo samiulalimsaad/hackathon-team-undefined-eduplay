@@ -5,7 +5,8 @@ export interface Subtopic {
   id: string
   name: string
   order: number
-  engine: string | null
+  /** Game categories this subtopic can present (engine is chosen per play). */
+  categories: string[]
   completed: boolean
   bestScore: number
   locked: boolean

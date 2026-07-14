@@ -2,6 +2,7 @@
 // Consumed by both the backend (seed script validate-before-insert, server-side
 // re-validation) and the frontend (validate-before-render).
 export * from "./engine.js";
+export * from "./preferences.js";
 export * from "./layoutMatch.js";
 export * from "./codeAssembler.js";
 export * from "./bugHunter.js";

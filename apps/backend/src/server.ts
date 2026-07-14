@@ -11,6 +11,8 @@ import { quizRouter } from "./routes/quiz.js";
 import { leaderboardRouter } from "./routes/leaderboard.js";
 import { topicsRouter } from "./routes/topics.js";
 import { meRouter } from "./routes/me.js";
+import { preferencesRouter } from "./routes/preferences.js";
+import { playRouter } from "./routes/play.js";
 
 async function main() {
   const app = express();
@@ -33,6 +35,8 @@ async function main() {
   app.use("/api/leaderboard", leaderboardRouter);
   app.use("/api/topics", topicsRouter);
   app.use("/api/me", meRouter);
+  app.use("/api/preferences", preferencesRouter);
+  app.use("/api/play", playRouter);
 
   await connectDb();
 

@@ -1,9 +1,9 @@
 import type { ContentProvider } from "./provider.js";
 import { AnthropicProvider } from "./anthropic.js";
-import { env } from "../../src/lib/env.js";
+import { env } from "../env.js";
 
 /**
- * Resolve the configured content provider. OFFLINE ONLY.
+ * Resolve the configured content provider.
  *
  * To add another provider later, implement ContentProvider in its own file and
  * add a case here, e.g.:

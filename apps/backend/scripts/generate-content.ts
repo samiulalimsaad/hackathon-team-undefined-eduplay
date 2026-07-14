@@ -4,10 +4,10 @@
 // the frozen engine schema, and inserts a Game doc. Run with `pnpm db:seed`.
 // ============================================================================
 import "dotenv/config";
-import { ENGINE_SCHEMAS, type Engine } from "@eduplay/schemas";
+import { type Engine } from "@eduplay/schemas";
 import { connectDb } from "../src/lib/db.js";
 import { GameModel } from "../src/models/index.js";
-import { getProvider } from "./ai/index.js";
+import { generateValidated } from "../src/lib/ai/generateValidated.js";
 
 // Hardcoded example target for the skeleton. Real seeding would iterate over
 // subtopics loaded from the DB / a content plan.
@@ -21,43 +21,15 @@ const EXAMPLE = {
     "Return JSON matching the code-assembler content schema.",
 };
 
-const MAX_RETRIES = 3;
-
-async function generateValidated(
-  engine: Engine,
-  prompt: string,
-  quality: "bulk" | "high",
-): Promise<unknown> {
-  const provider = getProvider();
-  const schema = ENGINE_SCHEMAS[engine];
-  let lastError: unknown;
-
-  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-    const raw = await provider.generate(engine, prompt, { quality });
-    const parsed = schema.safeParse(raw);
-    if (parsed.success) return parsed.data;
-
-    lastError = parsed.error;
-    process.stderr.write(
-      `Attempt ${attempt}/${MAX_RETRIES} failed Zod validation; retrying.\n`,
-    );
-    // Re-prompt with the validation error appended so the model can self-correct.
-    prompt = `${prompt}\n\nPrevious attempt was invalid: ${JSON.stringify(
-      parsed.error.issues,
-    )}\nReturn corrected JSON.`;
-  }
-  throw new Error(
-    `Failed to generate valid ${engine} content after ${MAX_RETRIES} attempts: ${String(lastError)}`,
-  );
-}
-
 async function main() {
   await connectDb();
 
+  // Offline seed can afford more retries than the runtime play path.
   const contentJson = await generateValidated(
     EXAMPLE.engine,
     EXAMPLE.prompt,
     EXAMPLE.quality,
+    3,
   );
 
   const game = await GameModel.create({

@@ -1,0 +1,19 @@
+import type { Engine } from "@eduplay/schemas";
+import type { PromptBuilder } from "./types.js";
+import { buildLayoutMatchPrompt } from "./layoutMatch.js";
+import { buildCodeAssemblerPrompt } from "./codeAssembler.js";
+import { buildBugHunterPrompt } from "./bugHunter.js";
+
+/**
+ * Prompt-builder registry — parallels ENGINE_SCHEMAS. This is the backbone of
+ * the personalization system: to add a game engine you add (1) a content schema
+ * in @eduplay/schemas, (2) a React component + EngineRenderer case, (3) a
+ * prompt builder here. Nothing else in the generation pipeline changes.
+ */
+export const PROMPT_BUILDERS: Record<Engine, PromptBuilder> = {
+  "layout-match": buildLayoutMatchPrompt,
+  "code-assembler": buildCodeAssemblerPrompt,
+  "bug-hunter": buildBugHunterPrompt,
+};
+
+export type { PromptBuilder, PromptContext } from "./types.js";

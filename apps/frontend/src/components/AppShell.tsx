@@ -1,6 +1,13 @@
-import { Link, Outlet, useNavigate } from '@tanstack/react-router'
+import {
+  Link,
+  Navigate,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from '@tanstack/react-router'
 import { authClient } from '../api/client'
 import { useProfile } from '../api/useProfile'
+import { usePreferences } from '../api/usePreferences'
 import { useThemeStore } from '../store/themeStore'
 
 /**
@@ -9,12 +16,21 @@ import { useThemeStore } from '../store/themeStore'
  */
 export function AppShell() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { data: profile } = useProfile()
+  const { data: prefs, isLoading: prefsLoading } = usePreferences()
   const theme = useThemeStore((s) => s.theme)
   const toggleTheme = useThemeStore((s) => s.toggle)
 
   const level = profile?.user.level
   const xp = profile?.user.xp
+
+  // Gate the app behind onboarding: until preferences are saved, force the
+  // onboarding route (but never redirect away from onboarding itself).
+  const onOnboarding = location.pathname === '/onboarding'
+  if (!prefsLoading && prefs && !prefs.onboarded && !onOnboarding) {
+    return <Navigate to="/onboarding" replace />
+  }
 
   async function handleSignOut() {
     await authClient.signOut()
@@ -50,6 +66,13 @@ export function AppShell() {
               activeProps={{ className: navActive }}
             >
               Leaderboard
+            </Link>
+            <Link
+              to="/settings"
+              className={navBase}
+              activeProps={{ className: navActive }}
+            >
+              Settings
             </Link>
           </nav>
           <div className="ml-auto flex items-center gap-3">

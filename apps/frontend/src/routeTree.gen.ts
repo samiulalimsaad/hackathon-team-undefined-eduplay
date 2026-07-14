@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
+import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
+import { Route as AuthedOnboardingRouteImport } from './routes/_authed/onboarding'
 import { Route as AuthedLeaderboardRouteImport } from './routes/_authed/leaderboard'
 import { Route as AuthedPlaySubtopicIdRouteImport } from './routes/_authed/play.$subtopicId'
 
@@ -29,6 +31,16 @@ const AuthedIndexRoute = AuthedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedOnboardingRoute = AuthedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedLeaderboardRoute = AuthedLeaderboardRouteImport.update({
   id: '/leaderboard',
   path: '/leaderboard',
@@ -44,11 +56,15 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
   '/leaderboard': typeof AuthedLeaderboardRoute
+  '/onboarding': typeof AuthedOnboardingRoute
+  '/settings': typeof AuthedSettingsRoute
   '/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/leaderboard': typeof AuthedLeaderboardRoute
+  '/onboarding': typeof AuthedOnboardingRoute
+  '/settings': typeof AuthedSettingsRoute
   '/': typeof AuthedIndexRoute
   '/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
 }
@@ -57,19 +73,35 @@ export interface FileRoutesById {
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
   '/_authed/leaderboard': typeof AuthedLeaderboardRoute
+  '/_authed/onboarding': typeof AuthedOnboardingRoute
+  '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/leaderboard' | '/play/$subtopicId'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/leaderboard'
+    | '/onboarding'
+    | '/settings'
+    | '/play/$subtopicId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/leaderboard' | '/' | '/play/$subtopicId'
+  to:
+    | '/login'
+    | '/leaderboard'
+    | '/onboarding'
+    | '/settings'
+    | '/'
+    | '/play/$subtopicId'
   id:
     | '__root__'
     | '/_authed'
     | '/login'
     | '/_authed/leaderboard'
+    | '/_authed/onboarding'
+    | '/_authed/settings'
     | '/_authed/'
     | '/_authed/play/$subtopicId'
   fileRoutesById: FileRoutesById
@@ -102,6 +134,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/settings': {
+      id: '/_authed/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthedSettingsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/onboarding': {
+      id: '/_authed/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthedOnboardingRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/leaderboard': {
       id: '/_authed/leaderboard'
       path: '/leaderboard'
@@ -121,12 +167,16 @@ declare module '@tanstack/react-router' {
 
 interface AuthedRouteChildren {
   AuthedLeaderboardRoute: typeof AuthedLeaderboardRoute
+  AuthedOnboardingRoute: typeof AuthedOnboardingRoute
+  AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedPlaySubtopicIdRoute: typeof AuthedPlaySubtopicIdRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedLeaderboardRoute: AuthedLeaderboardRoute,
+  AuthedOnboardingRoute: AuthedOnboardingRoute,
+  AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedPlaySubtopicIdRoute: AuthedPlaySubtopicIdRoute,
 }

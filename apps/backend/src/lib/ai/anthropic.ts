@@ -1,15 +1,17 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Engine } from "@eduplay/schemas";
 import type { ContentProvider } from "./provider.js";
-import { env } from "../../src/lib/env.js";
+import { env } from "../env.js";
 
-// THE ONLY file that imports @anthropic-ai/sdk. Offline seed use only.
+// THE ONLY file that imports @anthropic-ai/sdk.
 export class AnthropicProvider implements ContentProvider {
   private client: Anthropic;
 
   constructor() {
     this.client = new Anthropic({
       apiKey: env.ANTHROPIC_API_KEY,
+      // Cap the request so a slow generation can't hang the play-start route.
+      timeout: 60_000,
     });
   }
 

@@ -1,9 +1,23 @@
 import { postJson } from './client'
 
+export interface Badge {
+  name: string
+  criteria: string
+}
+
+export interface QuizQuestion {
+  _id: string
+  question: string
+  options: string[]
+}
+
 /** Server's response after scoring a submission (server computes the score). */
 export interface ScoreResponse {
   score: number
-  xp: number
+  correct: boolean
+  learnCard: string | null
+  quiz: QuizQuestion[]
+  newBadges: Badge[]
 }
 
 /**
@@ -18,15 +32,16 @@ export function submitScore(
 }
 
 export interface QuizResultResponse {
-  correct: number
+  correctCount: number
   total: number
-  xp: number
+  xpAwarded: number
+  newBadges: Badge[]
 }
 
 /** Submit quiz answers for a subtopic. Server grades them. */
 export function submitQuiz(
   subtopicId: string,
-  answers: unknown,
+  answers: number[],
 ): Promise<QuizResultResponse> {
   return postJson<QuizResultResponse>('/api/quiz-result', {
     subtopicId,

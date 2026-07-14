@@ -33,7 +33,7 @@ export function BugHunter({ content, onComplete }: GameProps<BugHunterContent>) 
               className={`w-full rounded-md px-3 py-2 text-left font-mono text-sm ${
                 pickedLineId === line.id
                   ? 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-500'
-                  : 'bg-slate-950 text-slate-100 hover:bg-slate-800'
+                  : 'bg-background text-foreground hover:bg-surface-2'
               }`}
             >
               {line.code}

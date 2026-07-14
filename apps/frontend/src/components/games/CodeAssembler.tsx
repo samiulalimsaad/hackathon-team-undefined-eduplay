@@ -42,8 +42,8 @@ function SortableRow({ line }: { line: ShuffledLine }) {
       style={style}
       {...attributes}
       {...listeners}
-      className={`cursor-grab select-none rounded-md border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 active:cursor-grabbing ${
-        isDragging ? 'opacity-60 ring-1 ring-indigo-500' : ''
+      className={`cursor-grab select-none rounded-md border border-border bg-background px-3 py-2 font-mono text-sm text-foreground active:cursor-grabbing ${
+        isDragging ? 'opacity-60 ring-1 ring-primary' : ''
       }`}
     >
       {line.code}

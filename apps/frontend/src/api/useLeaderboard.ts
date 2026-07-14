@@ -4,6 +4,7 @@ import { fetcher } from './client'
 export interface LeaderboardEntry {
   userId: string
   score: number
+  level: number
 }
 
 export interface LeaderboardResponse {

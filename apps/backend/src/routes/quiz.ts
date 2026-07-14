@@ -2,6 +2,8 @@ import { Router } from "express";
 import { QuizQuestionModel, ProfileModel } from "../models/index.js";
 import { requireUser } from "../lib/session.js";
 import { getLeaderboard } from "../lib/leaderboard.js";
+import { levelForXp } from "../lib/leveling.js";
+import { awardBadges, type AwardedBadge } from "../lib/badges.js";
 
 const XP_PER_CORRECT = 5;
 
@@ -38,14 +40,27 @@ quizRouter.post("/quiz-result", async (req, res) => {
         { $inc: { xp: xpAwarded } },
         { upsert: true, new: true },
       ).lean();
+      // Keep level in sync with the new XP total.
+      await ProfileModel.updateOne(
+        { userId: user.id },
+        { $set: { level: levelForXp(profile?.xp ?? xpAwarded) } },
+      );
       const leaderboard = await getLeaderboard();
       await leaderboard.setScore(user.id, profile?.xp ?? xpAwarded);
+    }
+
+    const perfectQuiz =
+      correctCount === questions.length && questions.length > 0;
+    let newBadges: AwardedBadge[] = [];
+    if (perfectQuiz) {
+      newBadges = await awardBadges(user.id, { perfectQuiz });
     }
 
     return res.json({
       correctCount,
       total: questions.length,
       xpAwarded,
+      newBadges,
     });
   } catch (error) {
     return res.status(500).json({ error: String(error) });

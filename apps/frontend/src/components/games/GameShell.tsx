@@ -28,9 +28,9 @@ export function GameShell({
   canSubmit = true,
 }: GameShellProps) {
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-6">
+    <div className="rounded-2xl border border-border bg-surface/40 p-6">
       {title && (
-        <h2 className="mb-4 text-lg font-medium text-slate-100">{title}</h2>
+        <h2 className="mb-4 text-lg font-medium text-foreground">{title}</h2>
       )}
       <div className="mb-6">{children}</div>
       <div className="flex justify-end">
@@ -38,7 +38,7 @@ export function GameShell({
           type="button"
           onClick={onSubmit}
           disabled={!canSubmit}
-          className="rounded-xl bg-indigo-500 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-400 active:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-xl bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary active:bg-primary disabled:cursor-not-allowed disabled:opacity-40"
         >
           Submit
         </button>

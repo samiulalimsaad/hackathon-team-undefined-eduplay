@@ -9,7 +9,8 @@
     "start": "node dist/server.js",
     "lint": "tsc -p tsconfig.json --noEmit",
     "check-types": "tsc -p tsconfig.json --noEmit",
-    "db:seed": "tsx scripts/generate-content.ts"
+    "db:seed": "tsx scripts/generate-content.ts",
+    "db:seed:fixtures": "tsx scripts/seed-fixtures.ts"
   },
   "dependencies": {
     "@eduplay/schemas": "workspace:*",

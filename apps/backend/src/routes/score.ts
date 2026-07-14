@@ -5,10 +5,13 @@ import {
   QuizQuestionModel,
   ProfileModel,
   UserProgressModel,
+  SubtopicModel,
 } from "../models/index.js";
 import { requireUser } from "../lib/session.js";
 import { scoreResult, xpForScore } from "../lib/scoring.js";
 import { getLeaderboard } from "../lib/leaderboard.js";
+import { levelForXp } from "../lib/leveling.js";
+import { awardBadges, type AwardedBadge } from "../lib/badges.js";
 import type { Engine } from "@eduplay/schemas";
 
 export const scoreRouter = Router();
@@ -33,6 +36,8 @@ scoreRouter.post("/score", async (req, res) => {
       result,
     );
 
+    let newBadges: AwardedBadge[] = [];
+
     if (outcome.valid) {
       const xp = xpForScore(outcome.score);
       // Profile.xp is authoritative: increment it once, then mirror the new
@@ -43,8 +48,21 @@ scoreRouter.post("/score", async (req, res) => {
         { $inc: { xp } },
         { upsert: true, new: true },
       ).lean();
+      // Keep level in sync with the new XP total.
+      await ProfileModel.updateOne(
+        { userId: user.id },
+        { $set: { level: levelForXp(profile?.xp ?? xp) } },
+      );
       const leaderboard = await getLeaderboard();
       await leaderboard.setScore(user.id, profile?.xp ?? xp);
+
+      // firstWin: the user had zero completed subtopics BEFORE this submission.
+      const completedBefore = await UserProgressModel.countDocuments({
+        userId: user.id,
+        completed: true,
+      });
+      const firstWin = completedBefore === 0;
+
       await UserProgressModel.updateOne(
         { userId: user.id, subtopicId },
         {
@@ -53,7 +71,27 @@ scoreRouter.post("/score", async (req, res) => {
         },
         { upsert: true },
       );
-      // TODO next session: badge awarding
+
+      // topicComplete: after this win, all subtopics of THIS subtopic's topic
+      // are completed by the user.
+      let topicComplete = false;
+      const subtopic = await SubtopicModel.findById(subtopicId).lean();
+      if (subtopic) {
+        const topicSubtopics = await SubtopicModel.find(
+          { topicId: subtopic.topicId },
+          { _id: 1 },
+        ).lean();
+        const completedInTopic = await UserProgressModel.countDocuments({
+          userId: user.id,
+          completed: true,
+          subtopicId: { $in: topicSubtopics.map((s: any) => s._id) },
+        });
+        topicComplete =
+          topicSubtopics.length > 0 &&
+          completedInTopic === topicSubtopics.length;
+      }
+
+      newBadges = await awardBadges(user.id, { firstWin, topicComplete });
     }
 
     const learnCardDoc = await LearnCardModel.findOne({ subtopicId }).lean();
@@ -70,6 +108,7 @@ scoreRouter.post("/score", async (req, res) => {
       correct: outcome.correct,
       learnCard: learnCardDoc?.markdown ?? null,
       quiz,
+      newBadges,
     });
   } catch (error) {
     return res.status(500).json({ error: String(error) });

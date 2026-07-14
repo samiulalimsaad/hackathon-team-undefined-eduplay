@@ -41,7 +41,7 @@ function Boxes({ boxes }: { boxes: LayoutBox[] }) {
       {boxes.map((box) => (
         <div
           key={box.id}
-          className="flex h-12 w-12 items-center justify-center rounded-md text-xs font-medium text-white"
+          className="flex h-12 w-12 items-center justify-center rounded-md text-xs font-medium text-primary-foreground"
           style={{ backgroundColor: box.color ?? '#6366f1' }}
         >
           {box.label ?? box.id}
@@ -73,11 +73,11 @@ export function LayoutMatch({
       <div className="grid gap-6 md:grid-cols-2">
         {/* Target preview */}
         <div>
-          <p className="mb-2 text-xs uppercase tracking-wide text-slate-400">
+          <p className="mb-2 text-xs uppercase tracking-wide text-muted">
             Target
           </p>
           <div
-            className="min-h-32 rounded-lg border border-slate-700 bg-slate-950 p-3"
+            className="min-h-32 rounded-lg border border-border bg-background p-3"
             style={toCss(content.target.style)}
           >
             <Boxes boxes={content.boxes} />
@@ -86,11 +86,11 @@ export function LayoutMatch({
 
         {/* Player's live container */}
         <div>
-          <p className="mb-2 text-xs uppercase tracking-wide text-slate-400">
+          <p className="mb-2 text-xs uppercase tracking-wide text-muted">
             Your layout
           </p>
           <div
-            className="min-h-32 rounded-lg border border-indigo-700/60 bg-slate-950 p-3"
+            className="min-h-32 rounded-lg border border-primary/60 bg-background p-3"
             style={toCss(chosen)}
           >
             <Boxes boxes={content.boxes} />
@@ -102,9 +102,9 @@ export function LayoutMatch({
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {content.allowedProps.map((ap) => (
           <label key={ap.prop} className="flex flex-col gap-1 text-sm">
-            <span className="font-mono text-xs text-slate-400">{ap.prop}</span>
+            <span className="font-mono text-xs text-muted">{ap.prop}</span>
             <select
-              className="rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 focus:border-indigo-500 focus:outline-none"
+              className="rounded-md border border-border bg-surface px-3 py-2 text-foreground focus:border-primary focus:outline-none"
               value={chosen[ap.prop] ?? ''}
               onChange={(e) => setProp(ap.prop, e.target.value)}
             >

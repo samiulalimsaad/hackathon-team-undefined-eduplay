@@ -2,6 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --background: 255 255 255;
+  --surface: 241 245 249;
+  --surface-2: 226 232 240;
+  --foreground: 15 23 42;
+  --muted: 100 116 139;
+  --border: 226 232 240;
+  --primary: 79 70 229;
+  --primary-foreground: 255 255 255;
+  --accent: 79 70 229;
+  --success: 5 150 105;
+}
+
+.dark {
+  --background: 2 6 23;
+  --surface: 15 23 42;
+  --surface-2: 30 41 59;
+  --foreground: 241 245 249;
+  --muted: 148 163 184;
+  --border: 30 41 59;
+  --primary: 79 70 229;
+  --primary-foreground: 255 255 255;
+  --accent: 165 180 252;
+  --success: 110 231 183;
+}
+
 html,
 body,
 #root {

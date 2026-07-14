@@ -7,11 +7,12 @@ import { env } from "./env.js";
 const db = await getRawDb();
 
 export const auth = betterAuth({
-  database: mongodbAdapter(db),
-  emailAndPassword: { enabled: true },
-  baseURL: env.BETTER_AUTH_URL,
-  secret: env.BETTER_AUTH_SECRET,
-  trustedOrigins: ["http://localhost:5173"],
+    database: mongodbAdapter(db),
+    emailAndPassword: { enabled: true },
+    baseURL: env.BETTER_AUTH_URL,
+    secret: env.BETTER_AUTH_SECRET,
+    // Vite dev server; falls back to 5174 when 5173 is already in use.
+    trustedOrigins: ["http://localhost:5173"],
 });
 
 export type Session = typeof auth.$Infer.Session;

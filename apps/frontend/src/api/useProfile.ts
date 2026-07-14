@@ -6,10 +6,17 @@ export interface ProfileUser {
   name?: string
   email?: string
   xp: number
+  level: number
+}
+
+export interface ProfileBadge {
+  name: string
+  criteria: string
 }
 
 export interface ProfileResponse {
   user: ProfileUser
+  badges: ProfileBadge[]
 }
 
 /**

@@ -1,24 +1,39 @@
 // ============================================================================
 // OFFLINE FIXTURES SEED — no AI, no network. Wipes the content collections and
 // inserts a hand-authored, beginner-appropriate slice of EduPlay content so the
-// app has real data to render locally. Game contentJson is validated against the
-// frozen engine schemas before insert. Run with `pnpm db:seed:fixtures`.
+// app has real data to render locally.
+//
+// Content is stored as the metadata/content SPLIT: each game is a searchable
+// GameMetadata doc pointing (contentRef) at a heavy GameContent doc that holds a
+// universal envelope. Inner content is validated against the frozen engine schema
+// before it is wrapped. Run with `pnpm db:seed:fixtures`.
 // ============================================================================
 import "dotenv/config";
-import { ENGINE_SCHEMAS, type Engine } from "@eduplay/schemas";
+import { ENGINE_SCHEMAS, makeEnvelope, type Engine } from "@eduplay/schemas";
 import { connectDb } from "../src/lib/db.js";
 import {
   TopicModel,
   SubtopicModel,
   GameModel,
+  GameMetadataModel,
+  GameContentModel,
   LearnCardModel,
   QuizQuestionModel,
   BadgeModel,
 } from "../src/models/index.js";
 
+type Difficulty = "easy" | "medium" | "hard";
+
 /** Validate contentJson against the frozen engine schema, throwing on mismatch. */
 function validateContent(engine: Engine, contentJson: unknown): unknown {
   return ENGINE_SCHEMAS[engine].parse(contentJson);
+}
+
+function slugify(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 // ---- Game content (authored offline, validated before insert) --------------
@@ -69,12 +84,49 @@ const BUILD_HTML_LIST = {
   correctOrder: ["l1", "l2", "l3", "l4"],
 };
 
+const HTML_TAG_MEMORY = {
+  prompt: "Flip the cards and match each HTML tag to what it does.",
+  pairs: [
+    { id: "p1", a: "<a>", b: "Hyperlink" },
+    { id: "p2", a: "<img>", b: "Image" },
+    { id: "p3", a: "<ul>", b: "Unordered list" },
+    { id: "p4", a: "<p>", b: "Paragraph" },
+  ],
+};
+
+const BOX_MODEL_CONNECT = {
+  prompt: "Connect each CSS property to the box-model space it controls.",
+  left: [
+    { id: "l1", label: "margin" },
+    { id: "l2", label: "padding" },
+    { id: "l3", label: "border" },
+  ],
+  right: [
+    { id: "r1", label: "Space outside the element" },
+    { id: "r2", label: "Space inside, around the content" },
+    { id: "r3", label: "The line around the padding" },
+  ],
+  solution: [
+    { leftId: "l1", rightId: "r1" },
+    { leftId: "l2", rightId: "r2" },
+    { leftId: "l3", rightId: "r3" },
+  ],
+};
+
 // ---- Fixture definitions ---------------------------------------------------
 
-const SUBTOPICS = [
-  { name: "Flexbox Centering", order: 0, engine: "layout-match" as Engine, content: FLEXBOX_CENTERING },
-  { name: "Flexbox Distribution", order: 1, engine: "layout-match" as Engine, content: FLEXBOX_DISTRIBUTION },
-  { name: "Build an HTML List", order: 2, engine: "code-assembler" as Engine, content: BUILD_HTML_LIST },
+const SUBTOPICS: Array<{
+  name: string;
+  order: number;
+  engine: Engine;
+  difficulty: Difficulty;
+  content: unknown;
+}> = [
+  { name: "Flexbox Centering", order: 0, engine: "layout-match", difficulty: "easy", content: FLEXBOX_CENTERING },
+  { name: "Flexbox Distribution", order: 1, engine: "layout-match", difficulty: "medium", content: FLEXBOX_DISTRIBUTION },
+  { name: "Build an HTML List", order: 2, engine: "code-assembler", difficulty: "easy", content: BUILD_HTML_LIST },
+  { name: "HTML Tag Match", order: 3, engine: "memory-match", difficulty: "easy", content: HTML_TAG_MEMORY },
+  { name: "The CSS Box Model", order: 4, engine: "match-connect", difficulty: "easy", content: BOX_MODEL_CONNECT },
 ];
 
 const LEARN_CARDS = [
@@ -127,6 +179,32 @@ Rules to remember:
 
 - Every \`<li>\` must live **inside** the \`<ul>\`.
 - Open tags come before their content; the closing \`</ul>\` comes last.`,
+  `## Common HTML tags
+
+HTML is built from **elements**, each written as a tag. A few you'll use constantly:
+
+- \`<a>\` — a **hyperlink** to another page or resource.
+- \`<img>\` — embeds an **image**.
+- \`<ul>\` — an **unordered (bulleted) list**.
+- \`<p>\` — a **paragraph** of text.
+
+Knowing what each tag *renders* is the first step to reading and writing HTML.`,
+  `## The CSS box model
+
+Every element is a box made of nested layers, from the inside out:
+
+1. **content** — the text/image itself.
+2. **padding** — space *inside* the box, around the content.
+3. **border** — a line wrapping the padding.
+4. **margin** — space *outside* the box, pushing other elements away.
+
+\`\`\`css
+.card {
+  padding: 16px;          /* inner breathing room */
+  border: 1px solid #ccc; /* the outline */
+  margin: 24px;           /* gap to neighbours */
+}
+\`\`\``,
 ];
 
 const QUIZ_QUESTIONS: Array<{
@@ -213,6 +291,53 @@ const QUIZ_QUESTIONS: Array<{
       explanation: "List items are only valid as direct children of a <ul> or <ol> container.",
     },
   ],
+  // HTML Tag Match
+  [
+    {
+      question: "Which tag creates a hyperlink?",
+      options: ["<link>", "<a>", "<href>", "<nav>"],
+      correctIndex: 1,
+      explanation: "<a> (anchor) creates a hyperlink; its href attribute sets the destination.",
+    },
+    {
+      question: "Which tag embeds an image?",
+      options: ["<img>", "<image>", "<picture>", "<src>"],
+      correctIndex: 0,
+      explanation: "<img> embeds an image; its src points to the file and alt describes it.",
+    },
+    {
+      question: "What does the <p> tag represent?",
+      options: ["A page", "A paragraph", "A panel", "A parameter"],
+      correctIndex: 1,
+      explanation: "<p> defines a paragraph of text.",
+    },
+  ],
+  // The CSS Box Model
+  [
+    {
+      question: "Which property adds space OUTSIDE an element, pushing neighbours away?",
+      options: ["padding", "border", "margin", "outline"],
+      correctIndex: 2,
+      explanation: "margin is the outermost layer — space between this box and others.",
+    },
+    {
+      question: "Which property adds space INSIDE the box, between the content and the border?",
+      options: ["margin", "padding", "gap", "inset"],
+      correctIndex: 1,
+      explanation: "padding is the inner space around the content, inside the border.",
+    },
+    {
+      question: "From innermost to outermost, the box-model order is…",
+      options: [
+        "content, padding, border, margin",
+        "margin, border, padding, content",
+        "content, border, padding, margin",
+        "padding, content, margin, border",
+      ],
+      correctIndex: 0,
+      explanation: "Content sits inside padding, wrapped by the border, with margin outside it all.",
+    },
+  ],
 ];
 
 const BADGES = [
@@ -228,7 +353,9 @@ async function main() {
   await Promise.all([
     TopicModel.deleteMany({}),
     SubtopicModel.deleteMany({}),
-    GameModel.deleteMany({}),
+    GameModel.deleteMany({}), // legacy collection (deprecated)
+    GameMetadataModel.deleteMany({}),
+    GameContentModel.deleteMany({}),
     LearnCardModel.deleteMany({}),
     QuizQuestionModel.deleteMany({}),
     BadgeModel.deleteMany({}),
@@ -245,19 +372,40 @@ async function main() {
   for (let i = 0; i < SUBTOPICS.length; i++) {
     const s = SUBTOPICS[i];
 
+    // Lock the subtopic to its authored engine so the play loop is deterministic.
     const subtopic = await SubtopicModel.create({
       topicId: topic._id,
       name: s.name,
       order: s.order,
+      validEngines: [s.engine],
     });
     subtopicCount++;
 
-    // Validate contentJson against the frozen engine schema BEFORE inserting.
-    const contentJson = validateContent(s.engine, s.content);
-    await GameModel.create({
-      subtopicId: subtopic._id,
+    // Validate inner content, wrap in a universal envelope, then store the
+    // metadata/content split (searchable meta -> heavy envelope via contentRef).
+    const content = validateContent(s.engine, s.content);
+    const envelope = makeEnvelope(s.engine, content, {
+      meta: { title: s.name },
+      rewards: { xp: 10 },
+      localization: { language: "en" },
+    });
+
+    const contentDoc = await GameContentModel.create({ envelopeJson: envelope });
+    await GameMetadataModel.create({
+      title: s.name,
+      slug: `${topic.slug}-${slugify(s.name)}`,
+      description: `A ${s.engine} game for "${s.name}".`,
       engine: s.engine,
-      contentJson,
+      topicId: topic._id,
+      subtopicId: subtopic._id,
+      difficulty: s.difficulty,
+      estimatedDuration: 60,
+      status: "published",
+      language: "en",
+      version: 1,
+      schemaVersion: envelope.schemaVersion,
+      aiModel: "authored",
+      contentRef: contentDoc._id,
     });
     gameCount++;
 
@@ -282,8 +430,9 @@ async function main() {
   await BadgeModel.insertMany(BADGES);
 
   process.stdout.write(
-    `Seeded fixtures: 1 topic, ${subtopicCount} subtopics, ${gameCount} games, ` +
-      `${learnCardCount} learn cards, ${quizCount} quiz questions, ${BADGES.length} badges.\n`,
+    `Seeded fixtures: 1 topic, ${subtopicCount} subtopics, ${gameCount} games ` +
+      `(metadata+content split), ${learnCardCount} learn cards, ${quizCount} quiz ` +
+      `questions, ${BADGES.length} badges.\n`,
   );
   process.exit(0);
 }

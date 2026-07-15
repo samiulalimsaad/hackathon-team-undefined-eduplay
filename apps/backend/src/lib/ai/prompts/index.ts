@@ -3,6 +3,8 @@ import type { PromptBuilder } from "./types.js";
 import { buildLayoutMatchPrompt } from "./layoutMatch.js";
 import { buildCodeAssemblerPrompt } from "./codeAssembler.js";
 import { buildBugHunterPrompt } from "./bugHunter.js";
+import { buildMemoryMatchPrompt } from "./memoryMatch.js";
+import { buildMatchConnectPrompt } from "./matchConnect.js";
 
 /**
  * Prompt-builder registry — parallels ENGINE_SCHEMAS. This is the backbone of
@@ -14,6 +16,8 @@ export const PROMPT_BUILDERS: Record<Engine, PromptBuilder> = {
   "layout-match": buildLayoutMatchPrompt,
   "code-assembler": buildCodeAssemblerPrompt,
   "bug-hunter": buildBugHunterPrompt,
+  "memory-match": buildMemoryMatchPrompt,
+  "match-connect": buildMatchConnectPrompt,
 };
 
 export type { PromptBuilder, PromptContext } from "./types.js";

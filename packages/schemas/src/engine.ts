@@ -2,13 +2,30 @@ import { z } from "zod";
 import { LayoutMatchSchema } from "./layoutMatch.js";
 import { CodeAssemblerSchema } from "./codeAssembler.js";
 import { BugHunterSchema } from "./bugHunter.js";
+import { MemoryMatchSchema } from "./memoryMatch.js";
+import { MatchConnectSchema } from "./matchConnect.js";
 
 /**
- * Engine registry — FROZEN. Each engine is a fixed frontend template; content
- * is AI-generated JSON validated by the engine's Zod schema. Adding content =
+ * Engine registry — each engine is a fixed frontend template; content is
+ * AI-generated JSON validated by the engine's Zod schema. Adding content =
  * inserting a new JSON doc, never touching engine code.
+ *
+ * Adding a NEW engine is a data-driven, 6-seam operation (nothing else changes):
+ *   1. a content+result schema file in this package,
+ *   2. register it below (ENGINES, ENGINE_SCHEMAS, ENGINE_CATEGORIES) and in the
+ *      envelope union (envelope.ts),
+ *   3. a server scoring case (apps/backend/src/lib/scoring.ts),
+ *   4. a prompt builder (apps/backend/src/lib/ai/prompts/*),
+ *   5. a React component (apps/frontend/src/components/games/*),
+ *   6. an EngineRenderer case (apps/frontend/src/components/games/EngineRenderer.tsx).
  */
-export const ENGINES = ["layout-match", "code-assembler", "bug-hunter"] as const;
+export const ENGINES = [
+  "layout-match",
+  "code-assembler",
+  "bug-hunter",
+  "memory-match",
+  "match-connect",
+] as const;
 export type Engine = (typeof ENGINES)[number];
 export const EngineSchema = z.enum(ENGINES);
 
@@ -18,6 +35,8 @@ export const ENGINE_SCHEMAS = {
   "layout-match": LayoutMatchSchema,
   "code-assembler": CodeAssemblerSchema,
   "bug-hunter": BugHunterSchema,
+  "memory-match": MemoryMatchSchema,
+  "match-connect": MatchConnectSchema,
 } as const;
 
 /**
@@ -42,12 +61,17 @@ export const ENGINE_CATEGORIES: Record<Engine, readonly Category[]> = {
   "layout-match": ["puzzle", "logic"],
   "code-assembler": ["puzzle", "logic"],
   "bug-hunter": ["logic", "action"],
+  "memory-match": ["memory", "card"],
+  "match-connect": ["puzzle", "logic"],
 } as const;
 
-/** Discriminated union of { engine, content } — the shape stored in games.contentJson. */
+/** Discriminated union of { engine, content } — the inner core wrapped by the
+ * universal envelope (see envelope.ts) and stored in game content. */
 export const GameContentSchema = z.discriminatedUnion("engine", [
   z.object({ engine: z.literal("layout-match"), content: LayoutMatchSchema }),
   z.object({ engine: z.literal("code-assembler"), content: CodeAssemblerSchema }),
   z.object({ engine: z.literal("bug-hunter"), content: BugHunterSchema }),
+  z.object({ engine: z.literal("memory-match"), content: MemoryMatchSchema }),
+  z.object({ engine: z.literal("match-connect"), content: MatchConnectSchema }),
 ]);
 export type GameContent = z.infer<typeof GameContentSchema>;

@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   PreferencesSchema,
   PreferencesOverrideSchema,
+  makeEnvelope,
   type Engine,
 } from "@eduplay/schemas";
 import {
@@ -15,6 +16,7 @@ import { requireUser } from "../lib/session.js";
 import { env } from "../lib/env.js";
 import { selectEngine } from "../lib/engineSelect.js";
 import { generatePersonalizedContent } from "../lib/ai/generateContent.js";
+import { isAiConfigured } from "../lib/ai/index.js";
 import { ENGINES } from "@eduplay/schemas";
 
 export const playRouter = Router();
@@ -27,11 +29,12 @@ playRouter.post("/start", async (req, res) => {
     const user = await requireUser(req);
     if (!user) return res.status(401).json({ error: "Unauthorized" });
 
-    // AI key is on the runtime play path now — fail loud if missing.
-    if (!env.ANTHROPIC_API_KEY) {
-      return res
-        .status(503)
-        .json({ error: "AI content generation is not configured." });
+    // AI key is on the runtime play path now — fail loud if the SELECTED
+    // provider (env.AI_PROVIDER) has no key configured.
+    if (!isAiConfigured()) {
+      return res.status(503).json({
+        error: `AI content generation is not configured (provider: ${env.AI_PROVIDER}).`,
+      });
     }
 
     const { subtopicId, override } = req.body ?? {};
@@ -82,9 +85,9 @@ playRouter.post("/start", async (req, res) => {
 
     const learnCard = await LearnCardModel.findOne({ subtopicId }).lean();
 
-    let contentJson: unknown;
+    let innerContent: unknown;
     try {
-      contentJson = await generatePersonalizedContent(engine, {
+      innerContent = await generatePersonalizedContent(engine, {
         prefs,
         subtopic: { id: String(subtopic._id), name: subtopic.name },
         topic: { name: topic.name, slug: topic.slug },
@@ -96,6 +99,16 @@ playRouter.post("/start", async (req, res) => {
         .status(502)
         .json({ error: `Content generation failed: ${String(genError)}` });
     }
+
+    // AI emits only inner content; the SERVER wraps it in the universal envelope
+    // (deterministic — meta/rewards are not AI-controlled). This envelope is what
+    // we persist and render; /api/score re-validates envelope.content.
+    const contentJson = makeEnvelope(engine, innerContent, {
+      meta: { title: subtopic.name },
+      // Cap awarded by server-side scoring (xpForScore(100) === 10).
+      rewards: { xp: 10 },
+      localization: { language: "en" },
+    });
 
     const session = await GameSessionModel.create({
       userId: user.id,

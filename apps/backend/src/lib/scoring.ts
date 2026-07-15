@@ -3,9 +3,14 @@ import {
   LayoutMatchResultSchema,
   CodeAssemblerResultSchema,
   BugHunterResultSchema,
+  MemoryMatchResultSchema,
+  MatchConnectResultSchema,
+  envelopeContent,
   type Engine,
   type LayoutMatch,
   type CodeAssembler,
+  type MemoryMatch,
+  type MatchConnect,
 } from "@eduplay/schemas";
 import type { BugHunter } from "@eduplay/schemas";
 
@@ -25,8 +30,9 @@ export function scoreResult(
   contentJson: unknown,
   rawResult: unknown,
 ): ScoreOutcome {
-  // Validate stored content against its engine schema — throw if corrupt.
-  const content = ENGINE_SCHEMAS[engine].parse(contentJson);
+  // Accept both an envelope and a bare content payload (migration-safe), then
+  // validate the inner content against its engine schema — throw if corrupt.
+  const content = ENGINE_SCHEMAS[engine].parse(envelopeContent(contentJson));
 
   switch (engine) {
     case "layout-match": {
@@ -49,6 +55,28 @@ export function scoreResult(
       const c = content as BugHunter;
       const result = BugHunterResultSchema.parse(rawResult);
       const correct = result.pickedLineId === c.buggyLineId;
+      return { valid: true, correct, score: correct ? 100 : 0 };
+    }
+    case "memory-match": {
+      const c = content as MemoryMatch;
+      const result = MemoryMatchResultSchema.parse(rawResult);
+      // Correct = every pair matched, exactly (no phantom ids).
+      const need = new Set(c.pairs.map((p) => p.id));
+      const got = new Set(result.matchedPairIds);
+      const correct =
+        got.size === need.size && [...need].every((id) => got.has(id));
+      return { valid: true, correct, score: correct ? 100 : 0 };
+    }
+    case "match-connect": {
+      const c = content as MatchConnect;
+      const result = MatchConnectResultSchema.parse(rawResult);
+      // Compare connection SETS (order-independent) via canonical keys.
+      const key = (x: { leftId: string; rightId: string }) =>
+        `${x.leftId}->${x.rightId}`;
+      const need = new Set(c.solution.map(key));
+      const got = new Set(result.connections.map(key));
+      const correct =
+        got.size === need.size && [...need].every((k) => got.has(k));
       return { valid: true, correct, score: correct ? 100 : 0 };
     }
     default: {

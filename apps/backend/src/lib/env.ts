@@ -21,9 +21,12 @@ export const env = createEnv({
     BETTER_AUTH_URL: z.string().url().default("http://localhost:5000"),
     // Optional: leaderboard uses Redis ZSET when set, else a Mongo sorted query.
     REDIS_URL: z.string().url().optional(),
-    // Offline seed script only.
-    AI_PROVIDER: z.enum(["anthropic"]).default("anthropic"),
+    // Drives both the offline seed script AND runtime /api/play/start. The play
+    // route requires the key for THIS provider (see lib/ai/index.ts isAiConfigured).
+    AI_PROVIDER: z.enum(["anthropic", "openai", "gemini"]).default("anthropic"),
     ANTHROPIC_API_KEY: z.string().optional(),
+    OPENAI_API_KEY: z.string().optional(),
+    GEMINI_API_KEY: z.string().optional(),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

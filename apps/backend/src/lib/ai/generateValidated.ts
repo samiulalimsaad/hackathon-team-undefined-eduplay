@@ -1,5 +1,46 @@
 import { ENGINE_SCHEMAS, type Engine } from "@eduplay/schemas";
 import { getProvider } from "./index.js";
+import type { ContentProvider } from "./provider.js";
+
+/** Transient provider errors worth retrying with backoff (overload / rate limit). */
+function isTransient(err: unknown): boolean {
+  const msg = String(err);
+  return /\b(503|429|500|502|504)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|overloaded|high demand|timeout|ECONNRESET|ETIMEDOUT/i.test(
+    msg,
+  );
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Call the provider, retrying TRANSIENT failures (503 overloaded, 429 rate limit,
+ * network blips) with exponential backoff. This is separate from the Zod
+ * self-correction loop below — an overloaded model isn't a bad-shape problem, so
+ * we just wait and retry the same request.
+ */
+async function generateWithBackoff(
+  provider: ContentProvider,
+  engine: Engine,
+  prompt: string,
+  quality: "bulk" | "high",
+  tries = 4,
+): Promise<unknown> {
+  let lastError: unknown;
+  for (let i = 0; i < tries; i++) {
+    try {
+      return await provider.generate(engine, prompt, { quality });
+    } catch (err) {
+      lastError = err;
+      if (!isTransient(err) || i === tries - 1) throw err;
+      const delay = 500 * 2 ** i; // 0.5s, 1s, 2s, 4s
+      process.stderr.write(
+        `Provider transient error (try ${i + 1}/${tries}); backing off ${delay}ms.\n`,
+      );
+      await sleep(delay);
+    }
+  }
+  throw lastError;
+}
 
 /**
  * Generate content for an engine and validate it against the frozen engine
@@ -20,7 +61,8 @@ export async function generateValidated(
   let lastError: unknown;
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    const raw = await provider.generate(engine, prompt, { quality });
+    // Provider call retries transient overload/rate-limit errors internally.
+    const raw = await generateWithBackoff(provider, engine, prompt, quality);
     const parsed = schema.safeParse(raw);
     if (parsed.success) return parsed.data;
 

@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import type {
   MatchConnect as MatchConnectContent,
   MatchConnectResult,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
+import { GameHeader } from './shared'
+import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 
 /**
  * Match & Connect — link each left item to a right item (REAL).
@@ -18,6 +21,7 @@ export function MatchConnect({
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null)
   // One right per left (leftId -> rightId).
   const [links, setLinks] = useState<Record<string, string>>({})
+  const { play } = useSoundEffects()
 
   const rightLabel = (id: string) =>
     content.right.find((r) => r.id === id)?.label ?? ''
@@ -25,11 +29,13 @@ export function MatchConnect({
   const allLinked = Object.keys(links).length === content.left.length
 
   const handleLeftClick = (leftId: string) => {
+    play('button-click')
     setSelectedLeft((cur) => (cur === leftId ? null : leftId))
   }
 
   const handleRightClick = (rightId: string) => {
     if (!selectedLeft) return
+    play('match-success')
     setLinks((prev) => ({ ...prev, [selectedLeft]: rightId }))
     setSelectedLeft(null)
   }
@@ -50,6 +56,10 @@ export function MatchConnect({
       onSubmit={handleSubmit}
       canSubmit={allLinked}
     >
+      <GameHeader
+        progress={content.left.length ? Object.keys(links).length / content.left.length : 0}
+      />
+
       <div className="grid grid-cols-2 gap-6">
         {/* Left column — click to select */}
         <ul className="flex flex-col gap-2">
@@ -58,22 +68,24 @@ export function MatchConnect({
             const isSelected = selectedLeft === item.id
             return (
               <li key={item.id}>
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ x: 2 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => handleLeftClick(item.id)}
                   className={`w-full rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
                     isSelected
-                      ? 'border-primary bg-primary/15 text-foreground ring-1 ring-primary'
-                      : 'border-border bg-background text-foreground hover:bg-surface'
+                      ? 'border-neon-violet bg-neon-violet/15 text-foreground shadow-glow-sm'
+                      : 'border-border bg-background/60 text-foreground hover:bg-surface-2'
                   }`}
                 >
                   <span className="font-medium">{item.label}</span>
                   {linkedTo && (
-                    <span className="mt-1 block text-xs text-emerald-300">
+                    <span className="mt-1 block text-xs text-success">
                       → {rightLabel(linkedTo)}
                     </span>
                   )}
-                </button>
+                </motion.button>
               </li>
             )
           })}
@@ -85,18 +97,20 @@ export function MatchConnect({
             const isUsed = Object.values(links).includes(item.id)
             return (
               <li key={item.id}>
-                <button
+                <motion.button
                   type="button"
+                  whileHover={selectedLeft ? { x: -2 } : undefined}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => handleRightClick(item.id)}
                   disabled={!selectedLeft}
                   className={`w-full rounded-lg border px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                     isUsed
-                      ? 'border-emerald-500/50 bg-emerald-500/10 text-foreground'
-                      : 'border-border bg-background text-foreground hover:bg-surface'
+                      ? 'border-success/50 bg-success/10 text-foreground shadow-glow-accent'
+                      : 'border-border bg-background/60 text-foreground hover:bg-surface-2'
                   }`}
                 >
                   {item.label}
-                </button>
+                </motion.button>
               </li>
             )
           })}

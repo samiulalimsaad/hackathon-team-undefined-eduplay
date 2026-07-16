@@ -1,35 +1,55 @@
+@import './styles/tokens.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/baloo-2/500.css';
+@import '@fontsource/baloo-2/600.css';
+@import '@fontsource/baloo-2/700.css';
+@import '@fontsource/baloo-2/800.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: 255 255 255;
-  --surface: 241 245 249;
-  --surface-2: 226 232 240;
-  --foreground: 15 23 42;
-  --muted: 100 116 139;
-  --border: 226 232 240;
-  --primary: 79 70 229;
+  /* Daylight arcade */
+  --background: 238 242 255;
+  --surface: 255 255 255;
+  --surface-2: 233 236 255;
+  --foreground: 30 27 60;
+  --muted: 100 105 150;
+  --border: 214 219 250;
+  --primary: 124 58 237;
   --primary-foreground: 255 255 255;
-  --accent: 79 70 229;
+  --accent: 8 145 178;
   --success: 5 150 105;
 }
 
 .dark {
-  --background: 2 6 23;
-  --surface: 15 23 42;
-  --surface-2: 30 41 59;
-  --foreground: 241 245 249;
-  --muted: 148 163 184;
-  --border: 30 41 59;
-  --primary: 79 70 229;
-  --primary-foreground: 255 255 255;
-  --accent: 165 180 252;
-  --success: 110 231 183;
+  /* Cosmic navy */
+  --background: 10 14 26;
+  --surface: 18 22 45;
+  --surface-2: 30 35 70;
+  --foreground: 226 232 255;
+  --muted: 148 163 200;
+  --border: 51 58 110;
+  --primary: 167 139 250;
+  --primary-foreground: 15 12 30;
+  --accent: 34 211 238;
+  --success: 52 211 153;
 }
 
 html,
 body,
 #root {
   height: 100%;
+}
+
+body {
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: 'Baloo 2', ui-rounded, system-ui, sans-serif;
 }

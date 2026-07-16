@@ -4,6 +4,7 @@ import { useSWRConfig } from 'swr'
 import type { Preferences } from '@eduplay/schemas'
 import { savePreferences } from '../api/usePreferences'
 import { PreferencesForm } from '../components/PreferencesForm'
+import { GlassPanel } from '../components/ui-game'
 
 /**
  * One-time onboarding wizard. Captures the user's game preferences, persists
@@ -28,8 +29,8 @@ export function Onboarding() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+      <div className="space-y-2 text-center">
+        <h1 className="font-display bg-gradient-to-r from-neon-violet to-neon-cyan bg-clip-text text-3xl font-extrabold tracking-tight text-transparent">
           Welcome to EduPlay
         </h1>
         <p className="text-sm text-muted">
@@ -37,11 +38,13 @@ export function Onboarding() {
           this anytime in Settings.
         </p>
       </div>
-      <PreferencesForm
-        mode="onboarding"
-        submitting={submitting}
-        onSubmit={(prefs) => void handleSubmit(prefs)}
-      />
+      <GlassPanel glow="primary" className="p-6">
+        <PreferencesForm
+          mode="onboarding"
+          submitting={submitting}
+          onSubmit={(prefs) => void handleSubmit(prefs)}
+        />
+      </GlassPanel>
     </div>
   )
 }

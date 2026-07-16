@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { GlassPanel, GameButton } from '../ui-game'
 
 /**
  * FROZEN engine contract. Every engine component is `(props: GameProps<T>)`.
@@ -28,22 +29,19 @@ export function GameShell({
   canSubmit = true,
 }: GameShellProps) {
   return (
-    <div className="rounded-2xl border border-border bg-surface/40 p-6">
+    <GlassPanel glow="primary" className="p-6">
       {title && (
-        <h2 className="mb-4 text-lg font-medium text-foreground">{title}</h2>
+        <h2 className="font-display mb-4 text-lg font-bold text-foreground">
+          {title}
+        </h2>
       )}
       <div className="mb-6">{children}</div>
       <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={onSubmit}
-          disabled={!canSubmit}
-          className="rounded-xl bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary active:bg-primary disabled:cursor-not-allowed disabled:opacity-40"
-        >
+        <GameButton variant="primary" onClick={onSubmit} disabled={!canSubmit}>
           Submit
-        </button>
+        </GameButton>
       </div>
-    </div>
+    </GlassPanel>
   )
 }
 

@@ -3,7 +3,7 @@ import { parseContent } from '../../lib/validateContent'
 import { LayoutMatch } from './LayoutMatch'
 import { CodeAssembler } from './CodeAssembler'
 import { BugHunter } from './BugHunter'
-import { MemoryMatch } from './MemoryMatch'
+import { MemoryMatch } from './memory-match'
 import { MatchConnect } from './MatchConnect'
 
 interface EngineRendererProps {

@@ -5,6 +5,8 @@ import { SWRConfig } from 'swr'
 import './index.css'
 import { routeTree } from './routeTree.gen'
 import { fetcher } from './api/client'
+import { MotionConfigProvider } from './lib/motion/MotionConfigProvider'
+import { SoundProvider } from './lib/sound/SoundProvider'
 
 const router = createRouter({ routeTree })
 
@@ -18,7 +20,11 @@ declare module '@tanstack/react-router' {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <SWRConfig value={{ fetcher }}>
-      <RouterProvider router={router} />
+      <SoundProvider>
+        <MotionConfigProvider>
+          <RouterProvider router={router} />
+        </MotionConfigProvider>
+      </SoundProvider>
     </SWRConfig>
   </StrictMode>,
 )

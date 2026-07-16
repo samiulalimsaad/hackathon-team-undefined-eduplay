@@ -14,7 +14,8 @@ import { EngineRenderer } from '../components/games/EngineRenderer'
 import { PreferencesForm } from '../components/PreferencesForm'
 import { LearnCard } from '../components/LearnCard'
 import { Quiz } from '../components/Quiz'
-import { Reward } from '../components/Reward'
+import { ResultsScreen } from '../components/games/shared'
+import { GameButton, GlassPanel } from '../components/ui-game'
 
 /**
  * Orchestrates the personalized play loop for one subtopic:
@@ -111,9 +112,9 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
   return (
     <div className="mx-auto max-w-3xl">
       {phase === 'prestart' && (
-        <div className="space-y-6">
+        <GlassPanel className="space-y-6 p-6">
           <div className="space-y-1">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">
+            <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
               Tune this game
             </h2>
             <p className="text-sm text-muted">
@@ -128,12 +129,15 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
             onSecondary={() => void generate()}
             secondaryLabel="Use my defaults"
           />
-        </div>
+        </GlassPanel>
       )}
 
       {phase === 'generating' && (
-        <div className="flex flex-col items-center gap-3 py-16 text-center">
-          <span className="animate-pulse text-sm text-muted">
+        <div className="flex flex-col items-center gap-4 py-16 text-center">
+          <div className="relative h-12 w-12">
+            <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-neon-violet border-r-neon-cyan" />
+          </div>
+          <span className="font-display text-sm font-semibold text-foreground">
             Crafting your game…
           </span>
           <p className="text-xs text-muted">
@@ -148,20 +152,12 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
             {errorMsg ?? 'Failed to generate this game.'}
           </p>
           <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => void generate()}
-              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
+            <GameButton variant="primary" onClick={() => void generate()}>
               Retry
-            </button>
-            <button
-              type="button"
-              onClick={handleBackToTopics}
-              className="rounded-xl border border-border px-4 py-2.5 text-sm text-muted hover:bg-surface"
-            >
+            </GameButton>
+            <GameButton variant="secondary" onClick={handleBackToTopics}>
               Back to topics
-            </button>
+            </GameButton>
           </div>
         </div>
       )}
@@ -185,13 +181,9 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
         <div className="space-y-6">
           <LearnCard markdown={scoreResponse.learnCard} />
           <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => setPhase('quiz')}
-              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-            >
+            <GameButton variant="primary" onClick={() => setPhase('quiz')}>
               Continue to quiz
-            </button>
+            </GameButton>
           </div>
         </div>
       )}
@@ -207,20 +199,13 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
         </div>
       )}
 
-      {phase === 'done' && (
-        <div className="space-y-6">
-          <Reward scoreResponse={scoreResponse} quizResult={quizResult} />
-          <div className="flex justify-center">
-            <button
-              type="button"
-              onClick={handleBackToTopics}
-              className="rounded-xl border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface"
-            >
-              Back to topics
-            </button>
-          </div>
-        </div>
-      )}
+      <ResultsScreen
+        open={phase === 'done'}
+        mode="flow-reward"
+        scoreResponse={scoreResponse}
+        quizResult={quizResult}
+        onContinue={handleBackToTopics}
+      />
     </div>
   )
 }

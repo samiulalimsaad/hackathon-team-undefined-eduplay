@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   DndContext,
   closestCenter,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
@@ -10,10 +11,12 @@ import {
 import {
   SortableContext,
   arrayMove,
+  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { motion } from 'framer-motion'
 import type {
   CodeAssembler as CodeAssemblerContent,
   CodeAssemblerResult,
@@ -31,6 +34,9 @@ function SortableRow({ line }: { line: ShuffledLine }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: line.id })
 
+  // dnd-kit owns `transform`/`transition` on this exact node (via `style`).
+  // Any Framer Motion hover/tap feedback lives on the nested child below so
+  // the two animation systems never fight over the same `style.transform`.
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -42,11 +48,18 @@ function SortableRow({ line }: { line: ShuffledLine }) {
       style={style}
       {...attributes}
       {...listeners}
-      className={`cursor-grab select-none rounded-md border border-border bg-background px-3 py-2 font-mono text-sm text-foreground active:cursor-grabbing ${
-        isDragging ? 'opacity-60 ring-1 ring-primary' : ''
-      }`}
+      className="cursor-grab select-none active:cursor-grabbing"
     >
-      {line.code}
+      <motion.div
+        whileHover={{ scale: 1.01 }}
+        className={`rounded-md border px-3 py-2 font-mono text-sm text-foreground transition-colors ${
+          isDragging
+            ? 'border-neon-violet bg-surface-2 opacity-70 shadow-glow-sm'
+            : 'border-border bg-background/60 hover:border-neon-cyan/50'
+        }`}
+      >
+        {line.code}
+      </motion.div>
     </li>
   )
 }
@@ -57,7 +70,10 @@ export function CodeAssembler({
 }: GameProps<CodeAssemblerContent>) {
   const [lines, setLines] = useState<ShuffledLine[]>(content.shuffledLines)
 
-  const sensors = useSensors(useSensor(PointerSensor))
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event

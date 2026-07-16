@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
+import { motion } from 'framer-motion'
 import type {
   LayoutMatch as LayoutMatchContent,
   LayoutMatchResult,
@@ -7,6 +8,7 @@ import type {
   LayoutBox,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
+import { GameHeader } from './shared'
 
 /**
  * Layout Match — CSS Flexbox engine (REAL). The player sets the flex props
@@ -39,13 +41,15 @@ function Boxes({ boxes }: { boxes: LayoutBox[] }) {
   return (
     <>
       {boxes.map((box) => (
-        <div
+        <motion.div
           key={box.id}
-          className="flex h-12 w-12 items-center justify-center rounded-md text-xs font-medium text-primary-foreground"
+          layout
+          transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+          className="flex h-12 w-12 items-center justify-center rounded-md text-xs font-semibold text-primary-foreground shadow-glow-sm"
           style={{ backgroundColor: box.color ?? '#6366f1' }}
         >
           {box.label ?? box.id}
-        </div>
+        </motion.div>
       ))}
     </>
   )
@@ -65,19 +69,31 @@ export function LayoutMatch({
     onComplete(result)
   }
 
+  const filledCount = content.allowedProps.filter(
+    (ap) => chosen[ap.prop] !== undefined,
+  ).length
+  const progress = content.allowedProps.length
+    ? filledCount / content.allowedProps.length
+    : 0
+
   return (
     <GameShell
       title={content.prompt ?? 'Match the layout'}
       onSubmit={handleSubmit}
     >
+      <GameHeader
+        progress={progress}
+        stats={[{ label: 'set', value: `${filledCount}/${content.allowedProps.length}` }]}
+      />
+
       <div className="grid gap-6 md:grid-cols-2">
         {/* Target preview */}
         <div>
-          <p className="mb-2 text-xs uppercase tracking-wide text-muted">
+          <p className="mb-2 text-xs uppercase tracking-wide text-neon-cyan">
             Target
           </p>
           <div
-            className="min-h-32 rounded-lg border border-border bg-background p-3"
+            className="min-h-32 rounded-lg border border-border bg-background/60 p-3"
             style={toCss(content.target.style)}
           >
             <Boxes boxes={content.boxes} />
@@ -86,11 +102,11 @@ export function LayoutMatch({
 
         {/* Player's live container */}
         <div>
-          <p className="mb-2 text-xs uppercase tracking-wide text-muted">
+          <p className="mb-2 text-xs uppercase tracking-wide text-neon-violet">
             Your layout
           </p>
           <div
-            className="min-h-32 rounded-lg border border-primary/60 bg-background p-3"
+            className="min-h-32 rounded-lg border border-primary/60 bg-background/60 p-3 shadow-glow-sm"
             style={toCss(chosen)}
           >
             <Boxes boxes={content.boxes} />
@@ -104,7 +120,7 @@ export function LayoutMatch({
           <label key={ap.prop} className="flex flex-col gap-1 text-sm">
             <span className="font-mono text-xs text-muted">{ap.prop}</span>
             <select
-              className="rounded-md border border-border bg-surface px-3 py-2 text-foreground focus:border-primary focus:outline-none"
+              className="rounded-md border border-border bg-surface px-3 py-2 text-foreground transition-colors focus:border-neon-cyan focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan"
               value={chosen[ap.prop] ?? ''}
               onChange={(e) => setProp(ap.prop, e.target.value)}
             >

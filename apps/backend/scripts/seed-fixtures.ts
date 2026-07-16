@@ -87,10 +87,10 @@ const BUILD_HTML_LIST = {
 const HTML_TAG_MEMORY = {
   prompt: "Flip the cards and match each HTML tag to what it does.",
   pairs: [
-    { id: "p1", a: "<a>", b: "Hyperlink" },
-    { id: "p2", a: "<img>", b: "Image" },
-    { id: "p3", a: "<ul>", b: "Unordered list" },
-    { id: "p4", a: "<p>", b: "Paragraph" },
+    { id: "p1", a: { type: "text" as const, value: "<a>" }, b: { type: "text" as const, value: "Hyperlink" } },
+    { id: "p2", a: { type: "text" as const, value: "<img>" }, b: { type: "text" as const, value: "Image" } },
+    { id: "p3", a: { type: "text" as const, value: "<ul>" }, b: { type: "text" as const, value: "Unordered list" } },
+    { id: "p4", a: { type: "emoji" as const, value: "🔗" }, b: { type: "text" as const, value: "Link tag" } },
   ],
 };
 

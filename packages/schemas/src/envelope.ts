@@ -25,7 +25,7 @@ import { MatchConnectSchema } from "./matchConnect.js";
  *   change; readers branch on it to migrate.
  */
 
-export const SCHEMA_VERSION = "1.0" as const;
+export const SCHEMA_VERSION = "2.0" as const;
 
 /** Presentation metadata for the game instance (title/instructions shown in UI). */
 export const GameMetaSchema = z.object({

@@ -1,0 +1,44 @@
+/**
+ * Cosmic/neon game-launcher design tokens.
+ * Base semantic tokens (background/surface/foreground/...) are redefined in
+ * index.css :root / .dark. This file adds game-specific tokens shared by
+ * both themes (neon accents, gold currency accent, glow, background gradient
+ * stops) that the ui-game component kit consumes directly.
+ */
+
+:root {
+  /* Neon accent trio */
+  --neon-violet: 139 92 246;
+  --neon-cyan: 34 211 238;
+  --neon-magenta: 244 114 182;
+
+  /* Currency / reward accent */
+  --gold: 217 119 6;
+
+  /* Background gradient stops — daylight arcade (light theme) */
+  --bg-grad-start: 238 242 255;
+  --bg-grad-mid: 224 231 255;
+  --bg-grad-end: 245 243 255;
+
+  /* Glow color used with low alpha in box-shadow, e.g. rgb(var(--glow-primary) / 0.35) */
+  --glow-primary: 124 58 237;
+  --glow-accent: 8 145 178;
+  --glow-gold: 217 119 6;
+}
+
+.dark {
+  --neon-violet: 167 139 250;
+  --neon-cyan: 34 211 238;
+  --neon-magenta: 244 114 182;
+
+  --gold: 251 191 36;
+
+  /* Background gradient stops — cosmic navy (dark theme) */
+  --bg-grad-start: 10 14 26;
+  --bg-grad-mid: 18 22 58;
+  --bg-grad-end: 12 16 36;
+
+  --glow-primary: 167 139 250;
+  --glow-accent: 34 211 238;
+  --glow-gold: 251 191 36;
+}

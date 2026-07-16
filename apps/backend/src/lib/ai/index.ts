@@ -2,6 +2,7 @@ import type { ContentProvider } from "./provider.js";
 import { AnthropicProvider } from "./anthropic.js";
 import { OpenAIProvider } from "./openai.js";
 import { GeminiProvider } from "./gemini.js";
+import { OpenAICompatibleProvider } from "./openai-compatible.js";
 import { env } from "../env.js";
 
 /**
@@ -20,6 +21,8 @@ export function getProvider(): ContentProvider {
       return new OpenAIProvider();
     case "gemini":
       return new GeminiProvider();
+    case "openai-compatible":
+      return new OpenAICompatibleProvider();
     default:
       throw new Error(`Unknown AI_PROVIDER: ${provider}`);
   }
@@ -34,6 +37,8 @@ export function providerApiKey(): string | undefined {
       return env.OPENAI_API_KEY;
     case "gemini":
       return env.GEMINI_API_KEY;
+    case "openai-compatible":
+      return env.OPENAI_COMPATIBLE_API_KEY;
     default:
       return undefined;
   }

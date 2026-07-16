@@ -1,8 +1,19 @@
+import { motion } from 'framer-motion'
 import { useLeaderboard } from '../api/useLeaderboard'
+import { useProfile } from '../api/useProfile'
+import { GlassPanel } from '../components/ui-game'
+import { staggerContainer, staggerItem } from '../lib/motion/variants'
 
-/** Global leaderboard: ranked list of players by XP. */
+const PODIUM_STYLES = [
+  { medal: '🥇', className: 'border-gold/50 bg-gold/10 shadow-glow-gold' },
+  { medal: '🥈', className: 'border-neon-cyan/40 bg-neon-cyan/10 shadow-glow-accent' },
+  { medal: '🥉', className: 'border-neon-violet/40 bg-neon-violet/10 shadow-glow-sm' },
+] as const
+
+/** Global leaderboard: ranked list of players by XP, with a podium for the top 3. */
 export function Leaderboard() {
   const { data, error, isLoading } = useLeaderboard()
+  const { data: profile } = useProfile()
 
   if (isLoading) {
     return (
@@ -19,37 +30,58 @@ export function Leaderboard() {
   }
 
   const rows = data?.leaderboard ?? []
+  const currentUserId = profile?.user.id
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold tracking-tight text-foreground">
+    <div className="space-y-6">
+      <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">
         Leaderboard
       </h2>
 
       {rows.length === 0 ? (
         <p className="text-sm text-muted">No scores yet — be the first!</p>
       ) : (
-        <ul className="divide-y divide-border rounded-2xl border border-border bg-surface/40">
-          {rows.map((row, i) => (
-            <li
-              key={row.userId}
-              className="flex items-center justify-between gap-4 px-6 py-3"
-            >
-              <span className="flex items-center gap-3 text-foreground">
-                <span className="w-6 text-right font-mono text-muted">
-                  #{i + 1}
-                </span>
-                <span className="truncate">{row.userId}</span>
-              </span>
-              <span className="flex items-center gap-4">
-                <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted">
-                  Lv {row.level}
-                </span>
-                <span className="font-mono text-accent">{row.score}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <motion.ul
+          variants={staggerContainer}
+          initial="hidden"
+          animate="visible"
+          className="space-y-2"
+        >
+          {rows.map((row, i) => {
+            const podium = i < 3 ? PODIUM_STYLES[i] : null
+            const isCurrentUser = currentUserId === row.userId
+
+            return (
+              <motion.li key={row.userId} variants={staggerItem}>
+                <GlassPanel
+                  className={`flex items-center justify-between gap-4 px-5 py-3 ${
+                    podium ? podium.className : ''
+                  } ${isCurrentUser ? 'ring-2 ring-neon-cyan' : ''}`}
+                >
+                  <span className="flex items-center gap-3 text-foreground">
+                    <span className="w-8 text-right font-display text-lg">
+                      {podium ? podium.medal : `#${i + 1}`}
+                    </span>
+                    <span className="truncate">
+                      {row.userId}
+                      {isCurrentUser && (
+                        <span className="ml-2 text-xs text-neon-cyan">(you)</span>
+                      )}
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-4">
+                    <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted">
+                      Lv {row.level}
+                    </span>
+                    <span className="font-display tabular-nums text-neon-cyan">
+                      {row.score}
+                    </span>
+                  </span>
+                </GlassPanel>
+              </motion.li>
+            )
+          })}
+        </motion.ul>
       )}
     </div>
   )

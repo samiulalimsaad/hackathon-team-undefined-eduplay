@@ -1,7 +1,10 @@
 import { useNavigate } from '@tanstack/react-router'
+import { motion } from 'framer-motion'
 import { useTopics, type Subtopic } from '../api/useTopics'
+import { GameCard } from '../components/ui-game'
+import { staggerContainer } from '../lib/motion/variants'
 
-/** Home screen: topics with a responsive grid of subtopic cards. */
+/** Game lobby: topics with a responsive grid of subtopic cards. */
 export function TopicSelect() {
   const { data, error, isLoading } = useTopics()
 
@@ -24,17 +27,22 @@ export function TopicSelect() {
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       {topics.map((topic) => (
         <section key={topic.id} className="space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">
             {topic.name}
           </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          >
             {topic.subtopics.map((sub) => (
               <SubtopicCard key={sub.id} subtopic={sub} />
             ))}
-          </div>
+          </motion.div>
         </section>
       ))}
     </div>
@@ -46,52 +54,40 @@ function SubtopicCard({ subtopic }: { subtopic: Subtopic }) {
   const { id, name, categories, completed, bestScore, locked } = subtopic
   const categoryLabel = categories.length ? categories.join(' · ') : 'Any style'
 
-  const baseClass =
-    'rounded-2xl border border-border bg-surface/40 p-5 text-left transition-colors'
-
-  if (locked) {
-    return (
-      <div
-        className={`${baseClass} cursor-not-allowed opacity-50`}
-        aria-disabled="true"
-      >
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-medium text-foreground">{name}</h3>
-          <span className="text-muted" title="Locked">
-            🔒
-          </span>
-        </div>
-        <p className="mt-2 text-xs uppercase tracking-wide text-muted">
-          {categoryLabel}
-        </p>
-        <p className="mt-3 text-xs text-muted">Locked</p>
-      </div>
-    )
-  }
-
   return (
-    <button
-      type="button"
+    <GameCard
+      locked={locked}
+      completed={completed}
       onClick={() =>
         navigate({ to: '/play/$subtopicId', params: { subtopicId: id } })
       }
-      className={`${baseClass} hover:border-primary/60 hover:bg-surface`}
     >
       <div className="flex items-start justify-between gap-2">
-        <h3 className="font-medium text-foreground">{name}</h3>
-        {completed && (
-          <span className="text-success" title="Completed">
+        <h3 className="font-display font-semibold text-foreground">{name}</h3>
+        {locked && (
+          <span className="text-muted" title="Locked">
+            🔒
+          </span>
+        )}
+        {!locked && completed && (
+          <span className="text-gold" title="Completed">
             ✓
           </span>
         )}
       </div>
-      <p className="mt-2 text-xs uppercase tracking-wide text-accent">
+      <p
+        className={`mt-2 text-xs uppercase tracking-wide ${locked ? 'text-muted' : 'text-accent'}`}
+      >
         {categoryLabel}
       </p>
       <p className="mt-3 text-xs text-muted">
-        {completed ? `Best score: ${bestScore}` : 'Not started'}
+        {locked
+          ? 'Locked'
+          : completed
+            ? `Best score: ${bestScore}`
+            : 'Not started'}
       </p>
-    </button>
+    </GameCard>
   )
 }
 

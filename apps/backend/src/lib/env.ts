@@ -19,6 +19,10 @@ export const env = createEnv({
       .min(1)
       .default("dev-insecure-secret-change-me-0123456789"),
     BETTER_AUTH_URL: z.string().url().default("http://localhost:5000"),
+    // Extra origins allowed by better-auth's CSRF/origin check (comma-separated).
+    // Include every URL users will reach the app from (e.g. http://localhost:5000
+    // for local Docker testing, https://yourdomain.com for production).
+    TRUSTED_ORIGINS: z.string().optional(),
     // Optional: leaderboard uses Redis ZSET when set, else a Mongo sorted query.
     REDIS_URL: z.string().url().optional(),
     // Drives both the offline seed script AND runtime /api/play/start. The play

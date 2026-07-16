@@ -20,9 +20,15 @@ importers:
 
   apps/backend:
     dependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^0.65.0
+        version: 0.65.0(zod@4.4.3)
       '@eduplay/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
+      '@google/genai':
+        specifier: ^0.14.0
+        version: 0.14.1
       '@t3-oss/env-core':
         specifier: ^0.13.8
         version: 0.13.11(typescript@5.9.2)(zod@4.4.3)
@@ -47,16 +53,13 @@ importers:
       mongoose:
         specifier: ^8.9.5
         version: 8.24.1(gcp-metadata@6.1.1)
+      openai:
+        specifier: ^4.104.0
+        version: 4.104.0(ws@8.21.1)(zod@4.4.3)
       zod:
         specifier: 4.4.3
         version: 4.4.3
     devDependencies:
-      '@anthropic-ai/sdk':
-        specifier: ^0.65.0
-        version: 0.65.0(zod@4.4.3)
-      '@google/genai':
-        specifier: ^0.14.0
-        version: 0.14.1
       '@types/cors':
         specifier: ^2.8.19
         version: 2.8.19
@@ -66,9 +69,6 @@ importers:
       '@types/node':
         specifier: ^24.13.3
         version: 24.13.3
-      openai:
-        specifier: ^4.104.0
-        version: 4.104.0(ws@8.21.1)(zod@4.4.3)
       tsx:
         specifier: ^4.20.5
         version: 4.23.0

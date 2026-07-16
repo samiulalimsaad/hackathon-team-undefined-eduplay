@@ -1,4 +1,7 @@
 import "dotenv/config";
+import path from "node:path";
+import { statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
@@ -14,8 +17,14 @@ import { meRouter } from "./routes/me.js";
 import { preferencesRouter } from "./routes/preferences.js";
 import { playRouter } from "./routes/play.js";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 async function main() {
   const app = express();
+
+  // Trust the reverse proxy (nginx) so req.protocol/hostname reflect the
+  // public HTTPS URL — required for Secure cookies (better-auth) to work.
+  app.set("trust proxy", 1);
 
   app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 
@@ -37,6 +46,27 @@ async function main() {
   app.use("/api/me", meRouter);
   app.use("/api/preferences", preferencesRouter);
   app.use("/api/play", playRouter);
+
+  // Serve the built SPA (single-container prod). No-op in dev: the dist
+  // folder is absent, so we skip both the static mount and the SPA fallback.
+  const frontendDist =
+    process.env.FRONTEND_DIST ||
+    path.resolve(__dirname, "../../frontend/dist");
+  const serveFrontend = (() => {
+    try {
+      return statSync(frontendDist).isDirectory();
+    } catch {
+      return false;
+    }
+  })();
+  if (serveFrontend) {
+    app.use(express.static(frontendDist));
+    // SPA fallback: any non-API GET returns index.html (client-side routing).
+    app.use((req, res, next) => {
+      if (req.method !== "GET" || req.path.startsWith("/api")) return next();
+      res.sendFile(path.join(frontendDist, "index.html"));
+    });
+  }
 
   await connectDb();
 

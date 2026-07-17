@@ -7,6 +7,7 @@ import { QUESTIONS } from '../components/SelfEvaluationForm'
 import { getScoreLabel } from '../lib/selfEvalLabels'
 import { GameButton, GlassPanel, PlaqueButton, XPBar } from '../components/ui-game'
 import { SkillBucket } from '../components/skill-bucket'
+import { CareerPathsList } from '../components/career/CareerPathsList'
 
 const HUB_LINKS = [
   {
@@ -29,6 +30,13 @@ const HUB_LINKS = [
     label: 'Settings',
     description: 'Preferences and self-evaluation',
     glow: 'gold',
+  },
+  {
+    to: '/grow-career',
+    icon: '🚀',
+    label: 'Grow Career',
+    description: 'Build a learning path for a career you want',
+    glow: 'accent',
   },
 ] as const
 
@@ -68,7 +76,7 @@ export function Profile() {
         <p className="text-sm text-muted">Who you are as a learner, at a glance.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3">
         {HUB_LINKS.map((link) => (
           <Link key={link.to} to={link.to} className="group block">
             <GlassPanel
@@ -162,6 +170,17 @@ export function Profile() {
       </div>
 
       <SkillBucket />
+
+      <div className="space-y-1">
+        <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
+          My Career Paths
+        </h2>
+        <p className="text-sm text-muted">
+          Learning paths you've built for careers you're growing toward.
+        </p>
+      </div>
+
+      <CareerPathsList />
 
       <div className="space-y-1">
         <h2 className="font-display text-xl font-bold tracking-tight text-foreground">

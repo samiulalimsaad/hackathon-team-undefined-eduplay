@@ -18,7 +18,10 @@ import { Route as AuthedOnboardingRouteImport } from './routes/_authed/onboardin
 import { Route as AuthedLeaderboardRouteImport } from './routes/_authed/leaderboard'
 import { Route as AuthedHistoryRouteImport } from './routes/_authed/history'
 import { Route as AuthedGrowthRouteImport } from './routes/_authed/growth'
+import { Route as AuthedGrowCareerRouteImport } from './routes/_authed/grow-career'
+import { Route as AuthedGrowCareerIndexRouteImport } from './routes/_authed/grow-career.index'
 import { Route as AuthedPlaySubtopicIdRouteImport } from './routes/_authed/play.$subtopicId'
+import { Route as AuthedGrowCareerNewRouteImport } from './routes/_authed/grow-career.new'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -64,22 +67,40 @@ const AuthedGrowthRoute = AuthedGrowthRouteImport.update({
   path: '/growth',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedGrowCareerRoute = AuthedGrowCareerRouteImport.update({
+  id: '/grow-career',
+  path: '/grow-career',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedGrowCareerIndexRoute = AuthedGrowCareerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedGrowCareerRoute,
+} as any)
 const AuthedPlaySubtopicIdRoute = AuthedPlaySubtopicIdRouteImport.update({
   id: '/play/$subtopicId',
   path: '/play/$subtopicId',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedGrowCareerNewRoute = AuthedGrowCareerNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AuthedGrowCareerRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
+  '/grow-career': typeof AuthedGrowCareerRouteWithChildren
   '/growth': typeof AuthedGrowthRoute
   '/history': typeof AuthedHistoryRoute
   '/leaderboard': typeof AuthedLeaderboardRoute
   '/onboarding': typeof AuthedOnboardingRoute
   '/profile': typeof AuthedProfileRoute
   '/settings': typeof AuthedSettingsRoute
+  '/grow-career/new': typeof AuthedGrowCareerNewRoute
   '/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
+  '/grow-career/': typeof AuthedGrowCareerIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -90,12 +111,15 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthedProfileRoute
   '/settings': typeof AuthedSettingsRoute
   '/': typeof AuthedIndexRoute
+  '/grow-career/new': typeof AuthedGrowCareerNewRoute
   '/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
+  '/grow-career': typeof AuthedGrowCareerIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
+  '/_authed/grow-career': typeof AuthedGrowCareerRouteWithChildren
   '/_authed/growth': typeof AuthedGrowthRoute
   '/_authed/history': typeof AuthedHistoryRoute
   '/_authed/leaderboard': typeof AuthedLeaderboardRoute
@@ -103,20 +127,25 @@ export interface FileRoutesById {
   '/_authed/profile': typeof AuthedProfileRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/': typeof AuthedIndexRoute
+  '/_authed/grow-career/new': typeof AuthedGrowCareerNewRoute
   '/_authed/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
+  '/_authed/grow-career/': typeof AuthedGrowCareerIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/login'
+    | '/grow-career'
     | '/growth'
     | '/history'
     | '/leaderboard'
     | '/onboarding'
     | '/profile'
     | '/settings'
+    | '/grow-career/new'
     | '/play/$subtopicId'
+    | '/grow-career/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -127,11 +156,14 @@ export interface FileRouteTypes {
     | '/profile'
     | '/settings'
     | '/'
+    | '/grow-career/new'
     | '/play/$subtopicId'
+    | '/grow-career'
   id:
     | '__root__'
     | '/_authed'
     | '/login'
+    | '/_authed/grow-career'
     | '/_authed/growth'
     | '/_authed/history'
     | '/_authed/leaderboard'
@@ -139,7 +171,9 @@ export interface FileRouteTypes {
     | '/_authed/profile'
     | '/_authed/settings'
     | '/_authed/'
+    | '/_authed/grow-career/new'
     | '/_authed/play/$subtopicId'
+    | '/_authed/grow-career/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -212,6 +246,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedGrowthRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/grow-career': {
+      id: '/_authed/grow-career'
+      path: '/grow-career'
+      fullPath: '/grow-career'
+      preLoaderRoute: typeof AuthedGrowCareerRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/grow-career/': {
+      id: '/_authed/grow-career/'
+      path: '/'
+      fullPath: '/grow-career/'
+      preLoaderRoute: typeof AuthedGrowCareerIndexRouteImport
+      parentRoute: typeof AuthedGrowCareerRoute
+    }
     '/_authed/play/$subtopicId': {
       id: '/_authed/play/$subtopicId'
       path: '/play/$subtopicId'
@@ -219,10 +267,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPlaySubtopicIdRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/grow-career/new': {
+      id: '/_authed/grow-career/new'
+      path: '/new'
+      fullPath: '/grow-career/new'
+      preLoaderRoute: typeof AuthedGrowCareerNewRouteImport
+      parentRoute: typeof AuthedGrowCareerRoute
+    }
   }
 }
 
+interface AuthedGrowCareerRouteChildren {
+  AuthedGrowCareerNewRoute: typeof AuthedGrowCareerNewRoute
+  AuthedGrowCareerIndexRoute: typeof AuthedGrowCareerIndexRoute
+}
+
+const AuthedGrowCareerRouteChildren: AuthedGrowCareerRouteChildren = {
+  AuthedGrowCareerNewRoute: AuthedGrowCareerNewRoute,
+  AuthedGrowCareerIndexRoute: AuthedGrowCareerIndexRoute,
+}
+
+const AuthedGrowCareerRouteWithChildren =
+  AuthedGrowCareerRoute._addFileChildren(AuthedGrowCareerRouteChildren)
+
 interface AuthedRouteChildren {
+  AuthedGrowCareerRoute: typeof AuthedGrowCareerRouteWithChildren
   AuthedGrowthRoute: typeof AuthedGrowthRoute
   AuthedHistoryRoute: typeof AuthedHistoryRoute
   AuthedLeaderboardRoute: typeof AuthedLeaderboardRoute
@@ -234,6 +303,7 @@ interface AuthedRouteChildren {
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedGrowCareerRoute: AuthedGrowCareerRouteWithChildren,
   AuthedGrowthRoute: AuthedGrowthRoute,
   AuthedHistoryRoute: AuthedHistoryRoute,
   AuthedLeaderboardRoute: AuthedLeaderboardRoute,

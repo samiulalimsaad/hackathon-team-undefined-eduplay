@@ -126,12 +126,16 @@ export function TopicSelect() {
         )}
 
         {!detailOpen && (
-          <div className="mt-4 shrink-0 text-center">
+          <div className="mt-4 flex shrink-0 justify-center gap-3">
             <PlaqueButton onClick={() => setCustomOpen(true)}>
               Play a custom topic
             </PlaqueButton>
+            <PlaqueButton onClick={() => navigate({ to: '/grow-career' })}>
+              Grow Career
+            </PlaqueButton>
           </div>
         )}
+
       </div>
 
       <Modal

@@ -42,3 +42,15 @@ export async function postJson<T>(
   }
   return r.json() as Promise<T>
 }
+
+/** DELETE helper. Sends the auth cookie, expects no response body (204). */
+export async function deleteJson(url: string): Promise<void> {
+  const r = await fetch(url, { method: 'DELETE', credentials: 'include' })
+  if (!r.ok) {
+    const msg = await r
+      .json()
+      .then((d: { error?: string }) => d?.error)
+      .catch(() => undefined)
+    throw new Error(msg ?? String(r.status))
+  }
+}

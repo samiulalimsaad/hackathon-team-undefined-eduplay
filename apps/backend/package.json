@@ -23,6 +23,7 @@
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.6.0",
     "ioredis": "^5.4.2",
     "mongodb": "^6.12.0",
     "mongoose": "^8.9.5",

@@ -21,6 +21,8 @@ import { selfEvaluationRouter } from "./routes/selfEvaluation.js";
 import { selfAssessmentQuestionsRouter } from "./routes/selfAssessmentQuestions.js";
 import { historyRouter } from "./routes/history.js";
 import { skillsRouter } from "./routes/skills.js";
+import { careerSuggestionsRouter } from "./routes/careerSuggestions.js";
+import { careerPathsRouter } from "./routes/careerPaths.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -56,6 +58,8 @@ async function main() {
   app.use("/api/self-assessment-questions", selfAssessmentQuestionsRouter);
   app.use("/api/history", historyRouter);
   app.use("/api/skills", skillsRouter);
+  app.use("/api/career", careerSuggestionsRouter);
+  app.use("/api/career-paths", careerPathsRouter);
 
   // Serve the built SPA (single-container prod). No-op in dev: the dist
   // folder is absent, so we skip both the static mount and the SPA fallback.

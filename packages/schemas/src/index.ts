@@ -25,3 +25,5 @@ export * from "./bananaSplitRace.js";
 export * from "./laneRacer.js";
 export * from "./selfEvaluation.js";
 export * from "./skills.js";
+export * from "./careerSuggestion.js";
+export * from "./careerPath.js";

@@ -9,6 +9,7 @@ import {
   UserProgressModel,
   ProfileModel,
   UserBadgeModel,
+  CareerPathModel,
 } from "../models/index.js";
 
 // Top-level await is OK in ESM (NodeNext + ES2022 target).
@@ -51,6 +52,7 @@ export const auth = betterAuth({
           UserProgressModel.updateMany({ userId: from }, { $set: { userId: to } }).catch(() => {}),
           ProfileModel.updateOne({ userId: from }, { $set: { userId: to } }).catch(() => {}),
           UserBadgeModel.updateMany({ userId: from }, { $set: { userId: to } }).catch(() => {}),
+          CareerPathModel.updateMany({ userId: from }, { $set: { userId: to } }).catch(() => {}),
           getLeaderboard().then((lb) => lb.renameUser(from, to)).catch(() => {}),
         ]);
       },

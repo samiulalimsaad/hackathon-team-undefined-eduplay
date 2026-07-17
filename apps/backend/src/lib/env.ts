@@ -50,6 +50,9 @@ export const env = createEnv({
     OPENAI_COMPATIBLE_BASE_URL: z.string().url().optional(),
     OPENAI_COMPATIBLE_MODEL_BULK: z.string().optional(),
     OPENAI_COMPATIBLE_MODEL_HIGH: z.string().optional(),
+    // Rate limiting for the career-suggestion AI endpoints (IP-keyed backstop).
+    CAREER_SUGGEST_RATE_LIMIT_MAX: z.coerce.number().default(10),
+    CAREER_SUGGEST_RATE_LIMIT_WINDOW_MS: z.coerce.number().default(60_000),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

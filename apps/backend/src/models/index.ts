@@ -15,3 +15,4 @@ export * from "./gameSession.js";
 export * from "./selfAssessmentQuestion.js";
 export * from "./attemptHistory.js";
 export * from "./userSkill.js";
+export * from "./careerPath.js";

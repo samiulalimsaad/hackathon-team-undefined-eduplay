@@ -1,29 +1,30 @@
 import ReactMarkdown from 'react-markdown'
 import type { Components } from 'react-markdown'
+import { GlassPanel } from './ui-game'
 
 interface LearnCardProps {
   markdown: string | null
 }
 
-/** Dark-theme-legible markdown renderers (no typography plugin available). */
+/** Wood-panel-legible markdown renderers. */
 const components: Components = {
   h1: ({ children }) => (
-    <h1 className="mb-3 mt-1 text-2xl font-bold text-foreground">{children}</h1>
+    <h1 className="mb-3 mt-1 text-2xl font-bold text-cream">{children}</h1>
   ),
   h2: ({ children }) => (
-    <h2 className="mb-2 mt-5 text-xl font-semibold text-foreground">{children}</h2>
+    <h2 className="mb-2 mt-5 text-xl font-semibold text-cream">{children}</h2>
   ),
   h3: ({ children }) => (
-    <h3 className="mb-2 mt-4 text-lg font-semibold text-foreground">{children}</h3>
+    <h3 className="mb-2 mt-4 text-lg font-semibold text-cream">{children}</h3>
   ),
   p: ({ children }) => (
-    <p className="my-3 leading-relaxed text-muted">{children}</p>
+    <p className="my-3 leading-relaxed text-cream/80">{children}</p>
   ),
   ul: ({ children }) => (
-    <ul className="my-3 list-disc space-y-1 pl-6 text-muted">{children}</ul>
+    <ul className="my-3 list-disc space-y-1 pl-6 text-cream/80">{children}</ul>
   ),
   ol: ({ children }) => (
-    <ol className="my-3 list-decimal space-y-1 pl-6 text-muted">{children}</ol>
+    <ol className="my-3 list-decimal space-y-1 pl-6 text-cream/80">{children}</ol>
   ),
   li: ({ children }) => <li className="leading-relaxed">{children}</li>,
   a: ({ children, href }) => (
@@ -31,17 +32,17 @@ const components: Components = {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="text-accent underline decoration-accent/40 underline-offset-2 hover:text-accent"
+      className="text-neon-cyan underline decoration-neon-cyan/40 underline-offset-2 hover:text-neon-cyan"
     >
       {children}
     </a>
   ),
   strong: ({ children }) => (
-    <strong className="font-semibold text-foreground">{children}</strong>
+    <strong className="font-semibold text-cream">{children}</strong>
   ),
-  em: ({ children }) => <em className="italic text-foreground">{children}</em>,
+  em: ({ children }) => <em className="italic text-cream">{children}</em>,
   blockquote: ({ children }) => (
-    <blockquote className="my-3 border-l-2 border-accent/60 pl-4 italic text-muted">
+    <blockquote className="my-3 border-l-2 border-neon-cyan/60 pl-4 italic text-cream/80">
       {children}
     </blockquote>
   ),
@@ -49,19 +50,19 @@ const components: Components = {
     const isBlock = /language-/.test(className ?? '')
     if (isBlock) {
       return (
-        <code className="block whitespace-pre-wrap break-words font-mono text-sm text-success">
+        <code className="block whitespace-pre-wrap break-words font-mono text-sm text-neon-violet">
           {children}
         </code>
       )
     }
     return (
-      <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em] text-success">
+      <code className="rounded bg-black/25 px-1.5 py-0.5 font-mono text-[0.85em] text-neon-violet">
         {children}
       </code>
     )
   },
   pre: ({ children }) => (
-    <pre className="my-3 overflow-x-auto rounded-xl border border-border bg-background p-4">
+    <pre className="my-3 overflow-x-auto rounded-xl border border-wood-border/50 bg-black/20 p-4">
       {children}
     </pre>
   ),
@@ -70,18 +71,18 @@ const components: Components = {
 /** "What you just learned" card, rendered from server-supplied markdown. */
 export function LearnCard({ markdown }: LearnCardProps) {
   return (
-    <div className="rounded-2xl border border-border bg-surface/40 p-6 sm:p-8">
-      <p className="mb-4 text-xs font-medium uppercase tracking-wide text-accent">
+    <GlassPanel className="p-6 sm:p-8">
+      <p className="mb-4 text-xs font-medium uppercase tracking-wide text-gold">
         What you just learned
       </p>
       {markdown ? (
         <ReactMarkdown components={components}>{markdown}</ReactMarkdown>
       ) : (
-        <p className="text-sm text-muted">
-          No learn card for this one — you nailed it. On to the quiz!
+        <p className="text-sm text-cream/80">
+          No learn card for this one — you nailed it!
         </p>
       )}
-    </div>
+    </GlassPanel>
   )
 }
 

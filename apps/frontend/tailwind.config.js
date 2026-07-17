@@ -25,6 +25,11 @@ export default {
         'bg-grad-start': 'rgb(var(--bg-grad-start) / <alpha-value>)',
         'bg-grad-mid': 'rgb(var(--bg-grad-mid) / <alpha-value>)',
         'bg-grad-end': 'rgb(var(--bg-grad-end) / <alpha-value>)',
+        'wood-light': 'rgb(var(--wood-light) / <alpha-value>)',
+        wood: 'rgb(var(--wood) / <alpha-value>)',
+        'wood-dark': 'rgb(var(--wood-dark) / <alpha-value>)',
+        'wood-border': 'rgb(var(--wood-border) / <alpha-value>)',
+        cream: 'rgb(var(--cream) / <alpha-value>)',
       },
       fontFamily: {
         display: ['"Baloo 2"', 'ui-rounded', 'system-ui', 'sans-serif'],

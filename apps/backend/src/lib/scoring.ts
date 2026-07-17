@@ -5,12 +5,26 @@ import {
   BugHunterResultSchema,
   MemoryMatchResultSchema,
   MatchConnectResultSchema,
+  SequenceBuilderResultSchema,
+  SortCategorizeResultSchema,
+  SequenceSortResultSchema,
+  SwapPairsResultSchema,
+  FillTheBlankResultSchema,
+  JigsawAssemblyResultSchema,
+  PathConnectResultSchema,
   envelopeContent,
   type Engine,
   type LayoutMatch,
   type CodeAssembler,
   type MemoryMatch,
   type MatchConnect,
+  type SequenceBuilder,
+  type SortCategorize,
+  type SequenceSort,
+  type SwapPairs,
+  type FillTheBlank,
+  type JigsawAssembly,
+  type PathConnect,
   type ScoringConfig,
 } from "@eduplay/schemas";
 import type { BugHunter } from "@eduplay/schemas";
@@ -135,6 +149,63 @@ export function scoreResult(
       const got = new Set(result.connections.map(key));
       const correct =
         got.size === need.size && [...need].every((k) => got.has(k));
+      return { valid: true, correct, score: correct ? 100 : 0 };
+    }
+    case "sequence-builder": {
+      const c = content as SequenceBuilder;
+      const result = SequenceBuilderResultSchema.parse(rawResult);
+      const correct =
+        result.order.length === c.correctOrder.length &&
+        result.order.every((id, i) => id === c.correctOrder[i]);
+      return { valid: true, correct, score: correct ? 100 : 0 };
+    }
+    case "sort-categorize": {
+      const c = content as SortCategorize;
+      const result = SortCategorizeResultSchema.parse(rawResult);
+      const key = new Map(c.items.map((it) => [it.id, it.categoryId]));
+      const correct =
+        result.placements.length === c.items.length &&
+        result.placements.every((p) => key.get(p.itemId) === p.categoryId);
+      return { valid: true, correct, score: correct ? 100 : 0 };
+    }
+    case "sequence-sort": {
+      const c = content as SequenceSort;
+      const result = SequenceSortResultSchema.parse(rawResult);
+      const correct =
+        result.order.length === c.correctOrder.length &&
+        result.order.every((id, i) => id === c.correctOrder[i]);
+      return { valid: true, correct, score: correct ? 100 : 0 };
+    }
+    case "swap-pairs": {
+      const c = content as SwapPairs;
+      const result = SwapPairsResultSchema.parse(rawResult);
+      const correct =
+        result.finalOrder.length === c.correctOrder.length &&
+        result.finalOrder.every((id, i) => id === c.correctOrder[i]);
+      return { valid: true, correct, score: correct ? 100 : 0 };
+    }
+    case "fill-the-blank": {
+      const c = content as FillTheBlank;
+      const result = FillTheBlankResultSchema.parse(rawResult);
+      const correct = Object.entries(c.solution).every(
+        ([blankId, tokenId]) => result.filled[blankId] === tokenId,
+      );
+      return { valid: true, correct, score: correct ? 100 : 0 };
+    }
+    case "jigsaw-assembly": {
+      const c = content as JigsawAssembly;
+      const result = JigsawAssemblyResultSchema.parse(rawResult);
+      const correct = c.slots.every(
+        (slot) => result.placements[slot.id] === slot.acceptsPieceId,
+      );
+      return { valid: true, correct, score: correct ? 100 : 0 };
+    }
+    case "path-connect": {
+      const c = content as PathConnect;
+      const result = PathConnectResultSchema.parse(rawResult);
+      const correct =
+        result.path.length === c.correctPath.length &&
+        result.path.every((id, i) => id === c.correctPath[i]);
       return { valid: true, correct, score: correct ? 100 : 0 };
     }
     default: {

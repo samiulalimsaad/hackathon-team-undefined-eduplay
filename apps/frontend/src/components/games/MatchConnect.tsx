@@ -75,8 +75,8 @@ export function MatchConnect({
                   onClick={() => handleLeftClick(item.id)}
                   className={`w-full rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
                     isSelected
-                      ? 'border-neon-violet bg-neon-violet/15 text-foreground shadow-glow-sm'
-                      : 'border-border bg-background/60 text-foreground hover:bg-surface-2'
+                      ? 'border-neon-violet bg-neon-violet/20 text-cream shadow-glow-sm'
+                      : 'border-wood-border/50 bg-black/20 text-cream hover:bg-black/10'
                   }`}
                 >
                   <span className="font-medium">{item.label}</span>
@@ -105,8 +105,8 @@ export function MatchConnect({
                   disabled={!selectedLeft}
                   className={`w-full rounded-lg border px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                     isUsed
-                      ? 'border-success/50 bg-success/10 text-foreground shadow-glow-accent'
-                      : 'border-border bg-background/60 text-foreground hover:bg-surface-2'
+                      ? 'border-success/50 bg-success/20 text-cream shadow-glow-accent'
+                      : 'border-wood-border/50 bg-black/20 text-cream hover:bg-black/10'
                   }`}
                 >
                   {item.label}
@@ -116,7 +116,7 @@ export function MatchConnect({
           })}
         </ul>
       </div>
-      <p className="mt-4 text-center text-xs text-muted">
+      <p className="mt-4 text-center text-xs text-cream/85">
         {selectedLeft
           ? 'Now pick its match on the right'
           : `${Object.keys(links).length} / ${content.left.length} connected — pick a left item`}

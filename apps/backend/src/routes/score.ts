@@ -1,7 +1,6 @@
 import { Router } from "express";
 import {
   LearnCardModel,
-  QuizQuestionModel,
   ProfileModel,
   UserProgressModel,
   SubtopicModel,
@@ -107,19 +106,11 @@ scoreRouter.post("/score", async (req, res) => {
     );
 
     const learnCardDoc = await LearnCardModel.findOne({ subtopicId }).lean();
-    const quizDocs = await QuizQuestionModel.find({ subtopicId }).lean();
-    // Strip correctIndex/explanation so answers never leak to the client.
-    const quiz = quizDocs.map((q: any) => ({
-      _id: q._id,
-      question: q.question,
-      options: q.options,
-    }));
 
     return res.json({
       score: outcome.score,
       correct: outcome.correct,
       learnCard: learnCardDoc?.markdown ?? null,
-      quiz,
       newBadges,
     });
   } catch (error) {

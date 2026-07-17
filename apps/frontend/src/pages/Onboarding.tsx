@@ -4,7 +4,7 @@ import { useSWRConfig } from 'swr'
 import type { Preferences } from '@eduplay/schemas'
 import { savePreferences } from '../api/usePreferences'
 import { PreferencesForm } from '../components/PreferencesForm'
-import { GlassPanel } from '../components/ui-game'
+import { GlassPanel, GameButton } from '../components/ui-game'
 
 /**
  * One-time onboarding wizard. Captures the user's game preferences, persists
@@ -20,6 +20,22 @@ export function Onboarding() {
     setSubmitting(true)
     try {
       const resp = await savePreferences(prefs)
+      await mutate('/api/preferences', resp, { revalidate: false })
+      navigate({ to: '/' })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleSkip = async () => {
+    setSubmitting(true)
+    try {
+      const resp = await savePreferences({
+        preferredCategories: [],
+        topicInterests: [],
+        subtopicInterests: [],
+        hints: {},
+      })
       await mutate('/api/preferences', resp, { revalidate: false })
       navigate({ to: '/' })
     } finally {
@@ -44,6 +60,15 @@ export function Onboarding() {
           submitting={submitting}
           onSubmit={(prefs) => void handleSubmit(prefs)}
         />
+        <div className="mt-4 flex justify-center">
+          <GameButton
+            variant="ghost"
+            onClick={handleSkip}
+            disabled={submitting}
+          >
+            Skip for now
+          </GameButton>
+        </div>
       </GlassPanel>
     </div>
   )

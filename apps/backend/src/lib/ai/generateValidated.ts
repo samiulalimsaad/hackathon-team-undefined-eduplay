@@ -3,7 +3,7 @@ import { getProvider } from "./index.js";
 import type { ContentProvider } from "./provider.js";
 
 /** Transient provider errors worth retrying with backoff (overload / rate limit). */
-function isTransient(err: unknown): boolean {
+export function isTransient(err: unknown): boolean {
   const msg = String(err);
   return /\b(503|429|500|502|504)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|overloaded|high demand|timeout|ECONNRESET|ETIMEDOUT/i.test(
     msg,

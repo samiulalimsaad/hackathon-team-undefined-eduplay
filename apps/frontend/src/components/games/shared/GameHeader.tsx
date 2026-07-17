@@ -21,7 +21,7 @@ export function GameHeader({ elapsedFormatted, progress, stats }: GameHeaderProp
   if (!hasAny) return null
 
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border/60 bg-surface/60 px-4 py-2.5 backdrop-blur-md">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-wood-border/50 bg-black/20 px-4 py-2.5">
       {elapsedFormatted !== undefined && (
         <div className="flex items-center gap-2">
           <svg
@@ -36,7 +36,7 @@ export function GameHeader({ elapsedFormatted, progress, stats }: GameHeaderProp
             <path d="M12 6v6l4 2" />
           </svg>
           <span
-            className="text-sm font-medium tabular-nums text-foreground"
+            className="text-sm font-medium tabular-nums text-cream"
             aria-label={`Time elapsed: ${elapsedFormatted}`}
             role="timer"
           >
@@ -48,11 +48,11 @@ export function GameHeader({ elapsedFormatted, progress, stats }: GameHeaderProp
       {stats?.map((stat) => (
         <div
           key={stat.label}
-          className="text-sm text-muted"
+          className="text-sm text-cream/85"
           aria-live="polite"
           aria-atomic="true"
         >
-          <span className="font-semibold text-foreground">{stat.value}</span>{' '}
+          <span className="font-semibold text-cream">{stat.value}</span>{' '}
           {stat.label}
         </div>
       ))}
@@ -60,7 +60,7 @@ export function GameHeader({ elapsedFormatted, progress, stats }: GameHeaderProp
       {progress !== undefined && (
         <div className="flex items-center gap-2">
           <ProgressRing progress={progress} size={28} strokeWidth={3} />
-          <span className="text-xs tabular-nums text-muted">
+          <span className="text-xs tabular-nums text-cream/70">
             {Math.round(progress * 100)}%
           </span>
         </div>

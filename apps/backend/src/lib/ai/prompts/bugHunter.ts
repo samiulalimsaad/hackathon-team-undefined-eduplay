@@ -21,5 +21,5 @@ player must identify. Return ONLY JSON with this shape:
 Rules:
 - "buggyLineId" must match exactly one line in "lines".
 - Only ONE line is broken; all others must be correct.
-- ${ctx.prefs.difficulty} difficulty: easy = obvious syntax error, hard = subtle logic bug.
+- Use a mix of obvious and subtle bugs for engagement.
 `;

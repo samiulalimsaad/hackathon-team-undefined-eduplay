@@ -1,4 +1,5 @@
 import { createFileRoute, Navigate } from '@tanstack/react-router'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useSession } from '../api/client'
 import { AppShell } from '../components/AppShell'
 
@@ -15,17 +16,35 @@ export const Route = createFileRoute('/_authed')({
 function AuthedLayout() {
   const { data: session, isPending } = useSession()
 
-  if (isPending) {
-    return (
-      <div className="flex min-h-full items-center justify-center bg-background text-muted">
-        <span className="animate-pulse text-sm">Loading…</span>
-      </div>
-    )
-  }
-
-  if (!session) {
+  if (!isPending && !session) {
     return <Navigate to="/login" replace />
   }
 
-  return <AppShell />
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {isPending ? (
+        <motion.div
+          key="session-loading"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+          className="flex min-h-full items-center justify-center bg-background text-muted"
+        >
+          <span className="animate-pulse text-sm">Loading…</span>
+        </motion.div>
+      ) : (
+        <motion.div
+          key="app-shell"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+          className="min-h-full"
+        >
+          <AppShell />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
 }

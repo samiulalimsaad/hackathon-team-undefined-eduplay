@@ -43,7 +43,7 @@ export function BugHunter({ content, onComplete }: GameProps<BugHunterContent>) 
                 className={`w-full rounded-md border px-3 py-2 text-left font-mono text-sm transition-colors ${
                   isPicked
                     ? 'border-red-500/60 bg-red-500/15 text-red-300 shadow-[0_0_16px_0_rgba(239,68,68,0.35)]'
-                    : 'border-border bg-background/60 text-foreground hover:border-neon-cyan/50 hover:bg-surface-2'
+                    : 'border-wood-border/50 bg-black/20 text-cream hover:border-neon-cyan/60 hover:bg-black/10'
                 }`}
               >
                 {line.code}

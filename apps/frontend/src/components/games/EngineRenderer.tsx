@@ -5,6 +5,13 @@ import { CodeAssembler } from './CodeAssembler'
 import { BugHunter } from './BugHunter'
 import { MemoryMatch } from './memory-match'
 import { MatchConnect } from './MatchConnect'
+import { SequenceBuilder } from './SequenceBuilder'
+import { SortCategorize } from './SortCategorize'
+import { SequenceSort } from './SequenceSort'
+import { SwapPairs } from './SwapPairs'
+import { FillTheBlank } from './FillTheBlank'
+import { JigsawAssembly } from './JigsawAssembly'
+import { PathConnect } from './PathConnect'
 
 interface EngineRendererProps {
   engine: Engine
@@ -63,6 +70,55 @@ export function EngineRenderer({
       return (
         <MatchConnect
           content={parseContent('match-connect', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'sequence-builder':
+      return (
+        <SequenceBuilder
+          content={parseContent('sequence-builder', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'sort-categorize':
+      return (
+        <SortCategorize
+          content={parseContent('sort-categorize', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'sequence-sort':
+      return (
+        <SequenceSort
+          content={parseContent('sequence-sort', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'swap-pairs':
+      return (
+        <SwapPairs
+          content={parseContent('swap-pairs', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'fill-the-blank':
+      return (
+        <FillTheBlank
+          content={parseContent('fill-the-blank', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'jigsaw-assembly':
+      return (
+        <JigsawAssembly
+          content={parseContent('jigsaw-assembly', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'path-connect':
+      return (
+        <PathConnect
+          content={parseContent('path-connect', raw)}
           onComplete={onComplete}
         />
       )

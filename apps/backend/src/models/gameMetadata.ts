@@ -1,5 +1,4 @@
 import mongoose, { Schema, InferSchemaType } from "mongoose";
-import { ENGINES } from "@eduplay/schemas";
 
 /**
  * GameMetadata — the LIGHT, searchable/administrable record for an authored game.
@@ -15,7 +14,7 @@ const gameMetadataSchema = new Schema(
     description: { type: String, default: "" },
 
     /** Game type = the engine template. */
-    engine: { type: String, required: true, enum: ENGINES, index: true },
+    engine: { type: String, required: true, index: true },
 
     topicId: { type: Schema.Types.ObjectId, ref: "Topic", index: true },
     subtopicId: {
@@ -25,11 +24,6 @@ const gameMetadataSchema = new Schema(
       index: true,
     },
 
-    difficulty: {
-      type: String,
-      enum: ["easy", "medium", "hard"],
-      default: "easy",
-    },
     /** Estimated play time, seconds. */
     estimatedDuration: { type: Number, default: 60 },
     thumbnail: { type: String, default: "" },

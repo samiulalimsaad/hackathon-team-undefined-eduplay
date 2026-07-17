@@ -1,4 +1,4 @@
-import type { Engine, PreferencesOverride } from '@eduplay/schemas'
+import type { Engine } from '@eduplay/schemas'
 import { postJson } from './client'
 
 /** Response from POST /api/play/start — one freshly generated play instance. */
@@ -10,17 +10,18 @@ export interface StartPlayResponse {
 }
 
 /**
- * Start a play for a subtopic. The server selects an engine from the user's
- * preferences (optionally overridden for this play), generates personalized
- * content, and persists a session. This is a MUTATION (not SWR) — content is
- * regenerated every play and must never be deduped or cached.
+ * Start a play for a subtopic. The server's AI selects an engine and generates
+ * personalized content, persists a session. This is a MUTATION (not SWR) —
+ * content is regenerated every play and must never be deduped or cached.
  */
 export function startPlay(
   subtopicId: string,
-  override?: PreferencesOverride,
+  preferredCategory?: string,
+  preferredEngine?: string,
 ): Promise<StartPlayResponse> {
   return postJson<StartPlayResponse>('/api/play/start', {
     subtopicId,
-    override,
+    preferredCategory,
+    preferredEngine,
   })
 }

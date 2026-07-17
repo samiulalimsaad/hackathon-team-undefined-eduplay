@@ -2,13 +2,16 @@ import OpenAI from "openai";
 import type { Engine } from "@eduplay/schemas";
 import type { ContentProvider } from "./provider.js";
 import { env } from "../env.js";
+import { repairJson } from "./repairJson.js";
 
 /**
  * Generic OpenAI-compatible provider. Works with any API that speaks the
  * OpenAI chat/completions protocol — OpenCode Zen, OpenRouter, Ollama,
  * LM Studio, local llama.cpp, custom gateways, etc.
  *
- * Configured via:
+ * Configured via either:
+ *   OPENROUTER_*               — first-class OpenRouter preset
+ * or:
  *   OPENAI_COMPATIBLE_BASE_URL  — the API endpoint (e.g. https://api.opencode.ai/v1)
  *   OPENAI_COMPATIBLE_API_KEY   — the API key
  *   OPENAI_COMPATIBLE_MODEL_BULK — model for normal quality (default: gpt-4o-mini)
@@ -22,13 +25,36 @@ export class OpenAICompatibleProvider implements ContentProvider {
   private modelHigh: string;
 
   constructor() {
+    const useOpenRouterPreset = env.AI_PROVIDER === "openrouter";
+    const defaultHeaders = useOpenRouterPreset
+      ? {
+          ...(env.OPENROUTER_SITE_URL
+            ? { "HTTP-Referer": env.OPENROUTER_SITE_URL }
+            : {}),
+          ...(env.OPENROUTER_APP_NAME ? { "X-Title": env.OPENROUTER_APP_NAME } : {}),
+        }
+      : undefined;
+
     this.client = new OpenAI({
-      apiKey: env.OPENAI_COMPATIBLE_API_KEY,
-      baseURL: env.OPENAI_COMPATIBLE_BASE_URL,
+      apiKey: useOpenRouterPreset
+        ? (env.OPENROUTER_API_KEY ?? env.OPENAI_COMPATIBLE_API_KEY)
+        : env.OPENAI_COMPATIBLE_API_KEY,
+      baseURL: useOpenRouterPreset
+        ? "https://openrouter.ai/api/v1"
+        : env.OPENAI_COMPATIBLE_BASE_URL,
+      defaultHeaders,
       timeout: 120_000,
     });
-    this.modelBulk = env.OPENAI_COMPATIBLE_MODEL_BULK ?? "gpt-4o-mini";
-    this.modelHigh = env.OPENAI_COMPATIBLE_MODEL_HIGH ?? "gpt-4o";
+    this.modelBulk = useOpenRouterPreset
+      ? (env.OPENROUTER_MODEL_BULK ??
+          env.OPENAI_COMPATIBLE_MODEL_BULK ??
+          "openai/gpt-4o-mini")
+      : (env.OPENAI_COMPATIBLE_MODEL_BULK ?? "gpt-4o-mini");
+    this.modelHigh = useOpenRouterPreset
+      ? (env.OPENROUTER_MODEL_HIGH ??
+          env.OPENAI_COMPATIBLE_MODEL_HIGH ??
+          "openai/gpt-4o")
+      : (env.OPENAI_COMPATIBLE_MODEL_HIGH ?? "gpt-4o");
   }
 
   async generate(
@@ -37,28 +63,35 @@ export class OpenAICompatibleProvider implements ContentProvider {
     opts?: { quality?: "bulk" | "high" },
   ): Promise<unknown> {
     const model = opts?.quality === "high" ? this.modelHigh : this.modelBulk;
-
-    const response = await this.client.chat.completions.create({
-      model,
-      tools: [
-        {
-          type: "function",
-          function: {
-            name: "emit_content",
-            description: `Emit valid JSON game content for the "${engine}" engine.`,
-            parameters: {
-              type: "object",
-              additionalProperties: true,
+    const useOpenRouterPreset = env.AI_PROVIDER === "openrouter";
+    const response = await this.client.chat.completions.create(
+      useOpenRouterPreset
+        ? {
+            model,
+            messages: [{ role: "user", content: prompt }],
+          }
+        : {
+            model,
+            tools: [
+              {
+                type: "function",
+                function: {
+                  name: "emit_content",
+                  description: `Emit valid JSON game content for the "${engine}" engine.`,
+                  parameters: {
+                    type: "object",
+                    additionalProperties: true,
+                  },
+                },
+              },
+            ],
+            tool_choice: {
+              type: "function",
+              function: { name: "emit_content" },
             },
+            messages: [{ role: "user", content: prompt }],
           },
-        },
-      ],
-      tool_choice: {
-        type: "function",
-        function: { name: "emit_content" },
-      },
-      messages: [{ role: "user", content: prompt }],
-    });
+    );
 
     // Try tool call first (OpenAI, Anthropic via proxy, etc.)
     const choice = response.choices?.[0];
@@ -80,6 +113,24 @@ export class OpenAICompatibleProvider implements ContentProvider {
     );
   }
 
+  async generateText(
+    prompt: string,
+    opts?: { quality?: "bulk" | "high" },
+  ): Promise<string> {
+    const model = opts?.quality === "high" ? this.modelHigh : this.modelBulk;
+
+    const response = await this.client.chat.completions.create({
+      model,
+      messages: [{ role: "user", content: prompt }],
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) {
+      throw new Error("OpenAI-compatible response contained no content");
+    }
+    return content;
+  }
+
   /** Extract and parse JSON from model text output. */
   private parseJsonFromText(text: string, engine: Engine): unknown {
     // Try direct parse first
@@ -95,7 +146,12 @@ export class OpenAICompatibleProvider implements ContentProvider {
       try {
         return JSON.parse(jsonMatch[1].trim());
       } catch {
-        // Fall through
+        // Try repair on extracted block
+        try {
+          return repairJson(jsonMatch[1].trim());
+        } catch {
+          // Fall through
+        }
       }
     }
 
@@ -105,7 +161,12 @@ export class OpenAICompatibleProvider implements ContentProvider {
       try {
         return JSON.parse(objMatch[0]);
       } catch {
-        // Fall through
+        // Try repair on extracted object
+        try {
+          return repairJson(objMatch[0]);
+        } catch {
+          // Fall through
+        }
       }
     }
 

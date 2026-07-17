@@ -2,6 +2,7 @@ import type { Engine } from "@eduplay/schemas";
 import { GoogleGenAI } from "@google/genai";
 import { env } from "../env.js";
 import type { ContentProvider } from "./provider.js";
+import { repairJson } from "./repairJson.js";
 
 // THE ONLY file that imports @google/genai.
 export class GeminiProvider implements ContentProvider {
@@ -52,6 +53,38 @@ export class GeminiProvider implements ContentProvider {
         if (!text) {
             throw new Error("Gemini response contained no text");
         }
-        return JSON.parse(text);
+        return repairJson(text);
+    }
+
+    async generateText(
+        prompt: string,
+        opts?: { quality?: "bulk" | "high" },
+    ): Promise<string> {
+        const model =
+            opts?.quality === "high"
+                ? "gemini-2.5-flash"
+                : "gemini-3.5-flash";
+
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), 60_000);
+
+        let response;
+        try {
+            response = await this.client.models.generateContent({
+                model,
+                contents: prompt,
+                config: {
+                    abortSignal: abort.signal,
+                },
+            });
+        } finally {
+            clearTimeout(timer);
+        }
+
+        const text = response.text;
+        if (!text) {
+            throw new Error("Gemini response contained no text");
+        }
+        return text;
     }
 }

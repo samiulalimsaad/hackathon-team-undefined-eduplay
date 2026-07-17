@@ -21,21 +21,21 @@ function ToggleRow({
   return (
     <div className="flex items-center justify-between gap-4 py-3">
       <div>
-        <p className="text-sm font-medium text-foreground">{label}</p>
-        <p className="text-xs text-muted">{description}</p>
+        <p className="text-sm font-medium text-cream">{label}</p>
+        <p className="text-xs text-cream/85">{description}</p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+        className={`relative h-6 w-11 shrink-0 rounded-full p-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
           checked ? 'bg-primary shadow-glow-sm' : 'bg-surface-2'
         }`}
       >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
-            checked ? 'translate-x-5' : 'translate-x-0.5'
+          className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
+            checked ? 'translate-x-5' : 'translate-x-0'
           }`}
         />
       </button>
@@ -83,7 +83,7 @@ export function Settings() {
         </p>
       </div>
 
-      <GlassPanel className="divide-y divide-border/60 p-5">
+      <GlassPanel className="divide-y divide-wood-border/40 p-5">
         <ToggleRow
           label="Sound effects"
           description="Button clicks, matches, victories, and achievement unlocks."
@@ -109,12 +109,14 @@ export function Settings() {
           Preferences saved.
         </p>
       )}
-      <PreferencesForm
-        mode="settings"
-        initial={data?.preferences ?? undefined}
-        submitting={submitting}
-        onSubmit={(prefs) => void handleSubmit(prefs)}
-      />
+      <GlassPanel className="p-6">
+        <PreferencesForm
+          mode="settings"
+          initial={data?.preferences ?? undefined}
+          submitting={submitting}
+          onSubmit={(prefs) => void handleSubmit(prefs)}
+        />
+      </GlassPanel>
     </div>
   )
 }

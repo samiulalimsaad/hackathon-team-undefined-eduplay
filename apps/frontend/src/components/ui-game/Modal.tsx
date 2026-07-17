@@ -30,7 +30,7 @@ export function Modal({ open, children, className, labelledBy }: ModalProps) {
             animate="visible"
             exit="exit"
             className={cn(
-              'w-full max-w-sm rounded-2xl border border-border bg-surface shadow-2xl',
+              'w-full max-w-sm rounded-2xl border-2 border-wood-border bg-gradient-to-b from-wood-light to-wood shadow-[inset_0_2px_0_rgb(255,255,255/0.25),inset_0_-2px_0_rgb(0,0,0/0.2),0_20px_40px_rgb(0,0,0/0.3)]',
               className,
             )}
           >

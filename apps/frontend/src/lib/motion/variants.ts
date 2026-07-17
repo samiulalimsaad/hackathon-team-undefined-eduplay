@@ -58,6 +58,7 @@ export const particleBurst: Variants = {
     y: custom.y,
     transition: { duration: 0.9, delay: custom.delay, ease: 'easeOut' },
   }),
+  exit: { opacity: 0, scale: 0.8, transition: { duration: 0.2 } },
 }
 
 export const xpBarFill: Variants = {
@@ -72,4 +73,46 @@ export const toastSlideIn: Variants = {
   hidden: { opacity: 0, x: 40, scale: 0.95 },
   visible: { opacity: 1, x: 0, scale: 1, transition: springSnappy },
   exit: { opacity: 0, x: 40, transition: { duration: 0.2 } },
+}
+
+/** Panel "coming online" reveal — clip-path wipe from the top edge down. */
+export const panelUnlock: Variants = {
+  hidden: { opacity: 0, scaleY: 0.85, transformOrigin: 'top' },
+  visible: {
+    opacity: 1,
+    scaleY: 1,
+    transformOrigin: 'top',
+    transition: { duration: 0.35, ease: 'easeOut' },
+  },
+  exit: {
+    opacity: 0,
+    scaleY: 0.9,
+    transformOrigin: 'top',
+    transition: { duration: 0.2, ease: 'easeIn' },
+  },
+}
+
+/** Thin HUD gradient line sweeping left-to-right, e.g. on focus/mount. */
+export const hudScan: Variants = {
+  hidden: { scaleX: 0, opacity: 0.4 },
+  visible: {
+    scaleX: 1,
+    opacity: 1,
+    transition: { duration: 0.5, ease: 'easeOut' },
+  },
+}
+
+/** Expanding concentric rings for a "portal charging" loading state. Pass `custom` = ring index. */
+export const portalWarp: Variants = {
+  hidden: { opacity: 0, scale: 0.6 },
+  visible: (i: number) => ({
+    opacity: [0.6, 0],
+    scale: [0.6, 1.4],
+    transition: {
+      duration: 1.1,
+      delay: i * 0.25,
+      repeat: Infinity,
+      ease: 'easeOut',
+    },
+  }),
 }

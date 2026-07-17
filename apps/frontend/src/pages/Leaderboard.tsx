@@ -58,19 +58,19 @@ export function Leaderboard() {
                     podium ? podium.className : ''
                   } ${isCurrentUser ? 'ring-2 ring-neon-cyan' : ''}`}
                 >
-                  <span className="flex items-center gap-3 text-foreground">
+                  <span className="flex items-center gap-3 text-cream">
                     <span className="w-8 text-right font-display text-lg">
                       {podium ? podium.medal : `#${i + 1}`}
                     </span>
                     <span className="truncate">
-                      {row.userId}
+                      {row.displayName}
                       {isCurrentUser && (
                         <span className="ml-2 text-xs text-neon-cyan">(you)</span>
                       )}
                     </span>
                   </span>
                   <span className="flex items-center gap-4">
-                    <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted">
+                    <span className="rounded-full border-2 border-wood-border bg-gradient-to-b from-wood-light to-wood px-2.5 py-0.5 text-xs font-bold text-cream shadow-[inset_0_1px_0_rgb(255,255,255/0.3)]">
                       Lv {row.level}
                     </span>
                     <span className="font-display tabular-nums text-neon-cyan">

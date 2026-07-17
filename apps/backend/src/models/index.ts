@@ -3,6 +3,7 @@ export * from "./subtopic.js";
 export * from "./game.js";
 export * from "./gameMetadata.js";
 export * from "./gameContent.js";
+export * from "./gameShell.js";
 export * from "./learnCard.js";
 export * from "./quizQuestion.js";
 export * from "./profile.js";

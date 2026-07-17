@@ -5,6 +5,13 @@ import { CodeAssemblerSchema } from "./codeAssembler.js";
 import { BugHunterSchema } from "./bugHunter.js";
 import { MemoryMatchSchema } from "./memoryMatch.js";
 import { MatchConnectSchema } from "./matchConnect.js";
+import { SequenceBuilderSchema } from "./sequenceBuilder.js";
+import { SortCategorizeSchema } from "./sortCategorize.js";
+import { SequenceSortSchema } from "./sequenceSort.js";
+import { SwapPairsSchema } from "./swapPairs.js";
+import { FillTheBlankSchema } from "./fillTheBlank.js";
+import { JigsawAssemblySchema } from "./jigsawAssembly.js";
+import { PathConnectSchema } from "./pathConnect.js";
 
 /**
  * UNIVERSAL GAME ENVELOPE
@@ -138,6 +145,13 @@ export const GameEnvelopeSchema = z.discriminatedUnion("engine", [
   envelopeVariant("bug-hunter", BugHunterSchema),
   envelopeVariant("memory-match", MemoryMatchSchema),
   envelopeVariant("match-connect", MatchConnectSchema),
+  envelopeVariant("sequence-builder", SequenceBuilderSchema),
+  envelopeVariant("sort-categorize", SortCategorizeSchema),
+  envelopeVariant("sequence-sort", SequenceSortSchema),
+  envelopeVariant("swap-pairs", SwapPairsSchema),
+  envelopeVariant("fill-the-blank", FillTheBlankSchema),
+  envelopeVariant("jigsaw-assembly", JigsawAssemblySchema),
+  envelopeVariant("path-connect", PathConnectSchema),
 ]);
 export type GameEnvelope = z.infer<typeof GameEnvelopeSchema>;
 

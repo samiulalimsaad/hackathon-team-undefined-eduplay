@@ -46,7 +46,7 @@ function Boxes({ boxes }: { boxes: LayoutBox[] }) {
           layout
           transition={{ type: 'spring', stiffness: 300, damping: 24 }}
           className="flex h-12 w-12 items-center justify-center rounded-md text-xs font-semibold text-primary-foreground shadow-glow-sm"
-          style={{ backgroundColor: box.color ?? '#6366f1' }}
+          style={{ backgroundColor: box.color ?? '#4a9e3a' }}
         >
           {box.label ?? box.id}
         </motion.div>
@@ -93,7 +93,7 @@ export function LayoutMatch({
             Target
           </p>
           <div
-            className="min-h-32 rounded-lg border border-border bg-background/60 p-3"
+            className="min-h-32 rounded-lg border border-wood-border/50 bg-black/20 p-3"
             style={toCss(content.target.style)}
           >
             <Boxes boxes={content.boxes} />
@@ -106,7 +106,7 @@ export function LayoutMatch({
             Your layout
           </p>
           <div
-            className="min-h-32 rounded-lg border border-primary/60 bg-background/60 p-3 shadow-glow-sm"
+            className="min-h-32 rounded-lg border border-primary/60 bg-black/20 p-3 shadow-glow-sm"
             style={toCss(chosen)}
           >
             <Boxes boxes={content.boxes} />
@@ -118,9 +118,9 @@ export function LayoutMatch({
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {content.allowedProps.map((ap) => (
           <label key={ap.prop} className="flex flex-col gap-1 text-sm">
-            <span className="font-mono text-xs text-muted">{ap.prop}</span>
+            <span className="font-mono text-xs text-cream/85">{ap.prop}</span>
             <select
-              className="rounded-md border border-border bg-surface px-3 py-2 text-foreground transition-colors focus:border-neon-cyan focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan"
+              className="rounded-md border border-wood-border/50 bg-black/20 px-3 py-2 text-cream transition-colors focus:border-neon-cyan focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan"
               value={chosen[ap.prop] ?? ''}
               onChange={(e) => setProp(ap.prop, e.target.value)}
             >

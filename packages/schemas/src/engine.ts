@@ -4,6 +4,13 @@ import { CodeAssemblerSchema } from "./codeAssembler.js";
 import { BugHunterSchema } from "./bugHunter.js";
 import { MemoryMatchSchema } from "./memoryMatch.js";
 import { MatchConnectSchema } from "./matchConnect.js";
+import { SequenceSortSchema } from "./sequenceSort.js";
+import { SwapPairsSchema } from "./swapPairs.js";
+import { FillTheBlankSchema } from "./fillTheBlank.js";
+import { JigsawAssemblySchema } from "./jigsawAssembly.js";
+import { PathConnectSchema } from "./pathConnect.js";
+import { SequenceBuilderSchema } from "./sequenceBuilder.js";
+import { SortCategorizeSchema } from "./sortCategorize.js";
 
 /**
  * Engine registry — each engine is a fixed frontend template; content is
@@ -25,9 +32,80 @@ export const ENGINES = [
   "bug-hunter",
   "memory-match",
   "match-connect",
+  "sequence-builder",
+  "sort-categorize",
+  "sequence-sort",
+  "swap-pairs",
+  "fill-the-blank",
+  "jigsaw-assembly",
+  "path-connect",
 ] as const;
 export type Engine = (typeof ENGINES)[number];
 export const EngineSchema = z.enum(ENGINES);
+
+/** Engine metadata for UI display — name, description, and emoji icon. */
+export const ENGINE_META: Record<Engine, { name: string; description: string; icon: string }> = {
+  "layout-match": {
+    name: "Layout Match",
+    description: "Set CSS flex properties to match a target layout",
+    icon: "📐",
+  },
+  "code-assembler": {
+    name: "Code Assembler",
+    description: "Drag and drop shuffled code lines into the correct order",
+    icon: "🧩",
+  },
+  "bug-hunter": {
+    name: "Bug Hunter",
+    description: "Find and click the broken line of code",
+    icon: "🐛",
+  },
+  "memory-match": {
+    name: "Memory Match",
+    description: "Flip cards to find matching concept pairs",
+    icon: "🧠",
+  },
+  "match-connect": {
+    name: "Match Connect",
+    description: "Link items between two columns by clicking pairs",
+    icon: "🔗",
+  },
+  "sequence-builder": {
+    name: "Sequence Builder",
+    description: "Reorder shuffled steps to match how the code actually runs",
+    icon: "🔢",
+  },
+  "sort-categorize": {
+    name: "Sort & Categorize",
+    description: "Drag items into the correct category bucket",
+    icon: "🗂️",
+  },
+  "sequence-sort": {
+    name: "Sequence Sort",
+    description: "Drag shuffled steps into order on the conveyor belt",
+    icon: "🎢",
+  },
+  "swap-pairs": {
+    name: "Swap Pairs",
+    description: "Click two tiles to swap them until the grid is solved",
+    icon: "🔀",
+  },
+  "fill-the-blank": {
+    name: "Fill the Blank",
+    description: "Drag the correct word or code token into each blank",
+    icon: "📝",
+  },
+  "jigsaw-assembly": {
+    name: "Jigsaw Assembly",
+    description: "Drag each piece from the tray onto its matching slot",
+    icon: "🧷",
+  },
+  "path-connect": {
+    name: "Path Connect",
+    description: "Tap nodes in sequence to trace the correct path",
+    icon: "🕸️",
+  },
+};
 
 /** Map engine -> its content Zod schema. Used by the seed script (validate
  * before insert) and the frontend (validate before render), single source. */
@@ -37,6 +115,13 @@ export const ENGINE_SCHEMAS = {
   "bug-hunter": BugHunterSchema,
   "memory-match": MemoryMatchSchema,
   "match-connect": MatchConnectSchema,
+  "sequence-builder": SequenceBuilderSchema,
+  "sort-categorize": SortCategorizeSchema,
+  "sequence-sort": SequenceSortSchema,
+  "swap-pairs": SwapPairsSchema,
+  "fill-the-blank": FillTheBlankSchema,
+  "jigsaw-assembly": JigsawAssemblySchema,
+  "path-connect": PathConnectSchema,
 } as const;
 
 /**
@@ -63,6 +148,13 @@ export const ENGINE_CATEGORIES: Record<Engine, readonly Category[]> = {
   "bug-hunter": ["logic", "action"],
   "memory-match": ["memory", "card"],
   "match-connect": ["puzzle", "logic"],
+  "sequence-builder": ["logic", "puzzle"],
+  "sort-categorize": ["puzzle", "logic"],
+  "sequence-sort": ["puzzle", "logic"],
+  "swap-pairs": ["puzzle", "logic"],
+  "fill-the-blank": ["puzzle", "logic"],
+  "jigsaw-assembly": ["puzzle", "logic"],
+  "path-connect": ["puzzle", "logic"],
 } as const;
 
 /** Discriminated union of { engine, content } — the inner core wrapped by the
@@ -73,5 +165,12 @@ export const GameContentSchema = z.discriminatedUnion("engine", [
   z.object({ engine: z.literal("bug-hunter"), content: BugHunterSchema }),
   z.object({ engine: z.literal("memory-match"), content: MemoryMatchSchema }),
   z.object({ engine: z.literal("match-connect"), content: MatchConnectSchema }),
+  z.object({ engine: z.literal("sequence-builder"), content: SequenceBuilderSchema }),
+  z.object({ engine: z.literal("sort-categorize"), content: SortCategorizeSchema }),
+  z.object({ engine: z.literal("sequence-sort"), content: SequenceSortSchema }),
+  z.object({ engine: z.literal("swap-pairs"), content: SwapPairsSchema }),
+  z.object({ engine: z.literal("fill-the-blank"), content: FillTheBlankSchema }),
+  z.object({ engine: z.literal("jigsaw-assembly"), content: JigsawAssemblySchema }),
+  z.object({ engine: z.literal("path-connect"), content: PathConnectSchema }),
 ]);
 export type GameContent = z.infer<typeof GameContentSchema>;

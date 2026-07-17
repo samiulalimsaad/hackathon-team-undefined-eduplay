@@ -17,7 +17,7 @@ export interface PromptContext {
 export type PromptBuilder = (ctx: PromptContext) => string;
 
 /**
- * Shared preamble every builder can reuse — frames difficulty, topic, and the
+ * Shared preamble every builder can reuse — frames topic and the
  * free-form preference hints so personalization is consistent across engines.
  */
 export function personaPreamble(ctx: PromptContext): string {
@@ -26,7 +26,7 @@ export function personaPreamble(ctx: PromptContext): string {
     .map(([k, v]) => `- ${k}: ${JSON.stringify(v)}`)
     .join("\n");
   return [
-    `You are generating a ${prefs.difficulty} web-development exercise.`,
+    `You are generating a web-development exercise.`,
     `Topic: "${topic.name}". Subtopic: "${subtopic.name}".`,
     prefs.subtopicInterests.length
       ? `The learner is especially interested in: ${prefs.subtopicInterests.join(", ")}.`

@@ -5,14 +5,16 @@ interface GlassPanelProps extends HTMLAttributes<HTMLDivElement> {
   glow?: 'none' | 'primary' | 'accent' | 'gold'
 }
 
-const glowClasses: Record<NonNullable<GlassPanelProps['glow']>, string> = {
-  none: '',
-  primary: 'shadow-glow-sm',
-  accent: 'shadow-glow-accent',
-  gold: 'shadow-glow-gold',
+const BEVEL = 'inset_0_2px_0_rgb(255,255,255/0.25),inset_0_-2px_0_rgb(0,0,0/0.2)'
+
+const glowShadow: Record<NonNullable<GlassPanelProps['glow']>, string> = {
+  none: `shadow-[${BEVEL}]`,
+  primary: `shadow-[${BEVEL},0_0_24px_0_rgb(var(--glow-primary)/0.45)]`,
+  accent: `shadow-[${BEVEL},0_0_24px_0_rgb(var(--glow-accent)/0.45)]`,
+  gold: `shadow-[${BEVEL},0_0_24px_0_rgb(var(--glow-gold)/0.45)]`,
 }
 
-/** Frosted glass / neon-border surface used for cards, HUD panels, and modals. */
+/** Wood-plank surface used for cards, HUD panels, and modals. */
 export function GlassPanel({
   glow = 'none',
   className,
@@ -22,8 +24,8 @@ export function GlassPanel({
   return (
     <div
       className={cn(
-        'rounded-2xl border border-border/60 bg-surface/60 backdrop-blur-md',
-        glowClasses[glow],
+        'rounded-2xl border-2 border-wood-border bg-gradient-to-b from-wood-light to-wood',
+        glowShadow[glow],
         className,
       )}
       {...rest}

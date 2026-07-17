@@ -52,10 +52,10 @@ function SortableRow({ line }: { line: ShuffledLine }) {
     >
       <motion.div
         whileHover={{ scale: 1.01 }}
-        className={`rounded-md border px-3 py-2 font-mono text-sm text-foreground transition-colors ${
+        className={`rounded-md border px-3 py-2 font-mono text-sm text-cream transition-colors ${
           isDragging
-            ? 'border-neon-violet bg-surface-2 opacity-70 shadow-glow-sm'
-            : 'border-border bg-background/60 hover:border-neon-cyan/50'
+            ? 'border-neon-violet bg-black/30 opacity-70 shadow-glow-sm'
+            : 'border-wood-border/50 bg-black/20 hover:border-neon-cyan/60'
         }`}
       >
         {line.code}

@@ -80,7 +80,7 @@ export const MemoryCard = memo(function MemoryCard({
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       disabled={isFlipped || isMatched || isLocked}
-      className={`memory-card-container relative aspect-square ${rounded} border border-border bg-background transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default ${matchedClass}`}
+      className={`memory-card-container relative aspect-square ${rounded} border border-wood-border/50 bg-black/20 transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default ${matchedClass}`}
       style={{ animationDelay: `${position * 0.02}s` }}
     >
       <div
@@ -90,17 +90,17 @@ export const MemoryCard = memo(function MemoryCard({
       >
         {/* Back face (hidden side — shows "?" or pattern) */}
         <div
-          className={`memory-card-back ${rounded} border border-border bg-surface/60 memory-card-pattern`}
+          className={`memory-card-back ${rounded} border border-wood-border/50 bg-wood-dark/60 memory-card-pattern`}
         >
-          <span className="text-xl font-bold text-muted/60">?</span>
+          <span className="text-xl font-bold text-cream/70">?</span>
         </div>
 
         {/* Front face (content side) */}
         <div
-          className={`memory-card-front ${rounded} border ${
+          className={`memory-card-front ${rounded} border text-wood-border ${
             isMatched
-              ? 'border-success/60 bg-success/10'
-              : 'border-primary bg-surface'
+              ? 'border-success/60 bg-success/20'
+              : 'border-primary bg-wood-light/90'
           } p-2`}
         >
           <CardFaceRenderer face={face} />

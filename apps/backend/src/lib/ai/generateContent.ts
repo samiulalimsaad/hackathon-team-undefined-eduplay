@@ -1,11 +1,6 @@
-import type { Engine, Difficulty } from "@eduplay/schemas";
+import type { Engine } from "@eduplay/schemas";
 import { generateValidated } from "./generateValidated.js";
 import { PROMPT_BUILDERS, type PromptContext } from "./prompts/index.js";
-
-/** Harder difficulty -> the higher-quality (opus) model. */
-function qualityFor(difficulty: Difficulty): "bulk" | "high" {
-  return difficulty === "hard" ? "high" : "bulk";
-}
 
 /**
  * Runtime entry point: build the personalized prompt for the chosen engine,
@@ -19,5 +14,5 @@ export function generatePersonalizedContent(
 ): Promise<unknown> {
   const prompt = PROMPT_BUILDERS[engine](ctx);
   // Runtime retries kept low (2) to bound play-start latency.
-  return generateValidated(engine, prompt, qualityFor(ctx.prefs.difficulty), 2);
+  return generateValidated(engine, prompt, "bulk", 2);
 }

@@ -35,7 +35,7 @@ export function XPBar({ xp, level, className, compact }: XPBarProps) {
 
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <span className="font-display shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">
+      <span className="font-display shrink-0 rounded-full border-2 border-wood-border bg-gradient-to-b from-wood-light to-wood px-2.5 py-0.5 text-xs font-bold text-cream shadow-[inset_0_1px_0_rgb(255,255,255/0.3)]">
         Lv {level}
       </span>
       <div
@@ -51,7 +51,7 @@ export function XPBar({ xp, level, className, compact }: XPBarProps) {
       >
         <motion.div
           className={cn(
-            'h-full rounded-full bg-gradient-to-r from-neon-violet to-neon-cyan',
+            'h-full rounded-full bg-gradient-to-r from-neon-violet to-neon-violet/80',
             justLeveledUp && 'shadow-glow',
           )}
           custom={pct}

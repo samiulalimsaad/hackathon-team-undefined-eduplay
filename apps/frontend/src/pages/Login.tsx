@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { authClient } from '../api/client'
+import { GameButton, GlassPanel } from '../components/ui-game'
 
 type Mode = 'signin' | 'signup'
 
@@ -38,16 +39,20 @@ export function Login() {
 
   return (
     <div className="flex min-h-full items-center justify-center bg-background px-6 py-12 text-foreground">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-surface/40 p-8">
-        <h1 className="text-2xl font-semibold tracking-tight">EduPlay</h1>
-        <p className="mt-1 text-sm text-muted">
+      <GlassPanel className="w-full max-w-sm p-8" glow="gold">
+        <h1 className="font-display text-2xl font-black tracking-wide">
+          <span className="bg-gradient-to-b from-gold to-glow-gold bg-clip-text text-transparent [-webkit-text-stroke:1px_rgb(var(--wood-border))]">
+            EduPlay
+          </span>
+        </h1>
+        <p className="mt-1 text-sm text-cream/85">
           {isSignup ? 'Create an account to start learning.' : 'Welcome back.'}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           {isSignup && (
             <div className="space-y-1">
-              <label htmlFor="name" className="text-sm text-muted">
+              <label htmlFor="name" className="text-sm text-cream">
                 Name
               </label>
               <input
@@ -56,13 +61,14 @@ export function Login() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                autoComplete="name"
+                className="w-full rounded-xl border border-wood-border/50 bg-black/20 px-3 py-2 text-sm text-cream outline-none focus:border-primary"
               />
             </div>
           )}
 
           <div className="space-y-1">
-            <label htmlFor="email" className="text-sm text-muted">
+            <label htmlFor="email" className="text-sm text-cream">
               Email
             </label>
             <input
@@ -71,12 +77,13 @@ export function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+              autoComplete="email"
+              className="w-full rounded-xl border border-wood-border/50 bg-black/20 px-3 py-2 text-sm text-cream outline-none focus:border-primary"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="password" className="text-sm text-muted">
+            <label htmlFor="password" className="text-sm text-cream">
               Password
             </label>
             <input
@@ -85,7 +92,8 @@ export function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+              autoComplete={isSignup ? 'new-password' : 'current-password'}
+              className="w-full rounded-xl border border-wood-border/50 bg-black/20 px-3 py-2 text-sm text-cream outline-none focus:border-primary"
             />
           </div>
 
@@ -95,20 +103,22 @@ export function Login() {
             </p>
           )}
 
-          <button
+          <GameButton
             type="submit"
+            variant="primary"
+            silent
             disabled={submitting}
-            className="w-full rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 active:bg-primary disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full"
           >
             {submitting
               ? 'Please wait…'
               : isSignup
                 ? 'Sign up'
                 : 'Sign in'}
-          </button>
+          </GameButton>
         </form>
 
-        <p className="mt-6 text-center text-sm text-muted">
+        <p className="mt-6 text-center text-sm text-cream/85">
           {isSignup ? 'Already have an account?' : "Don't have an account?"}{' '}
           <button
             type="button"
@@ -116,12 +126,12 @@ export function Login() {
               setMode(isSignup ? 'signin' : 'signup')
               setError(null)
             }}
-            className="font-medium text-accent hover:text-accent"
+            className="font-medium text-neon-cyan hover:underline"
           >
             {isSignup ? 'Sign in' : 'Sign up'}
           </button>
         </p>
-      </div>
+      </GlassPanel>
     </div>
   )
 }

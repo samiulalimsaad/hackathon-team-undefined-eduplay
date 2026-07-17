@@ -21,7 +21,7 @@ Rules:
 - Every leftId/rightId in "solution" must exist in "left"/"right" respectively.
 - Provide exactly one correct right item per left item (a bijection).
 - Labels must be SHORT (a term, a value, a short phrase).
-- ${ctx.prefs.difficulty} difficulty: easy = 3 pairs, medium = 4-5, hard = 6+.
+- Use 4-6 pairs for a balanced challenge.
 - Optionally add 1-2 extra "right" distractors (not referenced in "solution")
-  for medium/hard to make it less trivial.
+  to make it less trivial.
 `;

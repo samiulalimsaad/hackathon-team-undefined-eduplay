@@ -17,8 +17,8 @@ export function AchievementCard({ name, criteria }: AchievementCardProps) {
         🏅
       </span>
       <div>
-        <p className="font-display font-semibold text-foreground">{name}</p>
-        <p className="text-xs text-muted">{criteria}</p>
+        <p className="font-display font-semibold text-cream">{name}</p>
+        <p className="text-xs text-cream/85">{criteria}</p>
       </div>
     </motion.div>
   )

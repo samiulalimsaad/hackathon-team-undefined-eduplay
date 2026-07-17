@@ -13,6 +13,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
+import { Route as AuthedQuickplayRouteImport } from './routes/_authed/quickplay'
 import { Route as AuthedOnboardingRouteImport } from './routes/_authed/onboarding'
 import { Route as AuthedLeaderboardRouteImport } from './routes/_authed/leaderboard'
 import { Route as AuthedPlaySubtopicIdRouteImport } from './routes/_authed/play.$subtopicId'
@@ -36,6 +37,11 @@ const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedQuickplayRoute = AuthedQuickplayRouteImport.update({
+  id: '/quickplay',
+  path: '/quickplay',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedOnboardingRoute = AuthedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/leaderboard': typeof AuthedLeaderboardRoute
   '/onboarding': typeof AuthedOnboardingRoute
+  '/quickplay': typeof AuthedQuickplayRoute
   '/settings': typeof AuthedSettingsRoute
   '/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
 }
@@ -64,6 +71,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/leaderboard': typeof AuthedLeaderboardRoute
   '/onboarding': typeof AuthedOnboardingRoute
+  '/quickplay': typeof AuthedQuickplayRoute
   '/settings': typeof AuthedSettingsRoute
   '/': typeof AuthedIndexRoute
   '/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
@@ -74,6 +82,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_authed/leaderboard': typeof AuthedLeaderboardRoute
   '/_authed/onboarding': typeof AuthedOnboardingRoute
+  '/_authed/quickplay': typeof AuthedQuickplayRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/leaderboard'
     | '/onboarding'
+    | '/quickplay'
     | '/settings'
     | '/play/$subtopicId'
   fileRoutesByTo: FileRoutesByTo
@@ -92,6 +102,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/leaderboard'
     | '/onboarding'
+    | '/quickplay'
     | '/settings'
     | '/'
     | '/play/$subtopicId'
@@ -101,6 +112,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/_authed/leaderboard'
     | '/_authed/onboarding'
+    | '/_authed/quickplay'
     | '/_authed/settings'
     | '/_authed/'
     | '/_authed/play/$subtopicId'
@@ -141,6 +153,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSettingsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/quickplay': {
+      id: '/_authed/quickplay'
+      path: '/quickplay'
+      fullPath: '/quickplay'
+      preLoaderRoute: typeof AuthedQuickplayRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/onboarding': {
       id: '/_authed/onboarding'
       path: '/onboarding'
@@ -168,6 +187,7 @@ declare module '@tanstack/react-router' {
 interface AuthedRouteChildren {
   AuthedLeaderboardRoute: typeof AuthedLeaderboardRoute
   AuthedOnboardingRoute: typeof AuthedOnboardingRoute
+  AuthedQuickplayRoute: typeof AuthedQuickplayRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedPlaySubtopicIdRoute: typeof AuthedPlaySubtopicIdRoute
@@ -176,6 +196,7 @@ interface AuthedRouteChildren {
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedLeaderboardRoute: AuthedLeaderboardRoute,
   AuthedOnboardingRoute: AuthedOnboardingRoute,
+  AuthedQuickplayRoute: AuthedQuickplayRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedPlaySubtopicIdRoute: AuthedPlaySubtopicIdRoute,

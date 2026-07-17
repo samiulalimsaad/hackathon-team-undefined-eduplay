@@ -1,0 +1,123 @@
+// ============================================================================
+// GAME SHELLS SEED — Inserts the 5 game engine definitions into the GameShell
+// collection. Run with `pnpm db:seed:game-shells` or call seedGameShells().
+// ============================================================================
+import "dotenv/config";
+import { connectDb } from "../src/lib/db.js";
+import { GameShellModel } from "../src/models/index.js";
+
+const GAME_SHELLS = [
+  {
+    engineId: "layout-match",
+    name: "Layout Match",
+    description: "Set CSS flex properties to match a target layout",
+    icon: "📐",
+    categories: ["puzzle", "logic"],
+  },
+  {
+    engineId: "code-assembler",
+    name: "Code Assembler",
+    description: "Drag and drop shuffled code lines into the correct order",
+    icon: "🧩",
+    categories: ["puzzle", "logic"],
+  },
+  {
+    engineId: "bug-hunter",
+    name: "Bug Hunter",
+    description: "Find and click the broken line of code",
+    icon: "🐛",
+    categories: ["logic", "action"],
+  },
+  {
+    engineId: "memory-match",
+    name: "Memory Match",
+    description: "Flip cards to find matching concept pairs",
+    icon: "🧠",
+    categories: ["memory", "card"],
+  },
+  {
+    engineId: "match-connect",
+    name: "Match Connect",
+    description: "Link items between two columns by clicking pairs",
+    icon: "🔗",
+    categories: ["puzzle", "logic"],
+  },
+  {
+    engineId: "sequence-builder",
+    name: "Sequence Builder",
+    description: "Reorder shuffled steps to match how the code actually runs",
+    icon: "🔢",
+    categories: ["logic", "puzzle"],
+  },
+  {
+    engineId: "sort-categorize",
+    name: "Sort & Categorize",
+    description: "Drag items into the correct category bucket",
+    icon: "🗂️",
+    categories: ["puzzle", "logic"],
+  },
+  {
+    engineId: "sequence-sort",
+    name: "Sequence Sort",
+    description: "Drag shuffled steps into order on the conveyor belt",
+    icon: "🎢",
+    categories: ["puzzle", "logic"],
+  },
+  {
+    engineId: "swap-pairs",
+    name: "Swap Pairs",
+    description: "Click two tiles to swap them until the grid is solved",
+    icon: "🔀",
+    categories: ["puzzle", "logic"],
+  },
+  {
+    engineId: "fill-the-blank",
+    name: "Fill the Blank",
+    description: "Drag the correct word or code token into each blank",
+    icon: "📝",
+    categories: ["puzzle", "logic"],
+  },
+  {
+    engineId: "jigsaw-assembly",
+    name: "Jigsaw Assembly",
+    description: "Drag each piece from the tray onto its matching slot",
+    icon: "🧷",
+    categories: ["puzzle", "logic"],
+  },
+  {
+    engineId: "path-connect",
+    name: "Path Connect",
+    description: "Tap nodes in sequence to trace the correct path",
+    icon: "🕸️",
+    categories: ["puzzle", "logic"],
+  },
+];
+
+export async function seedGameShells(): Promise<void> {
+  await connectDb();
+
+  for (const shell of GAME_SHELLS) {
+    await GameShellModel.findOneAndUpdate(
+      { engineId: shell.engineId },
+      { $set: shell },
+      { upsert: true, new: true },
+    );
+    console.log(`  ✓ ${shell.engineId}`);
+  }
+
+  console.log(`\nSeeded ${GAME_SHELLS.length} game shells.`);
+}
+
+// Run directly: `tsx scripts/seed-game-shells.ts`
+const isMain =
+  process.argv[1]?.includes("seed-game-shells") ||
+  process.argv[1]?.endsWith(".ts");
+
+if (isMain) {
+  seedGameShells()
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}

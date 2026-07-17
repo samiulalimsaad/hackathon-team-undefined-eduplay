@@ -1,5 +1,4 @@
 import mongoose, { Schema, InferSchemaType } from "mongoose";
-import { ENGINES } from "@eduplay/schemas";
 
 const subtopicSchema = new Schema(
   {
@@ -11,8 +10,7 @@ const subtopicSchema = new Schema(
     // existing seeded subtopics keep working with zero migration.
     validEngines: {
       type: [String],
-      enum: ENGINES,
-      default: [...ENGINES],
+      default: [],
     },
   },
   { timestamps: true },

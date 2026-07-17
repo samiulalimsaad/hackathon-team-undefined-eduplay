@@ -11,4 +11,14 @@ export interface ContentProvider {
     prompt: string,
     opts?: { quality?: "bulk" | "high" },
   ): Promise<unknown>;
+
+  /**
+   * Plain text generation without forcing structured JSON output. Used for
+   * tasks like engine selection where we need a freeform response, not
+   * schema-bound game content. Returns raw text — the caller parses it.
+   */
+  generateText(
+    prompt: string,
+    opts?: { quality?: "bulk" | "high" },
+  ): Promise<string>;
 }

@@ -12,7 +12,6 @@ const userPreferencesSchema = new Schema(
     preferredCategories: { type: [String], default: [] },
     topicInterests: { type: [String], default: [] },
     subtopicInterests: { type: [String], default: [] },
-    difficulty: { type: String, default: "easy" },
     hints: { type: Schema.Types.Mixed, default: {} },
     onboardedAt: { type: Date },
   },

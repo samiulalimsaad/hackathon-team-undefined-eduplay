@@ -27,10 +27,24 @@ export const env = createEnv({
     REDIS_URL: z.string().url().optional(),
     // Drives both the offline seed script AND runtime /api/play/start. The play
     // route requires the key for THIS provider (see lib/ai/index.ts isAiConfigured).
-    AI_PROVIDER: z.enum(["anthropic", "openai", "gemini", "openai-compatible"]).default("anthropic"),
+    AI_PROVIDER: z
+      .enum([
+        "anthropic",
+        "openai",
+        "gemini",
+        "openai-compatible",
+        "openrouter",
+      ])
+      .default("anthropic"),
     ANTHROPIC_API_KEY: z.string().optional(),
     OPENAI_API_KEY: z.string().optional(),
     GEMINI_API_KEY: z.string().optional(),
+    // OpenRouter preset (OpenAI-compatible API with OpenRouter defaults/headers).
+    OPENROUTER_API_KEY: z.string().optional(),
+    OPENROUTER_MODEL_BULK: z.string().optional(),
+    OPENROUTER_MODEL_HIGH: z.string().optional(),
+    OPENROUTER_SITE_URL: z.string().url().optional(),
+    OPENROUTER_APP_NAME: z.string().optional(),
     // OpenAI-compatible provider (OpenCode Zen, OpenRouter, Ollama, etc.)
     OPENAI_COMPATIBLE_API_KEY: z.string().optional(),
     OPENAI_COMPATIBLE_BASE_URL: z.string().url().optional(),

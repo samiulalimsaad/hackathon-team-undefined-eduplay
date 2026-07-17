@@ -13,31 +13,31 @@
 @tailwind utilities;
 
 :root {
-  /* Daylight arcade */
-  --background: 238 242 255;
-  --surface: 255 255 255;
-  --surface-2: 233 236 255;
-  --foreground: 30 27 60;
-  --muted: 100 105 150;
-  --border: 214 219 250;
-  --primary: 124 58 237;
-  --primary-foreground: 255 255 255;
-  --accent: 8 145 178;
-  --success: 5 150 105;
+  /* Daylight jungle clearing */
+  --background: 226 208 168;
+  --surface: 236 222 188;
+  --surface-2: 214 195 152;
+  --foreground: 54 38 22;
+  --muted: 121 94 58;
+  --border: 176 143 92;
+  --primary: 74 158 58;
+  --primary-foreground: 253 245 227;
+  --accent: 66 140 199;
+  --success: 74 158 58;
 }
 
 .dark {
-  /* Cosmic navy */
-  --background: 10 14 26;
-  --surface: 18 22 45;
-  --surface-2: 30 35 70;
-  --foreground: 226 232 255;
-  --muted: 148 163 200;
-  --border: 51 58 110;
-  --primary: 167 139 250;
-  --primary-foreground: 15 12 30;
-  --accent: 34 211 238;
-  --success: 52 211 153;
+  /* Night jungle */
+  --background: 26 20 14;
+  --surface: 38 30 20;
+  --surface-2: 51 40 26;
+  --foreground: 232 216 184;
+  --muted: 176 148 108;
+  --border: 74 58 38;
+  --primary: 122 199 84;
+  --primary-foreground: 22 16 10;
+  --accent: 90 165 224;
+  --success: 122 199 84;
 }
 
 html,
@@ -48,8 +48,25 @@ body,
 
 body {
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea, [contenteditable] {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .font-display {
   font-family: 'Baloo 2', ui-rounded, system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px rgb(0 0 0 / 0.2) inset;
+  -webkit-text-fill-color: rgb(253 245 227);
+  transition: background-color 5000s ease-in-out 0s;
 }

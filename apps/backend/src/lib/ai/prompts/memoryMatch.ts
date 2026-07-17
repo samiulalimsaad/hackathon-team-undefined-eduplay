@@ -32,7 +32,7 @@ Rules:
   characters, "image" for image URLs, "icon" for icon identifiers.
 - Keep each face SHORT (a few words / a tag / a value) so it fits on a card.
 - All ids must be unique.
-- ${ctx.prefs.difficulty} difficulty: easy = 3 pairs, medium = 4-5, hard = 6-8.
+- Use 4-6 pairs for a balanced challenge.
 - Pairs must be unambiguous — exactly one correct match each, no overlaps.
 - Use mostly "text" type faces. Sprinkle in 1-2 "emoji" pairs for visual variety.
 - Include "alt" text on image faces for accessibility.

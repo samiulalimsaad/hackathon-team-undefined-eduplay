@@ -20,6 +20,6 @@ shuffled for the player to reorder. Return ONLY JSON with this shape:
 Rules:
 - Every id in "correctOrder" must exist in "shuffledLines", and vice versa.
 - "shuffledLines" order must NOT already be the correct order.
-- ${ctx.prefs.difficulty} difficulty: easy = 3-4 lines, medium = 5-6, hard = 7+.
+- Use 4-6 lines for a balanced challenge.
 - Keep the snippet self-contained and idiomatic for the chosen language.
 `;

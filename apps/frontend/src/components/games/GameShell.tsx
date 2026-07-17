@@ -31,7 +31,7 @@ export function GameShell({
   return (
     <GlassPanel glow="primary" className="p-6">
       {title && (
-        <h2 className="font-display mb-4 text-lg font-bold text-foreground">
+        <h2 className="font-display mb-4 text-lg font-bold text-cream">
           {title}
         </h2>
       )}

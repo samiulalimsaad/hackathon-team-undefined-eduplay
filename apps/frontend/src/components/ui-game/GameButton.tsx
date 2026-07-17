@@ -22,13 +22,13 @@ interface GameButtonProps {
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    'bg-primary text-primary-foreground shadow-glow-sm hover:shadow-glow border border-primary/40',
+    'bg-gradient-to-b from-wood-light to-wood text-cream border-2 border-wood-border shadow-[inset_0_2px_0_rgb(255,255,255/0.3),0_4px_0_0_rgb(var(--wood-border))] hover:brightness-110 active:translate-y-1 active:shadow-[inset_0_2px_0_rgb(255,255,255/0.3),0_1px_0_0_rgb(var(--wood-border))]',
   secondary:
-    'bg-surface-2 text-foreground border border-border hover:border-neon-cyan/50 hover:shadow-glow-accent',
+    'bg-gradient-to-b from-primary to-success text-cream border-2 border-wood-border shadow-[inset_0_2px_0_rgb(255,255,255/0.3),0_4px_0_0_rgb(var(--wood-border))] hover:brightness-110 active:translate-y-1 active:shadow-[inset_0_2px_0_rgb(255,255,255/0.3),0_1px_0_0_rgb(var(--wood-border))]',
   ghost:
-    'bg-transparent text-foreground border border-border hover:bg-surface-2',
+    'bg-black/10 text-cream border-2 border-wood-border/50 hover:bg-black/20 hover:border-wood-border',
   danger:
-    'bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25',
+    'bg-gradient-to-b from-red-500 to-red-700 text-cream border-2 border-red-900 shadow-[inset_0_2px_0_rgb(255,255,255/0.25),0_4px_0_0_rgb(127,29,29)] hover:brightness-110 active:translate-y-1 active:shadow-[inset_0_2px_0_rgb(255,255,255/0.25),0_1px_0_0_rgb(127,29,29)]',
 }
 
 /** Premium game button: depth, glow, press feedback, wired to the sound stub. */
@@ -56,8 +56,8 @@ export function GameButton({
         onClick?.()
       }}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        'font-display inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold uppercase tracking-wide transition-all',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         'disabled:cursor-not-allowed disabled:opacity-50',
         variantClasses[variant],
         className,

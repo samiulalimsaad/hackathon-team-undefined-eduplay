@@ -5,6 +5,13 @@ import { buildCodeAssemblerPrompt } from "./codeAssembler.js";
 import { buildBugHunterPrompt } from "./bugHunter.js";
 import { buildMemoryMatchPrompt } from "./memoryMatch.js";
 import { buildMatchConnectPrompt } from "./matchConnect.js";
+import { buildSequenceBuilderPrompt } from "./sequenceBuilder.js";
+import { buildSortCategorizePrompt } from "./sortCategorize.js";
+import { buildSequenceSortPrompt } from "./sequenceSort.js";
+import { buildSwapPairsPrompt } from "./swapPairs.js";
+import { buildFillTheBlankPrompt } from "./fillTheBlank.js";
+import { buildJigsawAssemblyPrompt } from "./jigsawAssembly.js";
+import { buildPathConnectPrompt } from "./pathConnect.js";
 
 /**
  * Prompt-builder registry — parallels ENGINE_SCHEMAS. This is the backbone of
@@ -18,6 +25,13 @@ export const PROMPT_BUILDERS: Record<Engine, PromptBuilder> = {
   "bug-hunter": buildBugHunterPrompt,
   "memory-match": buildMemoryMatchPrompt,
   "match-connect": buildMatchConnectPrompt,
+  "sequence-builder": buildSequenceBuilderPrompt,
+  "sort-categorize": buildSortCategorizePrompt,
+  "sequence-sort": buildSequenceSortPrompt,
+  "swap-pairs": buildSwapPairsPrompt,
+  "fill-the-blank": buildFillTheBlankPrompt,
+  "jigsaw-assembly": buildJigsawAssemblyPrompt,
+  "path-connect": buildPathConnectPrompt,
 };
 
 export type { PromptBuilder, PromptContext } from "./types.js";

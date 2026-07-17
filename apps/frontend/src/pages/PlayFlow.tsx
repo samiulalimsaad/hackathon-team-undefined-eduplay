@@ -1,32 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useSWRConfig } from 'swr'
-import type { PreferencesOverride } from '@eduplay/schemas'
+import { ENGINE_META } from '@eduplay/schemas'
 import { startPlay } from '../api/usePlay'
-import { usePreferences } from '../api/usePreferences'
-import {
-  submitScore,
-  submitQuiz,
-  type QuizResultResponse,
-} from '../api/useScore'
+import { useGameShells, getCategoriesFromShells } from '../api/useGameShells'
+import { submitScore } from '../api/useScore'
 import { useGameStore } from '../store/gameStore'
 import { EngineRenderer } from '../components/games/EngineRenderer'
-import { PreferencesForm } from '../components/PreferencesForm'
 import { LearnCard } from '../components/LearnCard'
-import { Quiz } from '../components/Quiz'
 import { ResultsScreen } from '../components/games/shared'
 import { GameButton, GlassPanel } from '../components/ui-game'
 
 /**
  * Orchestrates the personalized play loop for one subtopic:
- * prestart -> generating -> play -> learn -> quiz -> done (error on failure),
+ * selecting -> generating -> play -> learn -> done (error on failure),
  * driven by the game store's phase machine. Content is generated per-play by
  * POST /api/play/start; there is no cache or seeded fallback.
  */
-export function PlayFlow({ subtopicId }: { subtopicId: string }) {
+export function PlayFlow({
+  subtopicId,
+  initialCategory,
+  initialEngine,
+}: {
+  subtopicId: string
+  initialCategory?: string
+  initialEngine?: string
+}) {
   const navigate = useNavigate()
   const { mutate } = useSWRConfig()
-  const { data: prefsData } = usePreferences()
+  const { data: shellsData } = useGameShells()
 
   const phase = useGameStore((s) => s.phase)
   const engine = useGameStore((s) => s.engine)
@@ -43,25 +45,22 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
   const reset = useGameStore((s) => s.reset)
 
   const [submitting, setSubmitting] = useState(false)
-  const [quizResult, setQuizResult] = useState<QuizResultResponse | null>(null)
+  const [selectedCategory, setSelectedCategory] = useState<string>('any')
 
-  // Enter the prestart step once per subtopic.
   const begunFor = useRef<string | null>(null)
-  useEffect(() => {
-    if (!subtopicId || begunFor.current === subtopicId) return
-    begunFor.current = subtopicId
-    beginPlay(subtopicId)
-    setQuizResult(null)
-  }, [subtopicId, beginPlay])
 
   // Generate content; ignore stale responses if the subtopic changed mid-flight.
   const generate = useCallback(
-    async (override?: PreferencesOverride) => {
+    async (category?: string, engine?: string) => {
       const forSubtopic = subtopicId
       startGenerating()
       try {
-        const resp = await startPlay(forSubtopic, override)
-        if (begunFor.current !== forSubtopic) return // stale — user navigated away
+        const resp = await startPlay(
+          forSubtopic,
+          category === 'any' ? undefined : category,
+          engine === 'any' ? undefined : engine,
+        )
+        if (begunFor.current !== forSubtopic) return
         setPlay(resp)
       } catch (err) {
         if (begunFor.current !== forSubtopic) return
@@ -71,6 +70,19 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
     [subtopicId, startGenerating, setPlay, setError],
   )
 
+  // Enter the selecting step once per subtopic.
+  useEffect(() => {
+    if (!subtopicId || begunFor.current === subtopicId) return
+    begunFor.current = subtopicId
+
+    // If initial values provided, skip selecting and auto-generate
+    if (initialCategory || initialEngine) {
+      void generate(initialCategory, initialEngine)
+    } else {
+      beginPlay(subtopicId)
+    }
+  }, [subtopicId, beginPlay, generate, initialCategory, initialEngine])
+
   const handlePlayComplete = async (result: unknown) => {
     if (!playId) return
     setSubmitting(true)
@@ -78,18 +90,6 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
       const resp = await submitScore(playId, result)
       setScoreResponse(resp)
       setPhase('learn')
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  const handleQuizSubmit = async (answers: number[]) => {
-    if (!subtopicId) return
-    setSubmitting(true)
-    try {
-      const resp = await submitQuiz(subtopicId, answers)
-      setQuizResult(resp)
-      setPhase('done')
     } finally {
       setSubmitting(false)
     }
@@ -109,26 +109,69 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
     navigate({ to: '/' })
   }
 
+  const categories = shellsData?.gameShells
+    ? getCategoriesFromShells(shellsData.gameShells)
+    : []
+
   return (
     <div className="mx-auto max-w-3xl">
-      {phase === 'prestart' && (
+      {phase === 'selecting' && (
         <GlassPanel className="space-y-6 p-6">
           <div className="space-y-1">
-            <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
-              Tune this game
+            <h2 className="font-display text-xl font-bold tracking-tight text-cream">
+              Choose your game style
             </h2>
-            <p className="text-sm text-muted">
-              Tweak the vibe for this round, or start with your saved
-              preferences.
+            <p className="text-sm text-cream/85">
+              Pick a category or let AI choose the best game for you.
             </p>
           </div>
-          <PreferencesForm
-            mode="override"
-            initial={prefsData?.preferences ?? undefined}
-            onSubmit={(prefs) => void generate(prefs)}
-            onSecondary={() => void generate()}
-            secondaryLabel="Use my defaults"
-          />
+
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-medium text-cream">
+              Game category
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedCategory('any')}
+                aria-pressed={selectedCategory === 'any'}
+                className={`rounded-full border px-4 py-1.5 text-sm capitalize transition-colors ${
+                  selectedCategory === 'any'
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-wood-border/50 text-cream/80 hover:bg-black/10'
+                }`}
+              >
+                Any (AI decides)
+              </button>
+              {categories.map((c) => {
+                const active = selectedCategory === c
+                return (
+                  <button
+                    type="button"
+                    key={c}
+                    onClick={() => setSelectedCategory(c)}
+                    aria-pressed={active}
+                    className={`rounded-full border px-4 py-1.5 text-sm capitalize transition-colors ${
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-wood-border/50 text-cream/80 hover:bg-black/10'
+                    }`}
+                  >
+                    {c}
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+
+          <div className="flex justify-end">
+            <GameButton
+              variant="primary"
+              onClick={() => void generate(selectedCategory)}
+            >
+              Start game
+            </GameButton>
+          </div>
         </GlassPanel>
       )}
 
@@ -141,7 +184,7 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
             Crafting your game…
           </span>
           <p className="text-xs text-muted">
-            Personalizing content — this takes a few seconds.
+            AI is picking the best game and personalizing content — this takes a few seconds.
           </p>
         </div>
       )}
@@ -152,7 +195,7 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
             {errorMsg ?? 'Failed to generate this game.'}
           </p>
           <div className="flex gap-3">
-            <GameButton variant="primary" onClick={() => void generate()}>
+            <GameButton variant="primary" onClick={() => void generate(selectedCategory, initialEngine)}>
               Retry
             </GameButton>
             <GameButton variant="secondary" onClick={handleBackToTopics}>
@@ -164,6 +207,10 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
 
       {phase === 'play' && engine && (
         <div className="space-y-4">
+          <div className="flex items-center gap-2 text-sm text-cream/85">
+            <span className="text-lg">{ENGINE_META[engine].icon}</span>
+            <span className="font-medium">{ENGINE_META[engine].name}</span>
+          </div>
           <EngineRenderer
             engine={engine}
             contentJson={contentJson}
@@ -180,22 +227,22 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
       {phase === 'learn' && scoreResponse && (
         <div className="space-y-6">
           <LearnCard markdown={scoreResponse.learnCard} />
-          <div className="flex justify-end">
-            <GameButton variant="primary" onClick={() => setPhase('quiz')}>
-              Continue to quiz
+          <div className="flex justify-end gap-3">
+            <GameButton variant="secondary" onClick={() => {
+              reset()
+              begunFor.current = null
+              if (initialCategory || initialEngine) {
+                void generate(initialCategory, initialEngine)
+              } else {
+                beginPlay(subtopicId)
+              }
+            }}>
+              Play again
+            </GameButton>
+            <GameButton variant="primary" onClick={handleBackToTopics}>
+              Back to topics
             </GameButton>
           </div>
-        </div>
-      )}
-
-      {phase === 'quiz' && scoreResponse && (
-        <div className="space-y-4">
-          <Quiz quiz={scoreResponse.quiz} onSubmit={handleQuizSubmit} />
-          {submitting && (
-            <p className="animate-pulse text-center text-sm text-muted">
-              Grading…
-            </p>
-          )}
         </div>
       )}
 
@@ -203,7 +250,6 @@ export function PlayFlow({ subtopicId }: { subtopicId: string }) {
         open={phase === 'done'}
         mode="flow-reward"
         scoreResponse={scoreResponse}
-        quizResult={quizResult}
         onContinue={handleBackToTopics}
       />
     </div>

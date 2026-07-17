@@ -56,42 +56,42 @@ export function ResultsScreen(props: ResultsScreenProps) {
         </div>
         <h2
           id="results-screen-title"
-          className="font-display mt-2 text-2xl font-bold text-foreground"
+          className="font-display mt-2 text-2xl font-bold text-cream"
         >
           {data.title}
         </h2>
-        <p className="mt-1 text-sm text-muted">{data.subtitle}</p>
+        <p className="mt-1 text-sm text-cream/85">{data.subtitle}</p>
       </div>
 
       <div className="relative mt-6 grid grid-cols-2 gap-3">
         {data.stats.map((stat) => (
           <div
             key={stat.label}
-            className="rounded-lg border border-border bg-background/40 p-3 text-center"
+            className="rounded-lg border border-wood-border/50 bg-black/20 p-3 text-center"
           >
-            <p className="font-display text-lg font-bold text-foreground">{stat.value}</p>
-            <p className="mt-0.5 text-xs uppercase tracking-wide text-muted">{stat.label}</p>
+            <p className="font-display text-lg font-bold text-cream">{stat.value}</p>
+            <p className="mt-0.5 text-xs uppercase tracking-wide text-cream/85">{stat.label}</p>
           </div>
         ))}
       </div>
 
-      <div className="relative mt-4 rounded-xl border border-border bg-background/40 p-4">
+      <div className="relative mt-4 rounded-xl border border-wood-border/50 bg-black/20 p-4">
         {data.breakdown && data.breakdown.length > 0 && (
           <>
-            <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted">
+            <p className="mb-3 text-xs font-medium uppercase tracking-wide text-cream/85">
               Score Breakdown
             </p>
             <div className="space-y-2 text-sm">
               {data.breakdown.map((row) => (
                 <div key={row.label} className="flex items-center justify-between">
-                  <span className="text-muted">{row.label}</span>
+                  <span className="text-cream/85">{row.label}</span>
                   <span
                     className={
                       row.kind === 'negative'
                         ? 'text-red-400'
                         : row.kind === 'accent'
                           ? 'text-success'
-                          : 'text-foreground'
+                          : 'text-cream'
                     }
                   >
                     {row.kind === 'negative' ? row.value : `+${row.value}`}
@@ -99,11 +99,11 @@ export function ResultsScreen(props: ResultsScreenProps) {
                 </div>
               ))}
             </div>
-            <div className="mt-2 border-t border-border pt-2" />
+            <div className="mt-2 border-t border-wood-border/50 pt-2" />
           </>
         )}
         <div className="flex items-center justify-between font-bold">
-          <span className="text-foreground">Total</span>
+          <span className="text-cream">Total</span>
           <span className="font-display text-neon-cyan">{displayedScore}</span>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { particleBurst } from '../../lib/motion/variants'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { seededRandom } from './seededRandom'
@@ -33,20 +33,24 @@ export function ParticleBurst({ active, count = 18 }: ParticleBurstProps) {
     [n],
   )
 
-  if (!active || reduced) return null
+  if (reduced) return null
 
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-visible">
-      {particles.map((p) => (
-        <motion.span
-          key={p.id}
-          custom={{ x: p.x, y: p.y, delay: p.delay }}
-          variants={particleBurst}
-          initial="hidden"
-          animate="visible"
-          className={`absolute h-2 w-2 rounded-full ${p.color}`}
-        />
-      ))}
+      <AnimatePresence>
+        {active &&
+          particles.map((p) => (
+            <motion.span
+              key={p.id}
+              custom={{ x: p.x, y: p.y, delay: p.delay }}
+              variants={particleBurst}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className={`absolute h-2 w-2 rounded-full ${p.color}`}
+            />
+          ))}
+      </AnimatePresence>
     </div>
   )
 }

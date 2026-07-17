@@ -48,4 +48,24 @@ export class AnthropicProvider implements ContentProvider {
     }
     return toolUse.input;
   }
+
+  async generateText(
+    prompt: string,
+    opts?: { quality?: "bulk" | "high" },
+  ): Promise<string> {
+    const model =
+      opts?.quality === "high" ? "claude-opus-4-8" : "claude-sonnet-5";
+
+    const response = await this.client.messages.create({
+      model,
+      max_tokens: 4096,
+      messages: [{ role: "user", content: prompt }],
+    });
+
+    const textBlock = response.content.find((block) => block.type === "text");
+    if (!textBlock || textBlock.type !== "text") {
+      throw new Error("Anthropic response contained no text block");
+    }
+    return textBlock.text;
+  }
 }

@@ -4,18 +4,19 @@ import { statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import cors from "cors";
+import morgan from "morgan";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./lib/auth.js";
 import { connectDb } from "./lib/db.js";
 import { env } from "./lib/env.js";
 import { contentRouter } from "./routes/content.js";
 import { scoreRouter } from "./routes/score.js";
-import { quizRouter } from "./routes/quiz.js";
 import { leaderboardRouter } from "./routes/leaderboard.js";
 import { topicsRouter } from "./routes/topics.js";
 import { meRouter } from "./routes/me.js";
 import { preferencesRouter } from "./routes/preferences.js";
 import { playRouter } from "./routes/play.js";
+import { gameShellsRouter } from "./routes/gameShells.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -26,6 +27,7 @@ async function main() {
   // public HTTPS URL — required for Secure cookies (better-auth) to work.
   app.set("trust proxy", 1);
 
+  app.use(morgan("dev"));
   app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 
   // Mount better-auth BEFORE express.json(). The *splat named wildcard is
@@ -40,12 +42,12 @@ async function main() {
 
   app.use("/api/content", contentRouter);
   app.use("/api", scoreRouter);
-  app.use("/api", quizRouter);
   app.use("/api/leaderboard", leaderboardRouter);
   app.use("/api/topics", topicsRouter);
   app.use("/api/me", meRouter);
   app.use("/api/preferences", preferencesRouter);
   app.use("/api/play", playRouter);
+  app.use("/api/game-shells", gameShellsRouter);
 
   // Serve the built SPA (single-container prod). No-op in dev: the dist
   // folder is absent, so we skip both the static mount and the SPA fallback.

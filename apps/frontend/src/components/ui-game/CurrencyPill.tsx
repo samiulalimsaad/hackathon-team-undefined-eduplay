@@ -19,13 +19,13 @@ export function CurrencyPill({ xp, className }: CurrencyPillProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-xs font-semibold text-gold',
+        'font-display inline-flex items-center gap-1.5 rounded-full border-2 border-wood-border bg-gradient-to-b from-wood-light to-wood px-2.5 py-1 text-xs font-bold text-gold shadow-[inset_0_1px_0_rgb(255,255,255/0.3)]',
         className,
       )}
       title="Gems (cosmetic, derived from XP)"
     >
       <span aria-hidden="true">💎</span>
-      <span className="tabular-nums">{gems}</span>
+      <span className="tabular-nums text-cream">{gems}</span>
     </span>
   )
 }

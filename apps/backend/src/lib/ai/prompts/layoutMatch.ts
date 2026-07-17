@@ -22,5 +22,5 @@ Rules:
 - "solution" must exactly reproduce the visual described by "target".
 - Every prop in "solution" must appear in "allowedProps", and each of its "values"
   must include the correct value plus a few plausible distractors.
-- Match the ${ctx.prefs.difficulty} difficulty: easy = 1 editable prop, medium = 2, hard = 3+.
+- Use 2-3 editable props for a balanced challenge.
 `;

@@ -4,17 +4,15 @@ import type { ScoreResponse } from '../api/useScore'
 
 /**
  * Phases of the play loop. Content is generated per-play on the server, so the
- * loop opens with an optional preference override (prestart) and a generating
- * step before the game renders:
- *   prestart -> generating -> play -> learn -> quiz -> done   (error on failure)
+ * loop opens with a category selection step before generation:
+ *   selecting -> generating -> play -> learn -> done   (error on failure)
  */
 export type GamePhase =
-  | 'prestart'
+  | 'selecting'
   | 'generating'
   | 'error'
   | 'play'
   | 'learn'
-  | 'quiz'
   | 'done'
 
 interface GameState {
@@ -29,12 +27,12 @@ interface GameState {
   error: string | null
   /** Raw engine result (e.g. LayoutMatchResult) — never a score. */
   result: unknown
-  /** Server's /api/score response — holds learnCard/quiz/newBadges for later phases. */
+  /** Server's /api/score response — holds learnCard/newBadges for later phases. */
   scoreResponse: ScoreResponse | null
   setPhase: (phase: GamePhase) => void
   setResult: (result: unknown) => void
   setScoreResponse: (scoreResponse: ScoreResponse | null) => void
-  /** Begin a play: reset state and enter the prestart (override) step. */
+  /** Begin a play: reset state and enter the selecting (category picker) step. */
   beginPlay: (subtopicId: string) => void
   /** Kick off generation (loading state). */
   startGenerating: () => void
@@ -50,7 +48,7 @@ const initial = {
   playId: null as string | null,
   engine: null as Engine | null,
   contentJson: undefined as unknown,
-  phase: 'prestart' as GamePhase,
+  phase: 'selecting' as GamePhase,
   error: null as string | null,
   result: undefined as unknown,
   scoreResponse: null as ScoreResponse | null,
@@ -62,7 +60,7 @@ export const useGameStore = create<GameState>((set) => ({
   setResult: (result) => set({ result }),
   setScoreResponse: (scoreResponse) => set({ scoreResponse }),
   beginPlay: (subtopicId) =>
-    set({ ...initial, subtopicId, phase: 'prestart' }),
+    set({ ...initial, subtopicId, phase: 'selecting' }),
   startGenerating: () => set({ phase: 'generating', error: null }),
   setPlay: ({ playId, engine, contentJson }) =>
     set({ playId, engine, contentJson, phase: 'play' }),

@@ -1,44 +1,60 @@
 /**
- * Cosmic/neon game-launcher design tokens.
+ * Wood-plank / jungle game-launcher design tokens.
  * Base semantic tokens (background/surface/foreground/...) are redefined in
  * index.css :root / .dark. This file adds game-specific tokens shared by
- * both themes (neon accents, gold currency accent, glow, background gradient
- * stops) that the ui-game component kit consumes directly.
+ * both themes (grass/sky/berry accents, gold coin accent, highlight glow,
+ * background gradient stops) that the ui-game component kit consumes
+ * directly. Var names (--neon-*) are kept as-is to avoid churning every
+ * consumer — they now carry jungle-accent RGB values, not neon ones.
  */
 
 :root {
-  /* Neon accent trio */
-  --neon-violet: 139 92 246;
-  --neon-cyan: 34 211 238;
-  --neon-magenta: 244 114 182;
+  /* Accent trio (was "neon" trio) — grass / sky / berry */
+  --neon-violet: 74 158 58; /* grass green */
+  --neon-cyan: 66 140 199; /* sky blue */
+  --neon-magenta: 199 58 58; /* berry red */
 
-  /* Currency / reward accent */
-  --gold: 217 119 6;
+  /* Currency / reward accent — coin gold */
+  --gold: 196 140 32;
 
-  /* Background gradient stops — daylight arcade (light theme) */
-  --bg-grad-start: 238 242 255;
-  --bg-grad-mid: 224 231 255;
-  --bg-grad-end: 245 243 255;
+  /* Wood-plank chrome — fixed brand colors for buttons/cards/banners,
+     not theme-inverted (matches the reference asset pack's baked-in
+     cream-on-wood look). --dark tweaks brighten it for dark backgrounds. */
+  --wood-light: 196 140 74;
+  --wood: 156 100 54;
+  --wood-dark: 108 66 34;
+  --wood-border: 74 46 24;
+  --cream: 253 245 227;
 
-  /* Glow color used with low alpha in box-shadow, e.g. rgb(var(--glow-primary) / 0.35) */
-  --glow-primary: 124 58 237;
-  --glow-accent: 8 145 178;
-  --glow-gold: 217 119 6;
+  /* Background gradient stops — daylight jungle clearing (light theme) */
+  --bg-grad-start: 236 220 180;
+  --bg-grad-mid: 214 199 150;
+  --bg-grad-end: 186 176 122;
+
+  /* Glow color used with low alpha in box-shadow, e.g. rgb(var(--glow-primary) / 0.35) — warm wood highlight */
+  --glow-primary: 74 158 58;
+  --glow-accent: 66 140 199;
+  --glow-gold: 217 158 46;
 }
 
 .dark {
-  --neon-violet: 167 139 250;
-  --neon-cyan: 34 211 238;
-  --neon-magenta: 244 114 182;
+  --neon-violet: 122 199 84; /* grass green, brighter for dark bg */
+  --neon-cyan: 90 165 224; /* sky blue, brighter for dark bg */
+  --neon-magenta: 224 92 92; /* berry red, brighter for dark bg */
 
-  --gold: 251 191 36;
+  --gold: 224 168 58;
 
-  /* Background gradient stops — cosmic navy (dark theme) */
-  --bg-grad-start: 10 14 26;
-  --bg-grad-mid: 18 22 58;
-  --bg-grad-end: 12 16 36;
+  --wood-light: 214 156 88;
+  --wood: 172 114 64;
+  --wood-dark: 118 72 38;
+  --wood-border: 84 52 28;
 
-  --glow-primary: 167 139 250;
-  --glow-accent: 34 211 238;
-  --glow-gold: 251 191 36;
+  /* Background gradient stops — night jungle (dark theme) */
+  --bg-grad-start: 30 22 15;
+  --bg-grad-mid: 26 28 18;
+  --bg-grad-end: 18 20 13;
+
+  --glow-primary: 122 199 84;
+  --glow-accent: 90 165 224;
+  --glow-gold: 240 185 74;
 }

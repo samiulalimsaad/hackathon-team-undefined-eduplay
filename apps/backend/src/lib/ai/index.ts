@@ -22,6 +22,7 @@ export function getProvider(): ContentProvider {
     case "gemini":
       return new GeminiProvider();
     case "openai-compatible":
+    case "openrouter":
       return new OpenAICompatibleProvider();
     default:
       throw new Error(`Unknown AI_PROVIDER: ${provider}`);
@@ -37,6 +38,8 @@ export function providerApiKey(): string | undefined {
       return env.OPENAI_API_KEY;
     case "gemini":
       return env.GEMINI_API_KEY;
+    case "openrouter":
+      return env.OPENROUTER_API_KEY ?? env.OPENAI_COMPATIBLE_API_KEY;
     case "openai-compatible":
       return env.OPENAI_COMPATIBLE_API_KEY;
     default:

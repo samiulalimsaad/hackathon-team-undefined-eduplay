@@ -24,11 +24,7 @@
       (function () {
         try {
           var t = localStorage.getItem('eduplay-theme')
-          if (t !== 'light' && t !== 'dark') {
-            t = window.matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'dark'
-              : 'light'
-          }
+          if (t !== 'light' && t !== 'dark') t = 'dark'
           if (t === 'dark') document.documentElement.classList.add('dark')
         } catch (e) {}
       })()

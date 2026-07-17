@@ -1,5 +1,5 @@
 import type { ScoreBreakdown } from '../memory-match/lib/types'
-import type { Badge, QuizResultResponse, ScoreResponse } from '../../../api/useScore'
+import type { ScoreResponse } from '../../../api/useScore'
 
 export interface ResultRow {
   label: string
@@ -57,29 +57,15 @@ export function buildEngineVictoryResults(input: EngineVictoryInput): ResultsDat
 
 export interface FlowRewardInput {
   scoreResponse: ScoreResponse | null
-  quizResult: QuizResultResponse | null
   onContinue: () => void
-}
-
-function mergeBadges(a: Badge[], b: Badge[]): Badge[] {
-  const seen = new Set<string>()
-  const out: Badge[] = []
-  for (const badge of [...a, ...b]) {
-    if (!seen.has(badge.name)) {
-      seen.add(badge.name)
-      out.push(badge)
-    }
-  }
-  return out
 }
 
 /** Normalizes PlayFlow's post-submit, server-authoritative reward data. */
 export function buildFlowRewardResults(input: FlowRewardInput): ResultsData {
-  const { scoreResponse, quizResult, onContinue } = input
+  const { scoreResponse, onContinue } = input
   const gameScore = scoreResponse?.score ?? 0
-  const xpAwarded = quizResult?.xpAwarded ?? 0
-  const totalXp = gameScore + xpAwarded
-  const badges = mergeBadges(scoreResponse?.newBadges ?? [], quizResult?.newBadges ?? [])
+  const totalXp = gameScore
+  const badges = scoreResponse?.newBadges ?? []
 
   return {
     title: 'Nice work!',
@@ -87,10 +73,6 @@ export function buildFlowRewardResults(input: FlowRewardInput): ResultsData {
     emoji: '🎉',
     stats: [
       { label: 'Game score', value: gameScore },
-      {
-        label: 'Quiz',
-        value: quizResult ? `${quizResult.correctCount}/${quizResult.total}` : '—',
-      },
       { label: 'XP gained', value: `+${totalXp}` },
     ],
     totalScore: totalXp,

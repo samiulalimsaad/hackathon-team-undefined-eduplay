@@ -75,6 +75,7 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
     <GameShell
       title={content.prompt ?? 'Tap nodes in sequence to trace the correct path'}
       onSubmit={handleSubmit}
+      onReset={handleReset}
       canSubmit={canSubmit}
     >
       <GameHeader
@@ -136,23 +137,13 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
         </svg>
       </div>
 
-      <div className="mt-4 flex items-center justify-between">
-        <p className="text-xs text-cream/85">
-          {path.length === 0
-            ? `Start at "${nodeById.get(content.startNodeId)?.label}"`
-            : canSubmit
-              ? 'Path complete — submit or reset'
-              : 'Tap an adjacent node to continue'}
-        </p>
-        <button
-          type="button"
-          onClick={handleReset}
-          disabled={path.length === 0}
-          className="rounded-md border border-wood-border/50 px-3 py-1 text-xs text-cream/85 transition-colors hover:border-neon-cyan/60 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Reset
-        </button>
-      </div>
+      <p className="mt-4 text-center text-xs text-cream/85">
+        {path.length === 0
+          ? `Start at "${nodeById.get(content.startNodeId)?.label}"`
+          : canSubmit
+            ? 'Path complete — submit or reset'
+            : 'Tap an adjacent node to continue'}
+      </p>
     </GameShell>
   )
 }

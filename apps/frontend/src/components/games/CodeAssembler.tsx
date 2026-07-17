@@ -23,6 +23,7 @@ import type {
   ShuffledLine,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
+import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
  * Code Assembler — reorder shuffled code lines (REAL, dnd-kit). Player drags rows
@@ -58,7 +59,7 @@ function SortableRow({ line }: { line: ShuffledLine }) {
             : 'border-wood-border/50 bg-black/20 hover:border-neon-cyan/60'
         }`}
       >
-        {line.code}
+        <MarkdownText content={line.code} />
       </motion.div>
     </li>
   )
@@ -90,10 +91,15 @@ export function CodeAssembler({
     onComplete(result)
   }
 
+  const handleReset = () => {
+    setLines(content.shuffledLines)
+  }
+
   return (
     <GameShell
       title={content.prompt ?? `Assemble the ${content.language} snippet`}
       onSubmit={handleSubmit}
+      onReset={handleReset}
     >
       <DndContext
         sensors={sensors}

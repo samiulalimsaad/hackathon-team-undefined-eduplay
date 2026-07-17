@@ -13,7 +13,7 @@ whose steps are shuffled for the player to drag back into order on a
 conveyor belt. Return ONLY JSON with this shape:
 {
   "prompt": string,                                 // one-line instruction
-  "steps": [ { "id": string, "label": string } ],    // shuffled, 4-6 steps
+  "steps": [ { "id": string, "label": string } ],    // shuffled, 5-6 steps
   "correctOrder": [ string ]                         // step ids in the TRUE order
 }
 
@@ -23,5 +23,5 @@ Rules:
 - "steps" must NOT already be presented in the correct order.
 - Each "label" is a short imperative phrase or a single line of code/pseudocode
   describing exactly one step of the process.
-- Use 4-6 steps for a balanced challenge.
+- Use 5-6 steps for a balanced challenge.
 `;

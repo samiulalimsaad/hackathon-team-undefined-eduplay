@@ -8,10 +8,11 @@ interface ModalProps {
   children: ReactNode
   className?: string
   labelledBy?: string
+  onClose?: () => void
 }
 
 /** AnimatePresence-based modal shell (backdrop + glass panel). Used by ResultsScreen and other dialogs. */
-export function Modal({ open, children, className, labelledBy }: ModalProps) {
+export function Modal({ open, children, className, labelledBy, onClose }: ModalProps) {
   return (
     <AnimatePresence>
       {open && (
@@ -30,10 +31,20 @@ export function Modal({ open, children, className, labelledBy }: ModalProps) {
             animate="visible"
             exit="exit"
             className={cn(
-              'w-full max-w-sm rounded-2xl border-2 border-wood-border bg-gradient-to-b from-wood-light to-wood shadow-[inset_0_2px_0_rgb(255,255,255/0.25),inset_0_-2px_0_rgb(0,0,0/0.2),0_20px_40px_rgb(0,0,0/0.3)]',
+              'relative w-full max-w-sm rounded-2xl border-2 border-wood-border bg-gradient-to-b from-wood-light to-wood shadow-[inset_0_2px_0_rgb(255,255,255/0.25),inset_0_-2px_0_rgb(0,0,0/0.2),0_20px_40px_rgb(0,0,0/0.3)]',
               className,
             )}
           >
+            {onClose && (
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={onClose}
+                className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full text-cream/60 transition-colors hover:bg-black/20 hover:text-cream"
+              >
+                ✕
+              </button>
+            )}
             {children}
           </motion.div>
         </motion.div>

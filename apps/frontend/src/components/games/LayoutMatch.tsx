@@ -69,6 +69,10 @@ export function LayoutMatch({
     onComplete(result)
   }
 
+  const handleReset = () => {
+    setChosen({})
+  }
+
   const filledCount = content.allowedProps.filter(
     (ap) => chosen[ap.prop] !== undefined,
   ).length
@@ -80,6 +84,7 @@ export function LayoutMatch({
     <GameShell
       title={content.prompt ?? 'Match the layout'}
       onSubmit={handleSubmit}
+      onReset={handleReset}
     >
       <GameHeader
         progress={progress}

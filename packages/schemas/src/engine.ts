@@ -144,17 +144,17 @@ export const CategorySchema = z.enum(CATEGORIES);
 /** Engine -> the categories it satisfies. Drives preference-based selection. */
 export const ENGINE_CATEGORIES: Record<Engine, readonly Category[]> = {
   "layout-match": ["puzzle", "logic"],
-  "code-assembler": ["puzzle", "logic"],
+  "code-assembler": ["puzzle", "logic", "card"],
   "bug-hunter": ["logic", "action"],
   "memory-match": ["memory", "card"],
-  "match-connect": ["puzzle", "logic"],
-  "sequence-builder": ["logic", "puzzle"],
-  "sort-categorize": ["puzzle", "logic"],
-  "sequence-sort": ["puzzle", "logic"],
-  "swap-pairs": ["puzzle", "logic"],
-  "fill-the-blank": ["puzzle", "logic"],
-  "jigsaw-assembly": ["puzzle", "logic"],
-  "path-connect": ["puzzle", "logic"],
+  "match-connect": ["puzzle", "logic", "card"],
+  "sequence-builder": ["logic", "puzzle", "card", "memory"],
+  "sort-categorize": ["puzzle", "logic", "action", "memory"],
+  "sequence-sort": ["puzzle", "logic", "action"],
+  "swap-pairs": ["puzzle", "logic", "card"],
+  "fill-the-blank": ["puzzle", "logic", "memory"],
+  "jigsaw-assembly": ["puzzle", "logic", "action"],
+  "path-connect": ["puzzle", "logic", "action", "memory"],
 } as const;
 
 /** Discriminated union of { engine, content } — the inner core wrapped by the

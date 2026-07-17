@@ -61,6 +61,7 @@ export class OpenAIProvider implements ContentProvider {
 
         const response = await this.client.chat.completions.create({
             model,
+            max_tokens: 2048,
             messages: [{ role: "user", content: prompt }],
         });
 

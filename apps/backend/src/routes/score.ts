@@ -4,6 +4,7 @@ import {
   ProfileModel,
   UserProgressModel,
   SubtopicModel,
+  TopicModel,
   GameSessionModel,
 } from "../models/index.js";
 import { requireUser } from "../lib/session.js";
@@ -11,19 +12,23 @@ import { scoreResult, xpForScore } from "../lib/scoring.js";
 import { getLeaderboard } from "../lib/leaderboard.js";
 import { levelForXp } from "../lib/leveling.js";
 import { awardBadges, type AwardedBadge } from "../lib/badges.js";
+import { isAiConfigured } from "../lib/ai/index.js";
+import { generateLearnCard } from "../lib/ai/generateLearnCard.js";
 import type { Engine } from "@eduplay/schemas";
 
 export const scoreRouter = Router();
 
-// POST /api/score  body: { playId, result }
+// POST /api/score  body: { playId, questionIndex, result }
+// Scores a single question within a multi-question play session.
+// After the last question, computes aggregate score and awards XP/badges.
 scoreRouter.post("/score", async (req, res) => {
   try {
     const user = await requireUser(req);
     if (!user) return res.status(401).json({ error: "Unauthorized" });
 
-    const { playId, result } = req.body ?? {};
-    if (!playId) {
-      return res.status(400).json({ error: "playId required" });
+    const { playId, questionIndex, result } = req.body ?? {};
+    if (playId === undefined || questionIndex === undefined) {
+      return res.status(400).json({ error: "playId and questionIndex required" });
     }
 
     // Score against THIS play's generated content (ownership-checked so a
@@ -34,17 +39,52 @@ scoreRouter.post("/score", async (req, res) => {
     }).lean();
     if (!session) return res.status(404).json({ error: "Play session not found" });
     const subtopicId = String(session.subtopicId);
+    const subtopic = await SubtopicModel.findById(subtopicId).lean();
 
+    // Extract questions from session
+    const contentData = session.contentJson as Record<string, unknown>;
+    const questions = contentData.questions as Array<{ engine: string; contentJson: unknown }>;
+
+    if (!questions || !Array.isArray(questions)) {
+      return res.status(400).json({ error: "Invalid session: no questions array" });
+    }
+
+    if (questionIndex < 0 || questionIndex >= questions.length) {
+      return res.status(400).json({ error: `Invalid questionIndex: ${questionIndex}` });
+    }
+
+    const question = questions[questionIndex];
     const outcome = scoreResult(
-      session.engine as Engine,
-      session.contentJson,
+      question.engine as Engine,
+      question.contentJson,
       result,
     );
 
-    let newBadges: AwardedBadge[] = [];
+    // Store this question's result in the session
+    const questionResults = (contentData.questionResults as Array<{ correct: boolean; score: number; engine: string }>) || [];
+    questionResults[questionIndex] = {
+      correct: outcome.correct,
+      score: outcome.score,
+      engine: question.engine,
+    };
 
-    if (outcome.valid) {
-      const xp = xpForScore(outcome.score);
+    await GameSessionModel.updateOne(
+      { _id: playId },
+      { $set: { "contentJson.questionResults": questionResults } },
+    );
+
+    const isLastQuestion = questionIndex === questions.length - 1;
+    let newBadges: AwardedBadge[] = [];
+    let aggregateScore = 0;
+    let aggregateCorrect = false;
+
+    if (isLastQuestion) {
+      // Compute aggregate score across all questions
+      const totalScore = questionResults.reduce((sum, r) => sum + (r?.score ?? 0), 0);
+      aggregateScore = Math.round(totalScore / questionResults.length);
+      aggregateCorrect = questionResults.filter(r => r?.correct).length > questionResults.length / 2;
+
+      const xp = xpForScore(aggregateScore);
       // Profile.xp is authoritative: increment it once, then mirror the new
       // total to the leaderboard (setScore, not addXp) so Redis and Mongo agree
       // and XP is never double-counted.
@@ -72,7 +112,7 @@ scoreRouter.post("/score", async (req, res) => {
         { userId: user.id, subtopicId },
         {
           $set: { completed: true },
-          $max: { bestScore: outcome.score },
+          $max: { bestScore: aggregateScore },
         },
         { upsert: true },
       );
@@ -80,7 +120,6 @@ scoreRouter.post("/score", async (req, res) => {
       // topicComplete: after this win, all subtopics of THIS subtopic's topic
       // are completed by the user.
       let topicComplete = false;
-      const subtopic = await SubtopicModel.findById(subtopicId).lean();
       if (subtopic) {
         const topicSubtopics = await SubtopicModel.find(
           { topicId: subtopic.topicId },
@@ -97,21 +136,38 @@ scoreRouter.post("/score", async (req, res) => {
       }
 
       newBadges = await awardBadges(user.id, { firstWin, topicComplete });
+
+      // Mark the play consumed (idempotent for replays of the same request).
+      await GameSessionModel.updateOne(
+        { _id: playId },
+        { $set: { status: "scored" } },
+      );
     }
 
-    // Mark the play consumed (idempotent for replays of the same request).
-    await GameSessionModel.updateOne(
-      { _id: playId },
-      { $set: { status: "scored" } },
-    );
-
     const learnCardDoc = await LearnCardModel.findOne({ subtopicId }).lean();
+    let learnCardMarkdown = learnCardDoc?.markdown ?? null;
+
+    // Lazily backfill + cache a learn card when this subtopic has none yet
+    // (e.g. subtopics from seed-topics.ts, which never authors them up front).
+    if (!learnCardMarkdown && subtopic && isAiConfigured()) {
+      try {
+        const topic = await TopicModel.findById(subtopic.topicId).lean();
+        if (topic) {
+          const markdown = await generateLearnCard(subtopic.name, topic.name);
+          await LearnCardModel.create({ subtopicId, markdown });
+          learnCardMarkdown = markdown;
+        }
+      } catch (genError) {
+        process.stderr.write(`Learn card generation failed: ${String(genError)}\n`);
+      }
+    }
 
     return res.json({
-      score: outcome.score,
-      correct: outcome.correct,
-      learnCard: learnCardDoc?.markdown ?? null,
-      newBadges,
+      score: isLastQuestion ? aggregateScore : outcome.score,
+      correct: isLastQuestion ? aggregateCorrect : outcome.correct,
+      perQuestion: isLastQuestion ? questionResults : undefined,
+      learnCard: isLastQuestion ? learnCardMarkdown : null,
+      newBadges: isLastQuestion ? newBadges : [],
     });
   } catch (error) {
     return res.status(500).json({ error: String(error) });

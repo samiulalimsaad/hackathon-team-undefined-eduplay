@@ -1,9 +1,9 @@
 import type { ScoreBreakdown } from '../memory-match/lib/types'
-import type { ScoreResponse } from '../../../api/useScore'
+import type { ScoreResponse, QuestionResult } from '../../../api/useScore'
 
 export interface ResultRow {
   label: string
-  value: number
+  value: number | string
   kind?: 'accent' | 'negative'
 }
 
@@ -13,9 +13,10 @@ export interface ResultsData {
   emoji: string
   stats: { label: string; value: string | number }[]
   breakdown?: ResultRow[]
+  perQuestion?: QuestionResult[]
   totalScore: number
   badges: { name: string; criteria: string }[]
-  primaryAction: { label: string; onClick: () => void }
+  primaryAction?: { label: string; onClick: () => void }
   secondaryAction?: { label: string; onClick: () => void }
 }
 
@@ -57,26 +58,29 @@ export function buildEngineVictoryResults(input: EngineVictoryInput): ResultsDat
 
 export interface FlowRewardInput {
   scoreResponse: ScoreResponse | null
-  onContinue: () => void
 }
 
 /** Normalizes PlayFlow's post-submit, server-authoritative reward data. */
 export function buildFlowRewardResults(input: FlowRewardInput): ResultsData {
-  const { scoreResponse, onContinue } = input
+  const { scoreResponse } = input
   const gameScore = scoreResponse?.score ?? 0
   const totalXp = gameScore
   const badges = scoreResponse?.newBadges ?? []
+  const correct = scoreResponse?.correct ?? false
+  const perQuestion = scoreResponse?.perQuestion
 
   return {
-    title: 'Nice work!',
-    subtitle: "Here's how this round went.",
-    emoji: '🎉',
+    title: correct ? 'Great job!' : 'Keep practicing!',
+    subtitle: correct
+      ? `You got ${perQuestion?.filter(q => q.correct).length ?? 0} out of ${perQuestion?.length ?? 1} correct.`
+      : `You got ${perQuestion?.filter(q => q.correct).length ?? 0} out of ${perQuestion?.length ?? 1} correct.`,
+    emoji: correct ? '🎉' : '💡',
     stats: [
-      { label: 'Game score', value: gameScore },
+      { label: 'Score', value: gameScore },
       { label: 'XP gained', value: `+${totalXp}` },
     ],
+    perQuestion,
     totalScore: totalXp,
     badges,
-    primaryAction: { label: 'Back to topics', onClick: onContinue },
   }
 }

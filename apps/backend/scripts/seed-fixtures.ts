@@ -72,16 +72,17 @@ const FLEXBOX_DISTRIBUTION = {
 };
 
 const BUILD_HTML_LIST = {
-  prompt: "Drag the lines into order to build a valid unordered list with two items.",
+  prompt: "Drag the lines into order to build a valid unordered list with three items.",
   language: "html",
   // Deliberately out of order; the player restores `correctOrder`.
   shuffledLines: [
     { id: "l3", code: "  <li>Tea</li>" },
     { id: "l1", code: "<ul>" },
+    { id: "l5", code: "  <li>Juice</li>" },
     { id: "l4", code: "</ul>" },
     { id: "l2", code: "  <li>Coffee</li>" },
   ],
-  correctOrder: ["l1", "l2", "l3", "l4"],
+  correctOrder: ["l1", "l2", "l3", "l5", "l4"],
 };
 
 const HTML_TAG_MEMORY = {
@@ -95,21 +96,27 @@ const HTML_TAG_MEMORY = {
 };
 
 const BOX_MODEL_CONNECT = {
-  prompt: "Connect each CSS property to the box-model space it controls.",
+  prompt: "Connect each CSS term to what it controls.",
   left: [
     { id: "l1", label: "margin" },
     { id: "l2", label: "padding" },
     { id: "l3", label: "border" },
+    { id: "l4", label: "width" },
+    { id: "l5", label: "content" },
   ],
   right: [
     { id: "r1", label: "Space outside the element" },
     { id: "r2", label: "Space inside, around the content" },
     { id: "r3", label: "The line around the padding" },
+    { id: "r4", label: "The content box's horizontal size" },
+    { id: "r5", label: "The element's actual text/media" },
   ],
   solution: [
     { leftId: "l1", rightId: "r1" },
     { leftId: "l2", rightId: "r2" },
     { leftId: "l3", rightId: "r3" },
+    { leftId: "l4", rightId: "r4" },
+    { leftId: "l5", rightId: "r5" },
   ],
 };
 
@@ -372,12 +379,13 @@ async function main() {
   for (let i = 0; i < SUBTOPICS.length; i++) {
     const s = SUBTOPICS[i];
 
-    // Lock the subtopic to its authored engine so the play loop is deterministic.
+    // Unrestricted: play.ts falls through to all active GameShells, so
+    // selectEngine() actually has a pool to vary across (matches seed-topics.ts).
     const subtopic = await SubtopicModel.create({
       topicId: topic._id,
       name: s.name,
       order: s.order,
-      validEngines: [s.engine],
+      validEngines: [],
     });
     subtopicCount++;
 

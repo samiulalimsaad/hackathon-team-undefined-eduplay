@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { Engine } from '@eduplay/schemas'
-import type { ScoreResponse } from '../api/useScore'
+import type { ScoreResponse, QuestionResult } from '../api/useScore'
+import type { PlayQuestion } from '../api/usePlay'
 
 /**
  * Phases of the play loop. Content is generated per-play on the server, so the
@@ -20,7 +21,7 @@ interface GameState {
   /** The persisted GameSession id for this play — sent back with the score. */
   playId: string | null
   engine: Engine | null
-  /** Server-generated content for this play (validated before render). */
+  /** Server-generated content for the current question (validated before render). */
   contentJson: unknown
   phase: GamePhase
   /** Message shown in the error phase. */
@@ -29,6 +30,12 @@ interface GameState {
   result: unknown
   /** Server's /api/score response — holds learnCard/newBadges for later phases. */
   scoreResponse: ScoreResponse | null
+  /** All questions in this play session. */
+  questions: PlayQuestion[]
+  /** Index of the current question (0-based). */
+  currentQuestionIndex: number
+  /** Per-question results accumulated across the play session. */
+  questionResults: QuestionResult[]
   setPhase: (phase: GamePhase) => void
   setResult: (result: unknown) => void
   setScoreResponse: (scoreResponse: ScoreResponse | null) => void
@@ -36,10 +43,14 @@ interface GameState {
   beginPlay: (subtopicId: string) => void
   /** Kick off generation (loading state). */
   startGenerating: () => void
-  /** Generation succeeded — hand over content and enter the play phase. */
-  setPlay: (play: { playId: string; engine: Engine; contentJson: unknown }) => void
+  /** Generation succeeded — hand over questions and enter the play phase. */
+  setPlay: (play: { playId: string; engine: Engine; questions: PlayQuestion[] }) => void
   /** Generation failed — show error/retry. */
   setError: (message: string) => void
+  /** Advance to the next question and set its content. */
+  nextQuestion: () => void
+  /** Store a per-question result. */
+  addQuestionResult: (result: QuestionResult) => void
   reset: () => void
 }
 
@@ -52,9 +63,12 @@ const initial = {
   error: null as string | null,
   result: undefined as unknown,
   scoreResponse: null as ScoreResponse | null,
+  questions: [] as PlayQuestion[],
+  currentQuestionIndex: 0,
+  questionResults: [] as QuestionResult[],
 }
 
-export const useGameStore = create<GameState>((set) => ({
+export const useGameStore = create<GameState>((set, get) => ({
   ...initial,
   setPhase: (phase) => set({ phase }),
   setResult: (result) => set({ result }),
@@ -62,8 +76,31 @@ export const useGameStore = create<GameState>((set) => ({
   beginPlay: (subtopicId) =>
     set({ ...initial, subtopicId, phase: 'selecting' }),
   startGenerating: () => set({ phase: 'generating', error: null }),
-  setPlay: ({ playId, engine, contentJson }) =>
-    set({ playId, engine, contentJson, phase: 'play' }),
+  setPlay: ({ playId, engine, questions }) =>
+    set({
+      playId,
+      engine: questions[0]?.engine ?? engine,
+      contentJson: questions[0]?.contentJson,
+      questions,
+      currentQuestionIndex: 0,
+      phase: 'play',
+    }),
   setError: (message) => set({ phase: 'error', error: message }),
+  nextQuestion: () => {
+    const { questions, currentQuestionIndex } = get()
+    const nextIndex = currentQuestionIndex + 1
+    if (nextIndex < questions.length) {
+      set({
+        currentQuestionIndex: nextIndex,
+        engine: questions[nextIndex].engine,
+        contentJson: questions[nextIndex].contentJson,
+        result: undefined,
+      })
+    }
+  },
+  addQuestionResult: (result) =>
+    set((state) => ({
+      questionResults: [...state.questionResults, result],
+    })),
   reset: () => set({ ...initial }),
 }))

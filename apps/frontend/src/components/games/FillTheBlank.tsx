@@ -8,6 +8,7 @@ import type {
 import { GameShell, type GameProps } from './GameShell'
 import { GameHeader } from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
+import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
  * Fill the Blank — drag tokens from a bank into inline blanks (REAL, dnd-kit
@@ -57,7 +58,7 @@ function DraggableToken({ id, text }: { id: string; text: string }) {
           : 'border-wood-border/50 bg-black/20 hover:border-neon-cyan/60'
       }`}
     >
-      {text}
+      <MarkdownText content={text} />
     </button>
   )
 }
@@ -118,12 +119,18 @@ export function FillTheBlank({
     onComplete(result)
   }
 
+  const handleReset = () => {
+    play('button-click')
+    setFilled({})
+  }
+
   const filledCount = Object.keys(filled).length
 
   return (
     <GameShell
       title={content.prompt ?? 'Drag the correct token into each blank'}
       onSubmit={handleSubmit}
+      onReset={handleReset}
     >
       <GameHeader
         progress={content.blankIds.length ? filledCount / content.blankIds.length : 0}

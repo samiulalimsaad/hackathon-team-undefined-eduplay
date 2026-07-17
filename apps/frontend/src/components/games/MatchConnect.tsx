@@ -7,11 +7,13 @@ import type {
 import { GameShell, type GameProps } from './GameShell'
 import { GameHeader } from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
+import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
  * Match & Connect — link each left item to a right item (REAL).
  * Click a left item to select it, then click a right item to connect them.
  * `solution` is NEVER revealed; the server compares the submitted connection set.
+ * Content is shuffled server-side before delivery.
  * This component does NOT compute a score.
  */
 export function MatchConnect({
@@ -50,10 +52,17 @@ export function MatchConnect({
     onComplete(result)
   }
 
+  const handleReset = () => {
+    play('button-click')
+    setLinks({})
+    setSelectedLeft(null)
+  }
+
   return (
     <GameShell
       title={content.prompt ?? 'Connect each item on the left to its match'}
       onSubmit={handleSubmit}
+      onReset={handleReset}
       canSubmit={allLinked}
     >
       <GameHeader
@@ -79,7 +88,7 @@ export function MatchConnect({
                       : 'border-wood-border/50 bg-black/20 text-cream hover:bg-black/10'
                   }`}
                 >
-                  <span className="font-medium">{item.label}</span>
+                  <span className="font-medium"><MarkdownText content={item.label} /></span>
                   {linkedTo && (
                     <span className="mt-1 block text-xs text-success">
                       → {rightLabel(linkedTo)}
@@ -109,7 +118,7 @@ export function MatchConnect({
                       : 'border-wood-border/50 bg-black/20 text-cream hover:bg-black/10'
                   }`}
                 >
-                  {item.label}
+                  <MarkdownText content={item.label} />
                 </motion.button>
               </li>
             )

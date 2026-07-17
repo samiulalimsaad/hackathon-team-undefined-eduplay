@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { GameButton, GlassPanel } from './ui-game'
+import { MarkdownText } from './ui-game/MarkdownText'
 
 interface QuizQuestion {
   _id: string
@@ -52,7 +53,7 @@ export function Quiz({ quiz, onSubmit }: QuizProps) {
               <legend className="sr-only">{q.question}</legend>
               <p className="mb-4 font-medium text-cream">
                 <span className="mr-2 text-neon-cyan">{qi + 1}.</span>
-                {q.question}
+                <MarkdownText content={q.question} />
               </p>
               <div className="space-y-2">
                 {q.options.map((opt, oi) => {
@@ -83,7 +84,7 @@ export function Quiz({ quiz, onSubmit }: QuizProps) {
                           <span className="h-2 w-2 rounded-full bg-neon-cyan" />
                         )}
                       </span>
-                      <span>{opt}</span>
+                      <MarkdownText content={opt} />
                     </label>
                   )
                 })}

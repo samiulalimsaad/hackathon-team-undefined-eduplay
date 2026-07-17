@@ -21,9 +21,9 @@ export const SequenceBuilderSchema = z.object({
   codeSnippet: z.string(),
   language: z.string().default("javascript"),
   /** Shuffled steps the player must reorder. */
-  steps: z.array(SequenceStepSchema).min(3).max(8),
+  steps: z.array(SequenceStepSchema).min(5).max(8),
   /** The correct order of step ids. */
-  correctOrder: z.array(z.string()).min(3),
+  correctOrder: z.array(z.string()).min(5),
 });
 export type SequenceBuilder = z.infer<typeof SequenceBuilderSchema>;
 

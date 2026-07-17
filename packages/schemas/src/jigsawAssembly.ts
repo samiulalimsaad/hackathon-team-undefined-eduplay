@@ -26,8 +26,8 @@ export type JigsawSlot = z.infer<typeof JigsawSlotSchema>;
 export const JigsawAssemblySchema = z.object({
   prompt: z.string().optional(),
   /** Scattered tray, pre-shuffled order. */
-  pieces: z.array(JigsawPieceSchema).min(3).max(9),
-  slots: z.array(JigsawSlotSchema).min(3).max(9),
+  pieces: z.array(JigsawPieceSchema).min(5).max(9),
+  slots: z.array(JigsawSlotSchema).min(5).max(9),
   /** Grid layout hint, default 3. */
   columns: z.number().int().min(2).max(4).optional(),
 });

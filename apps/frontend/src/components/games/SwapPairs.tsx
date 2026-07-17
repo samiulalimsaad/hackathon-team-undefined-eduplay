@@ -8,6 +8,7 @@ import type {
 import { GameShell, type GameProps } from './GameShell'
 import { GameHeader } from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
+import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
  * Swap Pairs — click two tiles to swap them until the grid is solved (REAL,
@@ -50,10 +51,18 @@ export function SwapPairs({ content, onComplete }: GameProps<SwapPairsContent>) 
     onComplete(result)
   }
 
+  const handleReset = () => {
+    play('button-click')
+    setTiles(content.tiles)
+    setSelected(null)
+    setSwapCount(0)
+  }
+
   return (
     <GameShell
       title={content.prompt ?? 'Swap tiles until the grid is in order'}
       onSubmit={handleSubmit}
+      onReset={handleReset}
     >
       <GameHeader stats={[{ label: 'swaps', value: swapCount }]} />
 
@@ -76,7 +85,7 @@ export function SwapPairs({ content, onComplete }: GameProps<SwapPairsContent>) 
                   : 'border-wood-border/50 bg-black/20 hover:border-neon-cyan/60'
               }`}
             >
-              {tile.content}
+              <MarkdownText content={tile.content} />
             </motion.button>
           )
         })}

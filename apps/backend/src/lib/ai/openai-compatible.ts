@@ -121,6 +121,9 @@ export class OpenAICompatibleProvider implements ContentProvider {
 
     const response = await this.client.chat.completions.create({
       model,
+      // Explicit cap: several OpenRouter models default to a low completion
+      // length (e.g. ~256 tokens) when unset, truncating freeform text mid-sentence.
+      max_tokens: 2048,
       messages: [{ role: "user", content: prompt }],
     });
 

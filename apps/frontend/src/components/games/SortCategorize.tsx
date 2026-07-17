@@ -7,6 +7,7 @@ import type {
 import { GameShell, type GameProps } from './GameShell'
 import { GameHeader } from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
+import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
  * Sort & Categorize — assign each item to its category bucket (REAL).
@@ -47,12 +48,19 @@ export function SortCategorize({
     onComplete(result)
   }
 
+  const handleReset = () => {
+    play('button-click')
+    setPlacements({})
+    setSelectedItem(null)
+  }
+
   const unplacedItems = content.items.filter((item) => !placements[item.id])
 
   return (
     <GameShell
       title={content.prompt ?? 'Sort each item into its category'}
       onSubmit={handleSubmit}
+      onReset={handleReset}
       canSubmit={allPlaced}
     >
       <GameHeader
@@ -80,7 +88,7 @@ export function SortCategorize({
                   : 'border-wood-border/50 bg-black/20 text-cream hover:bg-black/10'
               }`}
             >
-              {item.label}
+              <MarkdownText content={item.label} />
             </motion.button>
           )
         })}
@@ -111,7 +119,7 @@ export function SortCategorize({
               }`}
             >
               <p className="mb-2 text-center text-sm font-medium text-cream">
-                {cat.label}
+                <MarkdownText content={cat.label} />
               </p>
               <div className="flex flex-wrap justify-center gap-1.5">
                 {items.map((item) => (
@@ -119,7 +127,7 @@ export function SortCategorize({
                     key={item.id}
                     className="rounded-md border border-success/50 bg-success/20 px-2 py-1 text-xs text-cream shadow-glow-accent"
                   >
-                    {item.label}
+                    <MarkdownText content={item.label} />
                   </span>
                 ))}
               </div>

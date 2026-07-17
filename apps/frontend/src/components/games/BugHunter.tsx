@@ -6,6 +6,7 @@ import type {
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
+import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
  * Bug Hunter — click the broken line. Does NOT reveal buggyLineId; server
@@ -21,10 +22,16 @@ export function BugHunter({ content, onComplete }: GameProps<BugHunterContent>) 
     onComplete(result)
   }
 
+  const handleReset = () => {
+    play('button-click')
+    setPickedLineId(null)
+  }
+
   return (
     <GameShell
       title={content.prompt ?? 'Find the bug'}
       onSubmit={handleSubmit}
+      onReset={handleReset}
       canSubmit={pickedLineId !== null}
     >
       <ul className="flex flex-col gap-1.5">
@@ -46,7 +53,7 @@ export function BugHunter({ content, onComplete }: GameProps<BugHunterContent>) 
                     : 'border-wood-border/50 bg-black/20 text-cream hover:border-neon-cyan/60 hover:bg-black/10'
                 }`}
               >
-                {line.code}
+                <MarkdownText content={line.code} />
               </motion.button>
             </li>
           )

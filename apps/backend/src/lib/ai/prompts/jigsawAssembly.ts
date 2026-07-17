@@ -13,7 +13,7 @@ tray onto labeled slots in a grid, one piece per slot. Return ONLY JSON with
 this shape:
 {
   "prompt": string,                                              // one-line instruction
-  "pieces": [ { "id": string, "label": string } ],                // shuffled tray order, 4-6
+  "pieces": [ { "id": string, "label": string } ],                // shuffled tray order, 5-6
   "slots": [ { "id": string, "label"?: string, "acceptsPieceId": string } ],
   "columns": number                                               // optional, 2-4, default 3
 }
@@ -26,5 +26,5 @@ Rules:
 - Shuffle "pieces" so their array order gives no hint about which slot they belong to.
 - Each slot's optional "label" is a short category/position caption (e.g. a
   concept name); each piece's "label" is short content matching exactly one slot's concept.
-- Use 4-6 piece/slot pairs for a balanced challenge.
+- Use 5-6 piece/slot pairs for a balanced challenge.
 `;

@@ -6,15 +6,15 @@ import { ENGINE_CATEGORIES, type Engine, type Category } from "@eduplay/schemas"
  *
  * - Candidates = valid engines whose categories intersect the user's preferences.
  * - No match (user picked none, or none overlap) -> fall back to all valid engines.
- * - Among candidates, prefer higher category-overlap; ties broken by `seed`
- *   (pass a rotating value for variety across plays; deterministic for tests).
+ * - Among candidates, prefer higher category-overlap; ties broken by random
+ *   selection for variety across plays.
  *
  * Pure and side-effect free.
  */
 export function selectEngine(
   validEngines: Engine[],
   preferredCategories: Category[],
-  seed = 0,
+  _seed = 0,
 ): Engine {
   if (validEngines.length === 0) {
     throw new Error("selectEngine: no valid engines for subtopic");
@@ -30,5 +30,6 @@ export function selectEngine(
   const maxOverlap = Math.max(...pool.map(overlap));
   const best = pool.filter((e) => overlap(e) === maxOverlap);
 
-  return best[((seed % best.length) + best.length) % best.length];
+  // Random selection among candidates for variety
+  return best[Math.floor(Math.random() * best.length)];
 }

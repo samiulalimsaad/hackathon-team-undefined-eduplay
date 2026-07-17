@@ -28,7 +28,7 @@ Rules:
 - The snippet's actual behavior (loops, closures, promises/async, setTimeout,
   event order) must genuinely produce "correctOrder" — do not fabricate an
   order that contradicts how the language executes.
-- Use 3-6 steps. Prefer snippets that make a common misconception concrete
+- Use 5-6 steps. Prefer snippets that make a common misconception concrete
   (e.g. var vs let in loops, sync vs async ordering, event bubbling order).
 - Keep the snippet under ~12 lines.
 `;

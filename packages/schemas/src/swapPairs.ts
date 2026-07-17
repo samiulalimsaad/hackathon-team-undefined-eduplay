@@ -18,15 +18,15 @@ export type SwapTile = z.infer<typeof SwapTileSchema>;
 export const SwapPairsSchema = z.object({
   prompt: z.string().optional(),
   /** Tiles in their SCRAMBLED starting order. */
-  tiles: z.array(SwapTileSchema).min(4).max(12),
+  tiles: z.array(SwapTileSchema).min(5).max(12),
   /** correctOrder[i] = tile id that belongs at position i when solved. */
-  correctOrder: z.array(z.string()).min(4),
+  correctOrder: z.array(z.string()).min(5),
 });
 export type SwapPairs = z.infer<typeof SwapPairsSchema>;
 
 /** Raw result the client submits (never a score) — server re-validates. */
 export const SwapPairsResultSchema = z.object({
   /** Tile ids in final position order after all the player's swaps. */
-  finalOrder: z.array(z.string()).min(4),
+  finalOrder: z.array(z.string()).min(5),
 });
 export type SwapPairsResult = z.infer<typeof SwapPairsResultSchema>;

@@ -13,7 +13,7 @@ clicking two tiles at a time to swap their positions, until every tile sits in
 its correct spot. Return ONLY JSON with this shape:
 {
   "prompt": string,                                    // one-line instruction
-  "tiles": [ { "id": string, "content": string } ],     // SCRAMBLED order, 4-9 tiles
+  "tiles": [ { "id": string, "content": string } ],     // SCRAMBLED order, 5-9 tiles
   "correctOrder": [ string ]                            // tile ids in the TRUE order
 }
 
@@ -23,5 +23,5 @@ Rules:
 - "tiles" must be presented in a SCRAMBLED order that does NOT equal "correctOrder".
 - Keep each "content" short (a single word, short phrase, or short code token) —
   tiles render as small squares in a grid.
-- Use 4-9 tiles; counts like 4, 6, or 9 lay out most cleanly in a grid.
+- Use 5-9 tiles; counts like 6 or 9 lay out most cleanly in a grid.
 `;

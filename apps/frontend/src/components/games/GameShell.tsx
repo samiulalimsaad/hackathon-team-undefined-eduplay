@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { GlassPanel, GameButton } from '../ui-game'
+import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
  * FROZEN engine contract. Every engine component is `(props: GameProps<T>)`.
@@ -16,6 +17,8 @@ interface GameShellProps {
   children: ReactNode
   onSubmit: () => void
   canSubmit?: boolean
+  /** Reset the current question's state back to initial. */
+  onReset?: () => void
 }
 
 /**
@@ -27,16 +30,22 @@ export function GameShell({
   children,
   onSubmit,
   canSubmit = true,
+  onReset,
 }: GameShellProps) {
   return (
     <GlassPanel glow="primary" className="p-6">
       {title && (
         <h2 className="font-display mb-4 text-lg font-bold text-cream">
-          {title}
+          <MarkdownText content={title} />
         </h2>
       )}
       <div className="mb-6">{children}</div>
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-3">
+        {onReset && (
+          <GameButton variant="secondary" onClick={onReset}>
+            Reset
+          </GameButton>
+        )}
         <GameButton variant="primary" onClick={onSubmit} disabled={!canSubmit}>
           Submit
         </GameButton>

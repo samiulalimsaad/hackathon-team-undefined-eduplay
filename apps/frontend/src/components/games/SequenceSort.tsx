@@ -24,6 +24,7 @@ import type {
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
 import { GameHeader } from './shared'
+import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
  * Sequence Sort — drag shuffled steps into order on a horizontal conveyor
@@ -61,7 +62,7 @@ function BeltTile({ step, index }: { step: SequenceSortStep; index: number }) {
         <span className="absolute -top-2 -left-2 flex h-6 w-6 items-center justify-center rounded-full border border-neon-cyan/60 bg-black/60 text-xs font-bold text-neon-cyan">
           {index + 1}
         </span>
-        {step.label}
+        <MarkdownText content={step.label} />
       </motion.div>
     </li>
   )
@@ -93,10 +94,15 @@ export function SequenceSort({
     onComplete(result)
   }
 
+  const handleReset = () => {
+    setSteps(content.steps)
+  }
+
   return (
     <GameShell
       title={content.prompt ?? 'Arrange the steps in the correct order'}
       onSubmit={handleSubmit}
+      onReset={handleReset}
     >
       <GameHeader stats={[{ label: 'steps', value: steps.length }]} />
 

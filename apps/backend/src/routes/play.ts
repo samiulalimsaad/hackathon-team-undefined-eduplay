@@ -5,6 +5,7 @@ import {
   EngineSchema,
   PreferencesSchema,
   makeEnvelope,
+  type Engine,
 } from "@eduplay/schemas";
 
 const StartPlayBodySchema = z.object({
@@ -22,12 +23,59 @@ import {
 } from "../models/index.js";
 import { requireUser } from "../lib/session.js";
 import { env } from "../lib/env.js";
-import { selectEngineWithAI } from "../lib/ai/selectEngineWithAI.js";
+import { selectEngine } from "../lib/engineSelect.js";
 import { generatePersonalizedContent } from "../lib/ai/generateContent.js";
 import { isAiConfigured } from "../lib/ai/index.js";
 import { isTransient } from "../lib/ai/generateValidated.js";
+import { shuffleArray } from "../lib/shuffle.js";
 
 export const playRouter = Router();
+
+/**
+ * Shuffle content arrays server-side after AI generation so position never
+ * hints at the answer. Each engine has different array fields to shuffle.
+ */
+function shuffleContent(engine: string, content: Record<string, unknown>): Record<string, unknown> {
+  const c = { ...content }
+  switch (engine) {
+    case "match-connect":
+      if (Array.isArray(c.left)) c.left = shuffleArray(c.left)
+      if (Array.isArray(c.right)) c.right = shuffleArray(c.right)
+      break
+    case "sort-categorize":
+      if (Array.isArray(c.items)) c.items = shuffleArray(c.items)
+      break
+    case "code-assembler":
+      if (Array.isArray(c.shuffledLines)) c.shuffledLines = shuffleArray(c.shuffledLines)
+      break
+    case "sequence-builder":
+      if (Array.isArray(c.steps)) c.steps = shuffleArray(c.steps)
+      break
+    case "sequence-sort":
+      if (Array.isArray(c.steps)) c.steps = shuffleArray(c.steps)
+      break
+    case "swap-pairs":
+      if (Array.isArray(c.tiles)) c.tiles = shuffleArray(c.tiles)
+      break
+    case "fill-the-blank":
+      if (Array.isArray(c.tokenBank)) c.tokenBank = shuffleArray(c.tokenBank)
+      break
+    case "jigsaw-assembly":
+      if (Array.isArray(c.pieces)) c.pieces = shuffleArray(c.pieces)
+      break
+    case "bug-hunter":
+      if (Array.isArray(c.lines)) c.lines = shuffleArray(c.lines)
+      break
+    case "layout-match":
+      if (Array.isArray(c.boxes)) c.boxes = shuffleArray(c.boxes)
+      break
+    case "path-connect":
+      if (Array.isArray(c.nodes)) c.nodes = shuffleArray(c.nodes)
+      break
+    // memory-match: frontend already shuffles the deck
+  }
+  return c
+}
 
 // POST /api/play/start  body: { subtopicId, preferredCategory?, preferredEngine? }
 // AI selects an engine and generates personalized content, persists a
@@ -82,70 +130,100 @@ playRouter.post("/start", async (req, res) => {
       return res.status(400).json({ error: "No valid engines for this subtopic" });
     }
 
-    // Use preferredEngine if provided and valid, otherwise AI selects
+    // Use preferredEngine if provided and valid, otherwise pick deterministically
     let engineId: string;
+    const preferredCategories = preferredCategory
+      ? [preferredCategory]
+      : prefs.preferredCategories;
+
     if (preferredEngine && validEngineIds.includes(preferredEngine)) {
       engineId = preferredEngine;
     } else {
-      // AI selects the best engine based on history + preferences. This can
-      // still throw if the active game shells changed between the fetch above
-      // and here (e.g. a shell was deactivated mid-request).
-      let selected;
-      try {
-        selected = await selectEngineWithAI({
-          userId: user.id,
-          topicName: topic.name,
-          subtopicName: subtopic.name,
-          preferredCategory,
-          validEngineIds,
-        });
-      } catch {
-        return res.status(400).json({ error: "No valid engines for this subtopic" });
-      }
-      engineId = selected.engineId;
+      // Avoid repeating the last couple of engines this user played, so
+      // variety doesn't collapse onto the same 1-2 engines every time.
+      const RECENT_EXCLUDE = 3;
+      const recentSessions = await GameSessionModel.find({ userId: user.id })
+        .sort({ createdAt: -1 })
+        .limit(RECENT_EXCLUDE)
+        .select("engine")
+        .lean();
+      const recentEngineIds = new Set<string>(recentSessions.map((s) => s.engine));
+
+      const candidates = validEngineIds.filter((e) => !recentEngineIds.has(e));
+      const pool = candidates.length > 0 ? candidates : validEngineIds;
+
+      engineId = selectEngine(pool as Engine[], preferredCategories, Date.now());
     }
 
     // Fetch learn card for AI context
     const learnCard = await LearnCardModel.findOne({ subtopicId }).lean();
 
-    // AI generates content for the selected engine
-    let innerContent: unknown;
-    try {
-      innerContent = await generatePersonalizedContent(engineId as any, {
-        prefs,
-        subtopic: { id: String(subtopic._id), name: subtopic.name },
-        topic: { name: topic.name, slug: topic.slug },
-        learnContext: learnCard?.markdown,
-      });
-    } catch (genError) {
-      process.stderr.write(`Content generation failed: ${String(genError)}\n`);
-      const friendlyMessage = isTransient(genError)
-        ? "Our AI is a little busy right now — please try again in a few seconds."
-        : "We couldn't generate your game right now. Please try again.";
-      return res.status(502).json({ error: friendlyMessage });
+    // Generate 5 questions per play session
+    const QUESTIONS_PER_PLAY = 5;
+    const questions: Array<{ engine: string; contentJson: unknown }> = [];
+
+    for (let i = 0; i < QUESTIONS_PER_PLAY; i++) {
+      // Pick engine for each question (variety across questions)
+      let questionEngine = engineId;
+      if (i > 0) {
+        // After first question, pick from valid engines excluding recently used
+        const recentEngines = questions.slice(-2).map(q => q.engine);
+        const available = validEngineIds.filter(e => !recentEngines.includes(e));
+        const pool = available.length > 0 ? available : validEngineIds;
+        questionEngine = selectEngine(pool as Engine[], preferredCategories, Date.now() + i);
+      }
+
+      try {
+        const innerContent = await generatePersonalizedContent(questionEngine as any, {
+          prefs,
+          subtopic: { id: String(subtopic._id), name: subtopic.name },
+          topic: { name: topic.name, slug: topic.slug },
+          learnContext: learnCard?.markdown,
+        });
+
+        const shuffledContent = shuffleContent(questionEngine, innerContent as Record<string, unknown>);
+        const contentJson = makeEnvelope(questionEngine as any, shuffledContent, {
+          meta: { title: subtopic.name },
+          rewards: { xp: 10 },
+          localization: { language: "en" },
+        });
+
+        questions.push({ engine: questionEngine, contentJson });
+      } catch (genError) {
+        process.stderr.write(`Content generation failed for question ${i + 1}: ${String(genError)}\n`);
+        // If a question fails, continue with fewer questions
+        if (questions.length === 0) {
+          const friendlyMessage = isTransient(genError)
+            ? "Our AI is a little busy right now — please try again in a few seconds."
+            : "We couldn't generate your game right now. Please try again.";
+          return res.status(502).json({ error: friendlyMessage });
+        }
+        break;
+      }
     }
 
-    // Wrap in universal envelope
-    const contentJson = makeEnvelope(engineId as any, innerContent, {
-      meta: { title: subtopic.name },
-      rewards: { xp: 10 },
-      localization: { language: "en" },
-    });
+    if (questions.length === 0) {
+      return res.status(502).json({ error: "Failed to generate any questions." });
+    }
 
-    // Persist game session
+    // Persist game session with all questions
     const session = await GameSessionModel.create({
       userId: user.id,
       subtopicId,
-      engine: engineId,
-      contentJson,
+      engine: questions[0].engine,
+      contentJson: { questions },
       prefsSnapshot: prefs,
       status: "active",
     });
 
     return res.json({
       playId: String(session._id),
-      engine: engineId,
-      contentJson,
+      engine: questions[0].engine,
+      questions: questions.map((q, i) => ({
+        index: i,
+        engine: q.engine,
+        contentJson: q.contentJson,
+      })),
     });
   } catch (error) {
     return res.status(500).json({ error: String(error) });

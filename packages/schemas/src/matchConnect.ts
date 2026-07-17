@@ -24,10 +24,10 @@ export type Connection = z.infer<typeof ConnectionSchema>;
 
 export const MatchConnectSchema = z.object({
   prompt: z.string().optional(),
-  left: z.array(ConnectItemSchema).min(2),
-  right: z.array(ConnectItemSchema).min(2),
+  left: z.array(ConnectItemSchema).min(5),
+  right: z.array(ConnectItemSchema).min(5),
   /** The correct set of left->right links the player must reproduce. */
-  solution: z.array(ConnectionSchema).min(2),
+  solution: z.array(ConnectionSchema).min(5),
 });
 export type MatchConnect = z.infer<typeof MatchConnectSchema>;
 

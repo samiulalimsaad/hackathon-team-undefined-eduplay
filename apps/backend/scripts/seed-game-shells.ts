@@ -1,5 +1,5 @@
 // ============================================================================
-// GAME SHELLS SEED — Inserts the 5 game engine definitions into the GameShell
+// GAME SHELLS SEED — Inserts all 12 game engine definitions into the GameShell
 // collection. Run with `pnpm db:seed:game-shells` or call seedGameShells().
 // ============================================================================
 import "dotenv/config";

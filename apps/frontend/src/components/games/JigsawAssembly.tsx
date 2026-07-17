@@ -8,6 +8,7 @@ import type {
 import { GameShell, type GameProps } from './GameShell'
 import { GameHeader } from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
+import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
  * Jigsaw Assembly — drag pieces from a tray onto labeled grid slots (REAL,
@@ -33,7 +34,7 @@ function DraggablePiece({ id, label }: { id: string; label: string }) {
           : 'border-wood-border/50 bg-black/20 hover:border-neon-cyan/60'
       }`}
     >
-      {label}
+      <MarkdownText content={label} />
     </button>
   )
 }
@@ -60,9 +61,9 @@ function DroppableSlot({
             : 'border-wood-border/40 border-dashed bg-black/10'
       }`}
     >
-      {label && <span className="text-xs text-cream/80">{label}</span>}
+      {label && <span className="text-xs text-cream/80"><MarkdownText content={label} /></span>}
       <span className="text-sm font-medium text-cream">
-        {placedLabel ?? '—'}
+        {placedLabel ? <MarkdownText content={placedLabel} /> : '—'}
       </span>
     </div>
   )
@@ -97,12 +98,18 @@ export function JigsawAssembly({
     onComplete(result)
   }
 
+  const handleReset = () => {
+    play('button-click')
+    setPlacements({})
+  }
+
   const placedCount = Object.keys(placements).length
 
   return (
     <GameShell
       title={content.prompt ?? 'Drag each piece onto its matching slot'}
       onSubmit={handleSubmit}
+      onReset={handleReset}
     >
       <GameHeader
         progress={content.slots.length ? placedCount / content.slots.length : 0}

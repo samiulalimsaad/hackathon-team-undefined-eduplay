@@ -19,15 +19,15 @@ export type ShuffledLine = z.infer<typeof ShuffledLineSchema>;
 export const CodeAssemblerSchema = z.object({
   prompt: z.string().optional(),
   language: CodeLanguageSchema,
-  shuffledLines: z.array(ShuffledLineSchema).min(2),
+  shuffledLines: z.array(ShuffledLineSchema).min(5),
   /** Ordered list of line ids that forms the correct program. */
-  correctOrder: z.array(z.string()).min(2),
+  correctOrder: z.array(z.string()).min(5),
 });
 export type CodeAssembler = z.infer<typeof CodeAssemblerSchema>;
 
 /** Raw result the client submits (never a score) — server re-validates. */
 export const CodeAssemblerResultSchema = z.object({
   /** Line ids in the order the player arranged them. */
-  order: z.array(z.string()).min(2),
+  order: z.array(z.string()).min(5),
 });
 export type CodeAssemblerResult = z.infer<typeof CodeAssemblerResultSchema>;

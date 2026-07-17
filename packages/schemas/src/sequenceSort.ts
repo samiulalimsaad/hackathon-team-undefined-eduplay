@@ -16,14 +16,14 @@ export type SequenceSortStep = z.infer<typeof SequenceSortStepSchema>;
 
 export const SequenceSortSchema = z.object({
   prompt: z.string().optional(),
-  steps: z.array(SequenceSortStepSchema).min(3).max(8),
+  steps: z.array(SequenceSortStepSchema).min(5).max(8),
   /** Ordered step ids representing the correct sequence. */
-  correctOrder: z.array(z.string()).min(3),
+  correctOrder: z.array(z.string()).min(5),
 });
 export type SequenceSort = z.infer<typeof SequenceSortSchema>;
 
 /** Raw result the client submits (never a score) — server re-validates. */
 export const SequenceSortResultSchema = z.object({
-  order: z.array(z.string()).min(3),
+  order: z.array(z.string()).min(5),
 });
 export type SequenceSortResult = z.infer<typeof SequenceSortResultSchema>;

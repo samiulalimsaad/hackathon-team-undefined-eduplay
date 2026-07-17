@@ -8,14 +8,14 @@ import { submitScore } from '../api/useScore'
 import { useGameStore } from '../store/gameStore'
 import { EngineRenderer } from '../components/games/EngineRenderer'
 import { LearnCard } from '../components/LearnCard'
-import { ResultsScreen } from '../components/games/shared'
 import { GameButton, GlassPanel } from '../components/ui-game'
+import { ResultsScreen } from '../components/games/shared'
 
 /**
  * Orchestrates the personalized play loop for one subtopic:
  * selecting -> generating -> play -> learn -> done (error on failure),
- * driven by the game store's phase machine. Content is generated per-play by
- * POST /api/play/start; there is no cache or seeded fallback.
+ * driven by the game store's phase machine. Each play session contains
+ * 5 questions cycled through client-side.
  */
 export function PlayFlow({
   subtopicId,
@@ -36,12 +36,16 @@ export function PlayFlow({
   const playId = useGameStore((s) => s.playId)
   const errorMsg = useGameStore((s) => s.error)
   const scoreResponse = useGameStore((s) => s.scoreResponse)
+  const questions = useGameStore((s) => s.questions)
+  const currentQuestionIndex = useGameStore((s) => s.currentQuestionIndex)
   const setPhase = useGameStore((s) => s.setPhase)
   const setScoreResponse = useGameStore((s) => s.setScoreResponse)
   const beginPlay = useGameStore((s) => s.beginPlay)
   const startGenerating = useGameStore((s) => s.startGenerating)
   const setPlay = useGameStore((s) => s.setPlay)
   const setError = useGameStore((s) => s.setError)
+  const nextQuestion = useGameStore((s) => s.nextQuestion)
+  const addQuestionResult = useGameStore((s) => s.addQuestionResult)
   const reset = useGameStore((s) => s.reset)
 
   const [submitting, setSubmitting] = useState(false)
@@ -87,9 +91,17 @@ export function PlayFlow({
     if (!playId) return
     setSubmitting(true)
     try {
-      const resp = await submitScore(playId, result)
-      setScoreResponse(resp)
-      setPhase('learn')
+      const resp = await submitScore(playId, currentQuestionIndex, result)
+      addQuestionResult({ correct: resp.correct, score: resp.score, engine: engine ?? '' })
+
+      // If this is the last question, the response includes aggregate data
+      if (currentQuestionIndex === questions.length - 1) {
+        setScoreResponse(resp)
+        setPhase('done')
+      } else {
+        // Move to next question
+        nextQuestion()
+      }
     } finally {
       setSubmitting(false)
     }
@@ -112,6 +124,11 @@ export function PlayFlow({
   const categories = shellsData?.gameShells
     ? getCategoriesFromShells(shellsData.gameShells)
     : []
+
+  const totalQuestions = questions.length
+  const progressText = totalQuestions > 1
+    ? `Question ${currentQuestionIndex + 1} of ${totalQuestions}`
+    : undefined
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -184,7 +201,7 @@ export function PlayFlow({
             Crafting your game…
           </span>
           <p className="text-xs text-muted">
-            AI is picking the best game and personalizing content — this takes a few seconds.
+            AI is picking games and personalizing content for 5 questions — this takes a few seconds.
           </p>
         </div>
       )}
@@ -207,10 +224,23 @@ export function PlayFlow({
 
       {phase === 'play' && engine && (
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-sm text-cream/85">
-            <span className="text-lg">{ENGINE_META[engine].icon}</span>
-            <span className="font-medium">{ENGINE_META[engine].name}</span>
-          </div>
+          {progressText && (
+            <div className="flex items-center justify-between text-sm text-cream/85">
+              <div className="flex items-center gap-2">
+                <span className="text-lg">{ENGINE_META[engine].icon}</span>
+                <span className="font-medium">{ENGINE_META[engine].name}</span>
+              </div>
+              <span className="text-xs font-medium text-neon-cyan">
+                {progressText}
+              </span>
+            </div>
+          )}
+          {!progressText && (
+            <div className="flex items-center gap-2 text-sm text-cream/85">
+              <span className="text-lg">{ENGINE_META[engine].icon}</span>
+              <span className="font-medium">{ENGINE_META[engine].name}</span>
+            </div>
+          )}
           <EngineRenderer
             engine={engine}
             contentJson={contentJson}
@@ -250,7 +280,7 @@ export function PlayFlow({
         open={phase === 'done'}
         mode="flow-reward"
         scoreResponse={scoreResponse}
-        onContinue={handleBackToTopics}
+        onClose={() => setPhase('learn')}
       />
     </div>
   )

@@ -23,6 +23,7 @@ import type {
   SequenceStep,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
+import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
  * Sequence Builder — reorder shuffled runtime-behavior steps to match how a
@@ -56,7 +57,7 @@ function SortableStep({ step, index }: { step: SequenceStep; index: number }) {
         }`}
       >
         <span className="font-mono text-xs text-cream/70">{index + 1}</span>
-        <span>{step.text}</span>
+        <span><MarkdownText content={step.text} /></span>
       </motion.div>
     </li>
   )
@@ -88,10 +89,15 @@ export function SequenceBuilder({
     onComplete(result)
   }
 
+  const handleReset = () => {
+    setSteps(content.steps)
+  }
+
   return (
     <GameShell
       title={content.prompt ?? 'Order the steps to match how this code runs'}
       onSubmit={handleSubmit}
+      onReset={handleReset}
     >
       <pre className="mb-4 overflow-x-auto rounded-md border border-wood-border/50 bg-black/30 p-3 font-mono text-sm text-cream">
         <code>{content.codeSnippet}</code>

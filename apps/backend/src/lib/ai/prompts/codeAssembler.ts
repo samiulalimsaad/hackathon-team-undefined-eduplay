@@ -20,6 +20,6 @@ shuffled for the player to reorder. Return ONLY JSON with this shape:
 Rules:
 - Every id in "correctOrder" must exist in "shuffledLines", and vice versa.
 - "shuffledLines" order must NOT already be the correct order.
-- Use 4-6 lines for a balanced challenge.
+- Use 5-6 lines for a balanced challenge.
 - Keep the snippet self-contained and idiomatic for the chosen language.
 `;

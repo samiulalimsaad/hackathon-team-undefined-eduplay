@@ -21,7 +21,11 @@ Rules:
 - Every leftId/rightId in "solution" must exist in "left"/"right" respectively.
 - Provide exactly one correct right item per left item (a bijection).
 - Labels must be SHORT (a term, a value, a short phrase).
-- Use 4-6 pairs for a balanced challenge.
+- Use 5-7 pairs for a balanced challenge.
 - Optionally add 1-2 extra "right" distractors (not referenced in "solution")
   to make it less trivial.
+- CRITICAL: order "right" so position gives no hint about the answer — do NOT
+  emit right[i] as the correct match for left[i] for most/all i. The array
+  order of "right" must NOT already equal the correct-match order implied by
+  "solution".
 `;

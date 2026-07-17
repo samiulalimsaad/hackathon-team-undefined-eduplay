@@ -8,6 +8,8 @@ import { personaPreamble, type PromptBuilder } from "./types.js";
 export const buildSwapPairsPrompt: PromptBuilder = (ctx) => `
 ${personaPreamble(ctx)}
 
+IMPORTANT: Use simple English words that a Bangladeshi student can easily understand. Keep labels short (1-4 words). Avoid complex vocabulary.
+
 Create a "swap-pairs" exercise: a grid of tiles the player must rearrange by
 clicking two tiles at a time to swap their positions, until every tile sits in
 its correct spot. Return ONLY JSON with this shape:

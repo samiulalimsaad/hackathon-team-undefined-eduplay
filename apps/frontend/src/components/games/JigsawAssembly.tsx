@@ -1,73 +1,21 @@
 import { useMemo, useState } from 'react'
-import { DndContext, useDraggable, useDroppable, type DragEndEvent } from '@dnd-kit/core'
+import { DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { motion } from 'framer-motion'
 import type {
   JigsawAssembly as JigsawAssemblyContent,
   JigsawAssemblyResult,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
-import { GameHeader } from './shared'
+import { GameHeader, DraggableItem, DroppableZone } from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
  * Jigsaw Assembly — drag pieces from a tray onto labeled grid slots (REAL,
- * dnd-kit useDraggable/useDroppable — many-to-many drop-into-target, not a
- * linear reorder). `acceptsPieceId` is NEVER revealed; the server compares.
- * This component does NOT compute a score.
+ * dnd-kit — many-to-many drop-into-target, not a linear reorder).
+ * `acceptsPieceId` is NEVER revealed; the server compares. This component
+ * does NOT compute a score.
  */
-
-function DraggablePiece({ id, label }: { id: string; label: string }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: `piece:${id}`,
-  })
-
-  return (
-    <button
-      ref={setNodeRef}
-      {...listeners}
-      {...attributes}
-      type="button"
-      className={`cursor-grab select-none rounded-md border px-3 py-2 text-sm text-cream active:cursor-grabbing ${
-        isDragging
-          ? 'border-neon-violet bg-black/30 opacity-70 shadow-glow-sm'
-          : 'border-wood-border/50 bg-black/20 hover:border-neon-cyan/60'
-      }`}
-    >
-      <MarkdownText content={label} />
-    </button>
-  )
-}
-
-function DroppableSlot({
-  slotId,
-  label,
-  placedLabel,
-}: {
-  slotId: string
-  label?: string
-  placedLabel: string | null
-}) {
-  const { setNodeRef, isOver } = useDroppable({ id: `slot:${slotId}` })
-
-  return (
-    <div
-      ref={setNodeRef}
-      className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-lg border-2 p-3 text-center transition-colors ${
-        placedLabel
-          ? 'border-neon-cyan/60 border-solid bg-neon-cyan/10 shadow-glow-sm'
-          : isOver
-            ? 'border-neon-violet/70 border-dashed bg-neon-violet/10'
-            : 'border-wood-border/40 border-dashed bg-black/10'
-      }`}
-    >
-      {label && <span className="text-xs text-cream/80"><MarkdownText content={label} /></span>}
-      <span className="text-sm font-medium text-cream">
-        {placedLabel ? <MarkdownText content={placedLabel} /> : '—'}
-      </span>
-    </div>
-  )
-}
 
 export function JigsawAssembly({
   content,
@@ -106,11 +54,12 @@ export function JigsawAssembly({
   const placedCount = Object.keys(placements).length
 
   return (
-    <GameShell
-      title={content.prompt ?? 'Drag each piece onto its matching slot'}
-      onSubmit={handleSubmit}
-      onReset={handleReset}
-    >
+<GameShell
+  title={content.prompt ?? 'Drag each piece onto its matching slot'}
+  onSubmit={handleSubmit}
+  onReset={handleReset}
+  engine="jigsaw-assembly"
+>
       <GameHeader
         progress={content.slots.length ? placedCount / content.slots.length : 0}
       />
@@ -122,24 +71,45 @@ export function JigsawAssembly({
             gridTemplateColumns: `repeat(${content.columns ?? 3}, minmax(0, 1fr))`,
           }}
         >
-          {content.slots.map((slot) => (
-            <DroppableSlot
-              key={slot.id}
-              slotId={slot.id}
-              label={slot.label}
-              placedLabel={
-                placements[slot.id]
-                  ? (pieceById.get(placements[slot.id])?.label ?? null)
-                  : null
-              }
-            />
-          ))}
+          {content.slots.map((slot) => {
+            const placedLabel = placements[slot.id]
+              ? (pieceById.get(placements[slot.id])?.label ?? null)
+              : null
+            return (
+              <DroppableZone
+                key={slot.id}
+                id={`slot:${slot.id}`}
+                className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-lg border-2 p-3 text-center transition-colors ${
+                  placedLabel
+                    ? 'border-neon-cyan/60 border-solid bg-neon-cyan/10 shadow-glow-sm'
+                    : 'border-wood-border/40 border-dashed bg-black/10'
+                }`}
+                activeClassName={
+                  placedLabel ? '' : 'border-neon-violet/70 border-dashed bg-neon-violet/10'
+                }
+              >
+                {slot.label && (
+                  <span className="text-xs text-cream/80">
+                    <MarkdownText content={slot.label} />
+                  </span>
+                )}
+                <span className="text-sm font-medium text-cream">
+                  {placedLabel ? <MarkdownText content={placedLabel} /> : '—'}
+                </span>
+              </DroppableZone>
+            )
+          })}
         </div>
 
         <div className="flex flex-wrap gap-2 rounded-lg border border-wood-border/30 bg-black/10 p-3">
           {trayPieces.map((piece) => (
             <motion.div key={piece.id} whileHover={{ scale: 1.03 }}>
-              <DraggablePiece id={piece.id} label={piece.label} />
+              <DraggableItem
+                id={`piece:${piece.id}`}
+                className="rounded-md border border-wood-border/50 bg-black/20 px-3 py-2 text-sm text-cream hover:border-neon-cyan/60"
+              >
+                <MarkdownText content={piece.label} />
+              </DraggableItem>
             </motion.div>
           ))}
           {trayPieces.length === 0 && (

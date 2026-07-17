@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { useSWRConfig } from 'swr'
-import type { Preferences } from '@eduplay/schemas'
+import type { Preferences, SelfEvaluation } from '@eduplay/schemas'
 import { savePreferences, usePreferences } from '../api/usePreferences'
+import { saveSelfEvaluation, useSelfEvaluation } from '../api/useSelfEvaluation'
+import { BackLink } from '../components/BackLink'
 import { PreferencesForm } from '../components/PreferencesForm'
+import { SelfEvaluationForm } from '../components/SelfEvaluationForm'
 import { useClientPrefsStore } from '../store/clientPrefsStore'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { GlassPanel } from '../components/ui-game'
@@ -46,9 +49,11 @@ function ToggleRow({
 /** Edit saved preferences plus client-only UI toggles (sound, reduced motion). Changes apply to the next game you start. */
 export function Settings() {
   const { data, isLoading } = usePreferences()
+  const { data: selfEvalData, isLoading: selfEvalLoading } = useSelfEvaluation()
   const { mutate } = useSWRConfig()
   const [submitting, setSubmitting] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [selfEvalSaved, setSelfEvalSaved] = useState(false)
 
   const soundMuted = useClientPrefsStore((s) => s.soundMuted)
   const setSoundMuted = useClientPrefsStore((s) => s.setSoundMuted)
@@ -68,12 +73,25 @@ export function Settings() {
     }
   }
 
-  if (isLoading) {
+  const handleSelfEvaluationSubmit = async (scores: SelfEvaluation) => {
+    setSubmitting(true)
+    setSelfEvalSaved(false)
+    try {
+      await saveSelfEvaluation(scores)
+      await mutate('/api/self-evaluation')
+      setSelfEvalSaved(true)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (isLoading || selfEvalLoading) {
     return <p className="animate-pulse text-sm text-muted">Loading…</p>
   }
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
+      <BackLink to="/profile" label="Back to Profile" />
       <div className="space-y-1">
         <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
           Settings
@@ -115,6 +133,29 @@ export function Settings() {
           initial={data?.preferences ?? undefined}
           submitting={submitting}
           onSubmit={(prefs) => void handleSubmit(prefs)}
+        />
+      </GlassPanel>
+
+      <div className="space-y-1">
+        <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
+          Self-Evaluation
+        </h2>
+        <p className="text-sm text-muted">
+          How do you feel about your learning progress? This helps us personalize your experience.
+        </p>
+      </div>
+
+      {selfEvalSaved && (
+        <p className="rounded-lg border border-green-900/60 bg-green-950/30 px-4 py-2.5 text-sm text-green-300">
+          Self-evaluation saved.
+        </p>
+      )}
+      <GlassPanel className="p-6">
+        <SelfEvaluationForm
+          mode="settings"
+          initial={selfEvalData?.selfEvaluation ?? undefined}
+          submitting={submitting}
+          onSubmit={(scores) => void handleSelfEvaluationSubmit(scores)}
         />
       </GlassPanel>
     </div>

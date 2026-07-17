@@ -20,6 +20,8 @@ import {
   UserPreferencesModel,
   GameSessionModel,
   GameShellModel,
+  ProfileModel,
+  AttemptHistoryModel,
 } from "../models/index.js";
 import { requireUser } from "../lib/session.js";
 import { env } from "../lib/env.js";
@@ -114,6 +116,38 @@ playRouter.post("/start", async (req, res) => {
       hints: savedDoc?.hints ?? {},
     });
 
+    // Load user self-evaluation (for difficulty personalization)
+    const profile = await ProfileModel.findOne({ userId: user.id }).lean();
+    const selfEvaluation = profile?.selfEvaluation as { learningProblems: number; skills: number; consistency: number } | undefined ?? undefined;
+
+    // Recent-performance signal (for AI difficulty personalization), derived
+    // from the last few completed attempts across all subtopics.
+    const RECENT_ATTEMPTS = 10;
+    const recentAttempts = await AttemptHistoryModel.find({ userId: user.id })
+      .sort({ createdAt: -1 })
+      .limit(RECENT_ATTEMPTS)
+      .lean();
+    let performanceHistory: { recentAvgScore: number; weakEngines: Engine[] } | undefined;
+    if (recentAttempts.length > 0) {
+      const recentAvgScore =
+        recentAttempts.reduce((sum, a) => sum + a.aggregateScore, 0) / recentAttempts.length;
+
+      const scoresByEngine = new Map<string, number[]>();
+      for (const attempt of recentAttempts) {
+        for (const qr of attempt.questionResults) {
+          const scores = scoresByEngine.get(qr.engine) ?? [];
+          scores.push(qr.score);
+          scoresByEngine.set(qr.engine, scores);
+        }
+      }
+      const WEAK_ENGINE_THRESHOLD = 50;
+      const weakEngines = [...scoresByEngine.entries()]
+        .filter(([, scores]) => scores.reduce((s, v) => s + v, 0) / scores.length < WEAK_ENGINE_THRESHOLD)
+        .map(([engine]) => engine as Engine);
+
+      performanceHistory = { recentAvgScore, weakEngines };
+    }
+
     // Fetch all active game shells from DB
     const gameShells = await GameShellModel.find({ active: true }).lean();
     if (gameShells.length === 0) {
@@ -179,6 +213,8 @@ playRouter.post("/start", async (req, res) => {
           subtopic: { id: String(subtopic._id), name: subtopic.name },
           topic: { name: topic.name, slug: topic.slug },
           learnContext: learnCard?.markdown,
+          selfEvaluation,
+          performanceHistory,
         });
 
         const shuffledContent = shuffleContent(questionEngine, innerContent as Record<string, unknown>);

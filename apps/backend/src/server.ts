@@ -17,6 +17,9 @@ import { meRouter } from "./routes/me.js";
 import { preferencesRouter } from "./routes/preferences.js";
 import { playRouter } from "./routes/play.js";
 import { gameShellsRouter } from "./routes/gameShells.js";
+import { selfEvaluationRouter } from "./routes/selfEvaluation.js";
+import { selfAssessmentQuestionsRouter } from "./routes/selfAssessmentQuestions.js";
+import { historyRouter } from "./routes/history.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -48,6 +51,9 @@ async function main() {
   app.use("/api/preferences", preferencesRouter);
   app.use("/api/play", playRouter);
   app.use("/api/game-shells", gameShellsRouter);
+  app.use("/api/self-evaluation", selfEvaluationRouter);
+  app.use("/api/self-assessment-questions", selfAssessmentQuestionsRouter);
+  app.use("/api/history", historyRouter);
 
   // Serve the built SPA (single-container prod). No-op in dev: the dist
   // folder is absent, so we skip both the static mount and the SPA fallback.

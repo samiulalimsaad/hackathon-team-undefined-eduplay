@@ -81,11 +81,12 @@ export function LayoutMatch({
     : 0
 
   return (
-    <GameShell
-      title={content.prompt ?? 'Match the layout'}
-      onSubmit={handleSubmit}
-      onReset={handleReset}
-    >
+<GameShell
+  title={content.prompt ?? 'Match the layout'}
+  onSubmit={handleSubmit}
+  onReset={handleReset}
+  engine="layout-match"
+>
       <GameHeader
         progress={progress}
         stats={[{ label: 'set', value: `${filledCount}/${content.allowedProps.length}` }]}

@@ -28,12 +28,13 @@ export function BugHunter({ content, onComplete }: GameProps<BugHunterContent>) 
   }
 
   return (
-    <GameShell
-      title={content.prompt ?? 'Find the bug'}
-      onSubmit={handleSubmit}
-      onReset={handleReset}
-      canSubmit={pickedLineId !== null}
-    >
+<GameShell
+  title={content.prompt ?? 'Find the bug'}
+  onSubmit={handleSubmit}
+  onReset={handleReset}
+  canSubmit={pickedLineId !== null}
+  engine="bug-hunter"
+>
       <ul className="flex flex-col gap-1.5">
         {content.lines.map((line) => {
           const isPicked = pickedLineId === line.id

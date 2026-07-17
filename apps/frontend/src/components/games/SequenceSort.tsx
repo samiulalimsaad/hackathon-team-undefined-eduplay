@@ -13,17 +13,14 @@ import {
   arrayMove,
   horizontalListSortingStrategy,
   sortableKeyboardCoordinates,
-  useSortable,
 } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
 import { motion } from 'framer-motion'
 import type {
   SequenceSort as SequenceSortContent,
   SequenceSortResult,
-  SequenceSortStep,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
-import { GameHeader } from './shared'
+import { GameHeader, SortableItem } from './shared'
 import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
@@ -34,45 +31,11 @@ import { MarkdownText } from '../ui-game/MarkdownText'
  * NOT compute a score.
  */
 
-function BeltTile({ step, index }: { step: SequenceSortStep; index: number }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: step.id })
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  }
-
-  return (
-    <li
-      ref={setNodeRef}
-      style={style}
-      {...attributes}
-      {...listeners}
-      className="flex-shrink-0 cursor-grab select-none active:cursor-grabbing"
-    >
-      <motion.div
-        whileHover={{ scale: 1.03 }}
-        className={`relative flex h-24 w-40 flex-col items-center justify-center rounded-lg border px-3 py-2 text-center font-mono text-sm text-cream transition-colors ${
-          isDragging
-            ? 'border-neon-violet bg-black/30 opacity-70 shadow-glow-sm'
-            : 'border-wood-border/50 bg-black/20 hover:border-neon-cyan/60'
-        }`}
-      >
-        <span className="absolute -top-2 -left-2 flex h-6 w-6 items-center justify-center rounded-full border border-neon-cyan/60 bg-black/60 text-xs font-bold text-neon-cyan">
-          {index + 1}
-        </span>
-        <MarkdownText content={step.label} />
-      </motion.div>
-    </li>
-  )
-}
-
 export function SequenceSort({
   content,
   onComplete,
 }: GameProps<SequenceSortContent>) {
-  const [steps, setSteps] = useState<SequenceSortStep[]>(content.steps)
+  const [steps, setSteps] = useState(content.steps)
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -99,11 +62,12 @@ export function SequenceSort({
   }
 
   return (
-    <GameShell
-      title={content.prompt ?? 'Arrange the steps in the correct order'}
-      onSubmit={handleSubmit}
-      onReset={handleReset}
-    >
+<GameShell
+  title={content.prompt ?? 'Arrange the steps in the correct order'}
+  onSubmit={handleSubmit}
+  onReset={handleReset}
+  engine="sequence-sort"
+>
       <GameHeader stats={[{ label: 'steps', value: steps.length }]} />
 
       <div className="relative overflow-x-auto rounded-lg border border-wood-border/30 bg-black/10 p-4">
@@ -125,7 +89,17 @@ export function SequenceSort({
           >
             <ul className="relative flex flex-row gap-4">
               {steps.map((step, index) => (
-                <BeltTile key={step.id} step={step} index={index} />
+                <SortableItem key={step.id} id={step.id} className="flex-shrink-0">
+                  <motion.div
+                    whileHover={{ scale: 1.03 }}
+                    className="relative flex h-24 w-40 flex-col items-center justify-center rounded-lg border border-wood-border/50 bg-black/20 px-3 py-2 text-center font-mono text-sm text-cream transition-colors hover:border-neon-cyan/60"
+                  >
+                    <span className="absolute -top-2 -left-2 flex h-6 w-6 items-center justify-center rounded-full border border-neon-cyan/60 bg-black/60 text-xs font-bold text-neon-cyan">
+                      {index + 1}
+                    </span>
+                    <MarkdownText content={step.label} />
+                  </motion.div>
+                </SortableItem>
               ))}
             </ul>
           </SortableContext>

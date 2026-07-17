@@ -6,6 +6,7 @@ import {
   SubtopicModel,
   TopicModel,
   GameSessionModel,
+  AttemptHistoryModel,
 } from "../models/index.js";
 import { requireUser } from "../lib/session.js";
 import { scoreResult, xpForScore } from "../lib/scoring.js";
@@ -116,6 +117,22 @@ scoreRouter.post("/score", async (req, res) => {
         },
         { upsert: true },
       );
+
+      // Durable, append-only record of this attempt (unlike UserProgress's
+      // single overwritten bestScore) — powers the history view and the
+      // performanceHistory signal fed back into AI generation in play.ts.
+      if (subtopic) {
+        await AttemptHistoryModel.create({
+          userId: user.id,
+          subtopicId,
+          topicId: subtopic.topicId,
+          engines: [...new Set(questionResults.map((r) => r.engine))],
+          questionResults,
+          aggregateScore,
+          aggregateCorrect,
+          xpAwarded: xp,
+        });
+      }
 
       // topicComplete: after this win, all subtopics of THIS subtopic's topic
       // are completed by the user.

@@ -8,6 +8,8 @@ import { personaPreamble, type PromptBuilder } from "./types.js";
 export const buildJigsawAssemblyPrompt: PromptBuilder = (ctx) => `
 ${personaPreamble(ctx)}
 
+IMPORTANT: Use simple English words that a Bangladeshi student can easily understand. Keep labels short (1-4 words). Avoid complex vocabulary.
+
 Create a "jigsaw-assembly" exercise: a set of pieces the player drags from a
 tray onto labeled slots in a grid, one piece per slot. Return ONLY JSON with
 this shape:

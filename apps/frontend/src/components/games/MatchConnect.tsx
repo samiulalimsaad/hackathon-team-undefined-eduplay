@@ -1,45 +1,46 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { motion } from 'framer-motion'
 import type {
   MatchConnect as MatchConnectContent,
   MatchConnectResult,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
-import { GameHeader } from './shared'
+import { GameHeader, DraggableItem, DroppableZone } from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
- * Match & Connect — link each left item to a right item (REAL).
- * Click a left item to select it, then click a right item to connect them.
- * `solution` is NEVER revealed; the server compares the submitted connection set.
- * Content is shuffled server-side before delivery.
- * This component does NOT compute a score.
+ * Match & Connect — drag right items onto left items to link them (REAL,
+ * dnd-kit). The server compares the submitted connection set to `solution`
+ * — `solution` is never revealed to the client. Content is shuffled
+ * server-side before delivery. This component does NOT compute a score.
  */
 export function MatchConnect({
   content,
   onComplete,
 }: GameProps<MatchConnectContent>) {
-  const [selectedLeft, setSelectedLeft] = useState<string | null>(null)
   // One right per left (leftId -> rightId).
   const [links, setLinks] = useState<Record<string, string>>({})
   const { play } = useSoundEffects()
 
-  const rightLabel = (id: string) =>
-    content.right.find((r) => r.id === id)?.label ?? ''
+  const rightById = useMemo(
+    () => new Map(content.right.map((r) => [r.id, r])),
+    [content.right],
+  )
 
-  const allLinked = Object.keys(links).length === content.left.length
+  const usedRightIds = new Set(Object.values(links))
+  const unlinkedLeft = content.left.filter((l) => !links[l.id])
+  const availableRight = content.right.filter((r) => !usedRightIds.has(r.id))
+  const allLinked = unlinkedLeft.length === 0
 
-  const handleLeftClick = (leftId: string) => {
-    play('button-click')
-    setSelectedLeft((cur) => (cur === leftId ? null : leftId))
-  }
-
-  const handleRightClick = (rightId: string) => {
-    if (!selectedLeft) return
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+    if (!over) return
+    const rightId = String(active.id).replace('right:', '')
+    const leftId = String(over.id).replace('left:', '')
     play('match-success')
-    setLinks((prev) => ({ ...prev, [selectedLeft]: rightId }))
-    setSelectedLeft(null)
+    setLinks((prev) => ({ ...prev, [leftId]: rightId }))
   }
 
   const handleSubmit = () => {
@@ -55,7 +56,6 @@ export function MatchConnect({
   const handleReset = () => {
     play('button-click')
     setLinks({})
-    setSelectedLeft(null)
   }
 
   return (
@@ -64,71 +64,67 @@ export function MatchConnect({
       onSubmit={handleSubmit}
       onReset={handleReset}
       canSubmit={allLinked}
+      engine="match-connect"
     >
       <GameHeader
         progress={content.left.length ? Object.keys(links).length / content.left.length : 0}
       />
 
-      <div className="grid grid-cols-2 gap-6">
-        {/* Left column — click to select */}
-        <ul className="flex flex-col gap-2">
-          {content.left.map((item) => {
-            const linkedTo = links[item.id]
-            const isSelected = selectedLeft === item.id
-            return (
-              <li key={item.id}>
-                <motion.button
-                  type="button"
-                  whileHover={{ x: 2 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => handleLeftClick(item.id)}
-                  className={`w-full rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-                    isSelected
-                      ? 'border-neon-violet bg-neon-violet/20 text-cream shadow-glow-sm'
-                      : 'border-wood-border/50 bg-black/20 text-cream hover:bg-black/10'
-                  }`}
-                >
-                  <span className="font-medium"><MarkdownText content={item.label} /></span>
-                  {linkedTo && (
-                    <span className="mt-1 block text-xs text-success">
-                      → {rightLabel(linkedTo)}
+      <DndContext onDragEnd={handleDragEnd}>
+        <div className="grid grid-cols-2 gap-6">
+          {/* Left column — drop targets */}
+          <ul className="flex flex-col gap-2">
+            {content.left.map((item) => {
+              const linkedTo = links[item.id]
+              const linkedRight = linkedTo ? rightById.get(linkedTo) : null
+              return (
+                <li key={item.id}>
+                  <DroppableZone
+                    id={`left:${item.id}`}
+                    className="w-full rounded-lg border border-wood-border/50 bg-black/20 px-3 py-2 text-left text-sm text-cream transition-colors"
+                    activeClassName="border-neon-violet/70 bg-neon-violet/10 shadow-glow-sm"
+                  >
+                    <span className="font-medium">
+                      <MarkdownText content={item.label} />
                     </span>
-                  )}
-                </motion.button>
-              </li>
-            )
-          })}
-        </ul>
+                    {linkedRight && (
+                      <span className="mt-1 block text-xs text-success">
+                        → {linkedRight.label}
+                      </span>
+                    )}
+                  </DroppableZone>
+                </li>
+              )
+            })}
+          </ul>
 
-        {/* Right column — click to connect the selected left item */}
-        <ul className="flex flex-col gap-2">
-          {content.right.map((item) => {
-            const isUsed = Object.values(links).includes(item.id)
-            return (
+          {/* Right column — draggable items */}
+          <ul className="flex flex-col gap-2">
+            {availableRight.map((item) => (
               <li key={item.id}>
-                <motion.button
-                  type="button"
-                  whileHover={selectedLeft ? { x: -2 } : undefined}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => handleRightClick(item.id)}
-                  disabled={!selectedLeft}
-                  className={`w-full rounded-lg border px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                    isUsed
-                      ? 'border-success/50 bg-success/20 text-cream shadow-glow-accent'
-                      : 'border-wood-border/50 bg-black/20 text-cream hover:bg-black/10'
-                  }`}
-                >
-                  <MarkdownText content={item.label} />
-                </motion.button>
+                <motion.div whileHover={{ x: -2 }}>
+                  <DraggableItem
+                    id={`right:${item.id}`}
+                    className="w-full rounded-lg border border-wood-border/50 bg-black/20 px-3 py-2 text-left text-sm text-cream hover:bg-black/10"
+                  >
+                    <MarkdownText content={item.label} />
+                  </DraggableItem>
+                </motion.div>
               </li>
-            )
-          })}
-        </ul>
-      </div>
+            ))}
+            {availableRight.length === 0 && (
+              <li className="rounded-lg border border-dashed border-wood-border/30 bg-black/10 px-3 py-2 text-center text-xs text-cream/60">
+                All items connected
+              </li>
+            )}
+          </ul>
+        </div>
+      </DndContext>
+
       <p className="mt-4 text-center text-xs text-cream/85">
-        {selectedLeft
-          ? 'Now pick its match on the right'
-          : `${Object.keys(links).length} / ${content.left.length} connected — pick a left item`}
+        {allLinked
+          ? 'All items connected — submit when ready'
+          : `${Object.keys(links).length} / ${content.left.length} connected — drag a right item onto its left match`}
       </p>
     </GameShell>
   )

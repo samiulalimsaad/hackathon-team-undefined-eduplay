@@ -1,18 +1,18 @@
 import { useMemo, useState } from 'react'
-import { DndContext, useDraggable, useDroppable, type DragEndEvent } from '@dnd-kit/core'
+import { DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { motion } from 'framer-motion'
 import type {
   FillTheBlank as FillTheBlankContent,
   FillTheBlankResult,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
-import { GameHeader } from './shared'
+import { GameHeader, DraggableItem, DroppableZone } from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
  * Fill the Blank — drag tokens from a bank into inline blanks (REAL, dnd-kit
- * useDraggable/useDroppable — drop-into-target, not a linear reorder).
+ * — drop-into-target, not a linear reorder).
  * `solution` is NEVER revealed; the server compares. This component does NOT
  * compute a score.
  */
@@ -35,57 +35,6 @@ function splitTemplate(template: string): Segment[] {
     parts.push({ type: 'text', value: template.slice(last) })
   }
   return parts
-}
-
-function DraggableToken({ id, text }: { id: string; text: string }) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: `token:${id}`,
-  })
-  const style = transform
-    ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` }
-    : undefined
-
-  return (
-    <button
-      ref={setNodeRef}
-      style={style}
-      {...listeners}
-      {...attributes}
-      type="button"
-      className={`cursor-grab select-none rounded-md border px-3 py-1.5 font-mono text-sm text-cream active:cursor-grabbing ${
-        isDragging
-          ? 'border-neon-violet bg-black/30 opacity-70 shadow-glow-sm'
-          : 'border-wood-border/50 bg-black/20 hover:border-neon-cyan/60'
-      }`}
-    >
-      <MarkdownText content={text} />
-    </button>
-  )
-}
-
-function DroppableBlank({
-  blankId,
-  filledText,
-}: {
-  blankId: string
-  filledText: string | null
-}) {
-  const { setNodeRef, isOver } = useDroppable({ id: `blank:${blankId}` })
-
-  return (
-    <span
-      ref={setNodeRef}
-      className={`mx-1 inline-flex min-w-[4rem] items-center justify-center rounded-md border px-2 py-0.5 align-middle font-mono text-sm transition-colors ${
-        filledText
-          ? 'border-neon-cyan/60 bg-neon-cyan/10 text-cream shadow-glow-sm'
-          : isOver
-            ? 'border-neon-violet/70 border-dashed bg-neon-violet/10 text-cream/80'
-            : 'border-wood-border/50 border-dashed text-cream/60'
-      }`}
-    >
-      {filledText ?? '    '}
-    </span>
-  )
 }
 
 export function FillTheBlank({
@@ -127,36 +76,52 @@ export function FillTheBlank({
   const filledCount = Object.keys(filled).length
 
   return (
-    <GameShell
-      title={content.prompt ?? 'Drag the correct token into each blank'}
-      onSubmit={handleSubmit}
-      onReset={handleReset}
-    >
+<GameShell
+  title={content.prompt ?? 'Drag the correct token into each blank'}
+  onSubmit={handleSubmit}
+  onReset={handleReset}
+  engine="fill-the-blank"
+>
       <GameHeader
         progress={content.blankIds.length ? filledCount / content.blankIds.length : 0}
       />
 
       <DndContext onDragEnd={handleDragEnd}>
         <p className="mb-6 rounded-lg border border-wood-border/30 bg-black/10 p-4 leading-8 text-cream">
-          {segments.map((seg, i) =>
-            seg.type === 'text' ? (
-              <span key={i}>{seg.value}</span>
-            ) : (
-              <DroppableBlank
+          {segments.map((seg, i) => {
+            if (seg.type === 'text') return <span key={i}>{seg.value}</span>
+            const filledText = filled[seg.id]
+              ? (tokenById.get(filled[seg.id])?.text ?? null)
+              : null
+            return (
+              <DroppableZone
                 key={i}
-                blankId={seg.id}
-                filledText={
-                  filled[seg.id] ? (tokenById.get(filled[seg.id])?.text ?? null) : null
+                id={`blank:${seg.id}`}
+                as="span"
+                className={`mx-1 inline-flex min-w-[4rem] items-center justify-center rounded-md border px-2 py-0.5 align-middle font-mono text-sm transition-colors ${
+                  filledText
+                    ? 'border-neon-cyan/60 bg-neon-cyan/10 text-cream shadow-glow-sm'
+                    : 'border-wood-border/50 border-dashed text-cream/60'
+                }`}
+                activeClassName={
+                  filledText ? '' : 'border-neon-violet/70 border-dashed bg-neon-violet/10 text-cream/80'
                 }
-              />
-            ),
-          )}
+              >
+                {filledText ?? '    '}
+              </DroppableZone>
+            )
+          })}
         </p>
 
         <div className="flex flex-wrap gap-2 rounded-lg border border-wood-border/30 bg-black/10 p-3">
           {bankTokens.map((token) => (
             <motion.div key={token.id} whileHover={{ scale: 1.03 }}>
-              <DraggableToken id={token.id} text={token.text} />
+              <DraggableItem
+                id={`token:${token.id}`}
+                className="rounded-md border border-wood-border/50 bg-black/20 px-3 py-1.5 font-mono text-sm text-cream hover:border-neon-cyan/60"
+              >
+                <MarkdownText content={token.text} />
+              </DraggableItem>
             </motion.div>
           ))}
           {bankTokens.length === 0 && (

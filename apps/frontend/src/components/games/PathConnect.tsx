@@ -59,6 +59,24 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
     onComplete(result)
   }
 
+  /** Greedy word-wrap so long node labels don't overrun into neighboring nodes. */
+  const wrapLabel = (label: string, maxCharsPerLine = 8): string[] => {
+    const words = label.split(' ')
+    const lines: string[] = []
+    let current = ''
+    for (const word of words) {
+      const candidate = current ? `${current} ${word}` : word
+      if (current && candidate.length > maxCharsPerLine) {
+        lines.push(current)
+        current = word
+      } else {
+        current = candidate
+      }
+    }
+    if (current) lines.push(current)
+    return lines.slice(0, 2)
+  }
+
   const isEdgeTraversed = (from: string, to: string) => {
     for (let i = 0; i < path.length - 1; i++) {
       if (
@@ -77,6 +95,7 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
       onSubmit={handleSubmit}
       onReset={handleReset}
       canSubmit={canSubmit}
+      engine="path-connect"
     >
       <GameHeader
         progress={content.correctPath.length ? path.length / content.correctPath.length : 0}
@@ -124,12 +143,12 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
                   }
                   strokeWidth={isStart || isEnd ? 1.2 : 0.8}
                 />
-                <text
-                  y={7.5}
-                  textAnchor="middle"
-                  className="fill-cream text-[3.2px] font-medium"
-                >
-                  {node.label}
+                <text textAnchor="middle" className="fill-cream text-[2px] font-medium">
+                  {wrapLabel(node.label).map((line, i, lines) => (
+                    <tspan key={i} x={0} y={7 + i * 2.2 - (lines.length - 1) * 1.1}>
+                      {line}
+                    </tspan>
+                  ))}
                 </text>
               </g>
             )

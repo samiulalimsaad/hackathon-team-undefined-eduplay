@@ -98,11 +98,12 @@ export function MemoryMatch({
   }, [timer, resetGame])
 
   return (
-    <GameShell
-      title={content.prompt ?? 'Flip the cards and match each pair'}
-      onSubmit={handleSubmit}
-      canSubmit={allMatched}
-    >
+<GameShell
+  title={content.prompt ?? 'Flip the cards and match each pair'}
+  onSubmit={handleSubmit}
+  canSubmit={allMatched}
+  engine="memory-match"
+>
       <div className="relative">
         <ComboIndicator
           combo={state.currentCombo}

@@ -14,8 +14,11 @@ import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as AuthedQuickplayRouteImport } from './routes/_authed/quickplay'
+import { Route as AuthedProfileRouteImport } from './routes/_authed/profile'
 import { Route as AuthedOnboardingRouteImport } from './routes/_authed/onboarding'
 import { Route as AuthedLeaderboardRouteImport } from './routes/_authed/leaderboard'
+import { Route as AuthedHistoryRouteImport } from './routes/_authed/history'
+import { Route as AuthedGrowthRouteImport } from './routes/_authed/growth'
 import { Route as AuthedPlaySubtopicIdRouteImport } from './routes/_authed/play.$subtopicId'
 
 const LoginRoute = LoginRouteImport.update({
@@ -42,6 +45,11 @@ const AuthedQuickplayRoute = AuthedQuickplayRouteImport.update({
   path: '/quickplay',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedProfileRoute = AuthedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedOnboardingRoute = AuthedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -50,6 +58,16 @@ const AuthedOnboardingRoute = AuthedOnboardingRouteImport.update({
 const AuthedLeaderboardRoute = AuthedLeaderboardRouteImport.update({
   id: '/leaderboard',
   path: '/leaderboard',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedHistoryRoute = AuthedHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedGrowthRoute = AuthedGrowthRouteImport.update({
+  id: '/growth',
+  path: '/growth',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedPlaySubtopicIdRoute = AuthedPlaySubtopicIdRouteImport.update({
@@ -61,16 +79,22 @@ const AuthedPlaySubtopicIdRoute = AuthedPlaySubtopicIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
+  '/growth': typeof AuthedGrowthRoute
+  '/history': typeof AuthedHistoryRoute
   '/leaderboard': typeof AuthedLeaderboardRoute
   '/onboarding': typeof AuthedOnboardingRoute
+  '/profile': typeof AuthedProfileRoute
   '/quickplay': typeof AuthedQuickplayRoute
   '/settings': typeof AuthedSettingsRoute
   '/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/growth': typeof AuthedGrowthRoute
+  '/history': typeof AuthedHistoryRoute
   '/leaderboard': typeof AuthedLeaderboardRoute
   '/onboarding': typeof AuthedOnboardingRoute
+  '/profile': typeof AuthedProfileRoute
   '/quickplay': typeof AuthedQuickplayRoute
   '/settings': typeof AuthedSettingsRoute
   '/': typeof AuthedIndexRoute
@@ -80,8 +104,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
+  '/_authed/growth': typeof AuthedGrowthRoute
+  '/_authed/history': typeof AuthedHistoryRoute
   '/_authed/leaderboard': typeof AuthedLeaderboardRoute
   '/_authed/onboarding': typeof AuthedOnboardingRoute
+  '/_authed/profile': typeof AuthedProfileRoute
   '/_authed/quickplay': typeof AuthedQuickplayRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/': typeof AuthedIndexRoute
@@ -92,16 +119,22 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/growth'
+    | '/history'
     | '/leaderboard'
     | '/onboarding'
+    | '/profile'
     | '/quickplay'
     | '/settings'
     | '/play/$subtopicId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
+    | '/growth'
+    | '/history'
     | '/leaderboard'
     | '/onboarding'
+    | '/profile'
     | '/quickplay'
     | '/settings'
     | '/'
@@ -110,8 +143,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_authed'
     | '/login'
+    | '/_authed/growth'
+    | '/_authed/history'
     | '/_authed/leaderboard'
     | '/_authed/onboarding'
+    | '/_authed/profile'
     | '/_authed/quickplay'
     | '/_authed/settings'
     | '/_authed/'
@@ -160,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedQuickplayRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/profile': {
+      id: '/_authed/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthedProfileRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/onboarding': {
       id: '/_authed/onboarding'
       path: '/onboarding'
@@ -174,6 +217,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedLeaderboardRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/history': {
+      id: '/_authed/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof AuthedHistoryRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/growth': {
+      id: '/_authed/growth'
+      path: '/growth'
+      fullPath: '/growth'
+      preLoaderRoute: typeof AuthedGrowthRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/play/$subtopicId': {
       id: '/_authed/play/$subtopicId'
       path: '/play/$subtopicId'
@@ -185,8 +242,11 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedRouteChildren {
+  AuthedGrowthRoute: typeof AuthedGrowthRoute
+  AuthedHistoryRoute: typeof AuthedHistoryRoute
   AuthedLeaderboardRoute: typeof AuthedLeaderboardRoute
   AuthedOnboardingRoute: typeof AuthedOnboardingRoute
+  AuthedProfileRoute: typeof AuthedProfileRoute
   AuthedQuickplayRoute: typeof AuthedQuickplayRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
@@ -194,8 +254,11 @@ interface AuthedRouteChildren {
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedGrowthRoute: AuthedGrowthRoute,
+  AuthedHistoryRoute: AuthedHistoryRoute,
   AuthedLeaderboardRoute: AuthedLeaderboardRoute,
   AuthedOnboardingRoute: AuthedOnboardingRoute,
+  AuthedProfileRoute: AuthedProfileRoute,
   AuthedQuickplayRoute: AuthedQuickplayRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedIndexRoute: AuthedIndexRoute,

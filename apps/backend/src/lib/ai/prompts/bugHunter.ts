@@ -8,6 +8,8 @@ import { personaPreamble, type PromptBuilder } from "./types.js";
 export const buildBugHunterPrompt: PromptBuilder = (ctx) => `
 ${personaPreamble(ctx)}
 
+IMPORTANT: Use simple English words that a Bangladeshi student can easily understand. Keep labels short (1-4 words). Avoid complex vocabulary.
+
 Create a "bug-hunter" exercise: a short snippet with exactly ONE broken line the
 player must identify. Return ONLY JSON with this shape:
 {

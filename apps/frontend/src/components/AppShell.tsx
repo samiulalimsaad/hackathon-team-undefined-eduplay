@@ -89,11 +89,11 @@ export function AppShell() {
               Leaderboard
             </Link>
             <Link
-              to="/settings"
+              to="/profile"
               className={navBase}
               activeProps={{ className: navActive }}
             >
-              Settings
+              Profile
             </Link>
           </nav>
           <div className="ml-auto flex items-center gap-3">

@@ -8,6 +8,8 @@ import { personaPreamble, type PromptBuilder } from "./types.js";
 export const buildSortCategorizePrompt: PromptBuilder = (ctx) => `
 ${personaPreamble(ctx)}
 
+IMPORTANT: Use simple English words that a Bangladeshi student can easily understand. Keep labels short (1-4 words). Avoid complex vocabulary.
+
 Create a "sort-categorize" exercise: the learner drags items into the correct
 category bucket. Return ONLY JSON with this shape:
 {

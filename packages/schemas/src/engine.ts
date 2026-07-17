@@ -43,67 +43,115 @@ export const ENGINES = [
 export type Engine = (typeof ENGINES)[number];
 export const EngineSchema = z.enum(ENGINES);
 
-/** Engine metadata for UI display — name, description, and emoji icon. */
-export const ENGINE_META: Record<Engine, { name: string; description: string; icon: string }> = {
+/** Engine metadata for UI display — name, description, emoji icon, and how-to-play instructions. */
+export const ENGINE_META: Record<Engine, { name: string; description: string; icon: string; howToPlay: { en: string; bn: string } }> = {
   "layout-match": {
     name: "Layout Match",
     description: "Set CSS flex properties to match a target layout",
     icon: "📐",
+    howToPlay: {
+      en: "Look at the target layout on the right. Use the dropdown menus to set CSS flex properties (like justify-content, align-items, flex-direction) on the left panel. Match the properties until your layout looks exactly like the target. Press Submit when you're ready!",
+      bn: "ডান পাশে Target Layout দেখুন। বাম পাশের প্যানেলে Dropdown থেকে CSS flex property (justify-content, align-items, flex-direction) সেট করুন। যতক্ষণ না আপনার Layout একদম Target-এর মতো হয়, ততক্ষণ প্রোপার্টি বদলাতে থাকুন। রেডি হলে Submit করুন!",
+    },
   },
   "code-assembler": {
     name: "Code Assembler",
     description: "Drag and drop shuffled code lines into the correct order",
     icon: "🧩",
+    howToPlay: {
+      en: "The code lines are shuffled! Read them carefully and figure out the correct order. Drag and drop each line to rearrange them. Think about what should come first, second, and so on. When the code looks right, press Submit!",
+      bn: "Code-এর লাইনগুলো এলোমেলো হয়ে আছে! মন দিয়ে পড়ুন, বুঝে নিন সঠিক অর্ডার কোনটা। প্রতিটা লাইন Drag করে সাজিয়ে ফেলুন। ভাবুন—কোনটা আগে, কোনটা পরে। Code ঠিক মনে হলেই Submit করুন!",
+    },
   },
   "bug-hunter": {
     name: "Bug Hunter",
     description: "Find and click the broken line of code",
     icon: "🐛",
+    howToPlay: {
+      en: "Read all the code lines carefully. One of them has a bug or error! Find the wrong line and click on it. The bug could be a typo, wrong logic, or missing part. Click the buggy line, then press Submit!",
+      bn: "সব Code Line ভালোভাবে পড়ুন। এর মধ্যে একটাতে Bug লুকিয়ে আছে! ভুল Line-টা খুঁজে বের করে Click করুন। Bug হতে পারে একটা Typo, ভুল Logic, বা কোনো অংশ Missing। Buggy Line-এ Click করে Submit করুন!",
+    },
   },
   "memory-match": {
     name: "Memory Match",
     description: "Flip cards to find matching concept pairs",
     icon: "🧠",
+    howToPlay: {
+      en: "Click on a card to flip it and see what's on it. Then click another card. If they match, they stay face up! If not, they flip back. Remember where each card is. Keep flipping until you find all the matching pairs!",
+      bn: "একটা Card-এ Click করে উল্টে দেখুন কী আছে। এরপর আরেকটা Card-এ Click করুন। মিলে গেলে Card দুটো খোলা থেকে যাবে! না মিললে আবার উল্টে যাবে। কোন Card কোথায় ছিল, মনে রাখুন। সব জোড়া মিলিয়ে ফেলা পর্যন্ত খেলতে থাকুন!",
+    },
   },
   "match-connect": {
     name: "Match Connect",
     description: "Link items between two columns by clicking pairs",
     icon: "🔗",
+    howToPlay: {
+      en: "You'll see two columns of items. Click an item from the left column, then click its matching item from the right column. A line will connect them! Keep connecting all the correct pairs until everything is linked.",
+      bn: "দুটো Column-এ Item দেখতে পাবেন। বাম দিক থেকে একটা Item-এ Click করুন, তারপর ডান দিক থেকে তার জোড়া Item-এ Click করুন। একটা লাইন দিয়ে দুটো যুক্ত হয়ে যাবে! সব সঠিক জোড়া না মেলা পর্যন্ত এভাবে Connect করতে থাকুন।",
+    },
   },
   "sequence-builder": {
     name: "Sequence Builder",
     description: "Reorder shuffled steps to match how the code actually runs",
     icon: "🔢",
+    howToPlay: {
+      en: "The steps of a program are out of order! Read each step and think about the correct sequence. Drag and drop the steps to rearrange them in the right order. Think about what happens first, second, and third. When the sequence is correct, press Submit!",
+      bn: "একটা Program-এর Step গুলো এলোমেলো হয়ে আছে! প্রতিটা Step পড়ুন, ভাবুন সঠিক Order কোনটা। Drag করে Step গুলো ঠিক জায়গায় বসান। ভাবুন—কোনটা প্রথমে, কোনটা তারপর। Sequence ঠিক হয়ে গেলে Submit করুন!",
+    },
   },
   "sort-categorize": {
     name: "Sort & Categorize",
     description: "Drag items into the correct category bucket",
     icon: "🗂️",
+    howToPlay: {
+      en: "You'll see a set of items and category buckets. Read each item, think about which category it belongs to, then drag it into the correct bucket. Make sure every item ends up in the right place!",
+      bn: "কিছু Item আর Category Bucket দেখতে পাবেন। প্রতিটা Item পড়ুন, ভাবুন কোন Category-তে পড়ে, তারপর সঠিক Bucket-এ Drag করে ফেলুন। খেয়াল রাখুন, প্রতিটা Item যেন ঠিক জায়গায় যায়!",
+    },
   },
   "sequence-sort": {
     name: "Sequence Sort",
     description: "Drag shuffled steps into order on the conveyor belt",
     icon: "🎢",
+    howToPlay: {
+      en: "Steps are on a conveyor belt but in the wrong order! Drag each step left or right to put them in the correct sequence. Think about the order of operations. When everything is in the right order, press Submit!",
+      bn: "Step গুলো Conveyor Belt-এ আছে, কিন্তু ভুল Order-এ! প্রতিটা Step বামে বা ডানে Drag করে সঠিক জায়গায় বসান। Operation-এর Order-টা মাথায় রাখুন। সব ঠিক হয়ে গেলে Submit করুন!",
+    },
   },
   "swap-pairs": {
     name: "Swap Pairs",
     description: "Click two tiles to swap them until the grid is solved",
     icon: "🔀",
+    howToPlay: {
+      en: "The tiles are in the wrong positions! Click one tile, then click another to swap them. Keep swapping pairs until every tile is in its correct spot. Think about where each tile should go. When the grid looks solved, press Submit!",
+      bn: "Tile গুলো ভুল জায়গায় বসানো আছে! একটা Tile-এ Click করুন, তারপর আরেকটায় Click করে দুটো Swap করুন। প্রতিটা Tile ঠিক জায়গায় না বসা পর্যন্ত Swap করতে থাকুন। ভাবুন কোন Tile কোথায় যাবে। Grid সমাধান হয়ে গেলে Submit করুন!",
+    },
   },
   "fill-the-blank": {
     name: "Fill the Blank",
     description: "Drag the correct word or code token into each blank",
     icon: "📝",
+    howToPlay: {
+      en: "You'll see sentences or code with blank spaces. Below are the words or tokens to fill in. Drag the correct one into each blank. Read carefully — each blank has only one right answer!",
+      bn: "বাক্য বা Code-এ Blank জায়গা দেখতে পাবেন। নিচে কিছু Word বা Token দেওয়া থাকবে। প্রতিটা Blank-এ সঠিকটা Drag করে বসান। মন দিয়ে পড়ুন—প্রতিটা Blank-এর একটাই সঠিক উত্তর আছে!",
+    },
   },
   "jigsaw-assembly": {
     name: "Jigsaw Assembly",
     description: "Drag each piece from the tray onto its matching slot",
     icon: "🧷",
+    howToPlay: {
+      en: "You have puzzle pieces in a tray and empty slots on the board. Look at each piece, find where it fits, and drag it to the matching slot. Each piece has a unique shape or pattern. Fill all the slots to complete the picture!",
+      bn: "Tray-তে Puzzle-এর টুকরো আছে আর Board-এ খালি Slot। প্রতিটা টুকরো দেখুন, বুঝুন কোথায় বসবে, তারপর ঠিক Slot-এ Drag করুন। প্রতিটা টুকরোর নিজস্ব আকার বা প্যাটার্ন আছে। সব Slot পূরণ করে ছবিটা সম্পূর্ণ করুন!",
+    },
   },
   "path-connect": {
     name: "Path Connect",
     description: "Tap nodes in sequence to trace the correct path",
     icon: "🕸️",
+    howToPlay: {
+      en: "You'll see a graph with nodes connected by lines. Tap the nodes in the correct order to trace the right path from start to finish. Think about which direction to go at each node. Connect all nodes in the right sequence!",
+      bn: "একটা Graph দেখবেন, যেখানে Node গুলো লাইন দিয়ে যুক্ত। শুরু থেকে শেষ পর্যন্ত সঠিক পথ তৈরি করতে Node গুলোতে ঠিক Order-এ Tap করুন। প্রতিটা Node-এ কোন দিকে যাবেন, ভাবুন। সব Node সঠিক Order-এ Connect করুন!",
+    },
   },
 };
 

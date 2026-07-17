@@ -12,6 +12,10 @@
 @tailwind components;
 @tailwind utilities;
 
+.banana-cursor-active {
+  cursor: none;
+}
+
 :root {
   /* Daylight jungle clearing */
   --background: 226 208 168;

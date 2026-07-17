@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
+import type { Engine } from '@eduplay/schemas'
 import { GlassPanel, GameButton } from '../ui-game'
 import { MarkdownText } from '../ui-game/MarkdownText'
+import { HowToPlayModal } from './HowToPlayModal'
 
 /**
  * FROZEN engine contract. Every engine component is `(props: GameProps<T>)`.
@@ -19,6 +22,8 @@ interface GameShellProps {
   canSubmit?: boolean
   /** Reset the current question's state back to initial. */
   onReset?: () => void
+  /** Engine slug — enables the info (How to Play) button. */
+  engine?: Engine
 }
 
 /**
@@ -31,13 +36,29 @@ export function GameShell({
   onSubmit,
   canSubmit = true,
   onReset,
+  engine,
 }: GameShellProps) {
+  const [infoOpen, setInfoOpen] = useState(false)
+
   return (
     <GlassPanel glow="primary" className="p-6">
       {title && (
-        <h2 className="font-display mb-4 text-lg font-bold text-cream">
-          <MarkdownText content={title} />
-        </h2>
+        <div className="mb-4 flex items-center gap-2">
+          <h2 className="font-display text-lg font-bold text-cream">
+            <MarkdownText content={title} />
+          </h2>
+          {engine && (
+            <button
+              type="button"
+              onClick={() => setInfoOpen(true)}
+              aria-label="How to play"
+              title="How to play"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-wood-border/50 bg-black/20 text-sm text-cream/70 transition-colors hover:bg-black/30 hover:text-cream"
+            >
+              i
+            </button>
+          )}
+        </div>
       )}
       <div className="mb-6">{children}</div>
       <div className="flex justify-end gap-3">
@@ -50,6 +71,13 @@ export function GameShell({
           Submit
         </GameButton>
       </div>
+      {engine && (
+        <HowToPlayModal
+          engine={engine}
+          open={infoOpen}
+          onClose={() => setInfoOpen(false)}
+        />
+      )}
     </GlassPanel>
   )
 }

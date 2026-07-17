@@ -193,7 +193,7 @@ export function PlayFlow({
       )}
 
       {phase === 'generating' && (
-        <div className="flex flex-col items-center gap-4 py-16 text-center">
+        <div className="flex flex-col items-center gap-4 py-16 text-center cursor-wait">
           <div className="relative h-12 w-12">
             <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-neon-violet border-r-neon-cyan" />
           </div>

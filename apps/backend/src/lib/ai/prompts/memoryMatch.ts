@@ -9,6 +9,8 @@ import { personaPreamble, type PromptBuilder } from "./types.js";
 export const buildMemoryMatchPrompt: PromptBuilder = (ctx) => `
 ${personaPreamble(ctx)}
 
+IMPORTANT: Use simple English words that a Bangladeshi student can easily understand. Keep labels short (1-4 words). Avoid complex vocabulary.
+
 Create a "memory-match" exercise: a set of concept PAIRS the learner will match
 by flipping cards. Return ONLY JSON with this shape:
 {

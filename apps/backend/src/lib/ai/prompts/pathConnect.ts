@@ -8,6 +8,8 @@ import { personaPreamble, type PromptBuilder } from "./types.js";
 export const buildPathConnectPrompt: PromptBuilder = (ctx) => `
 ${personaPreamble(ctx)}
 
+IMPORTANT: Use simple English words that a Bangladeshi student can easily understand. Keep labels short (1-4 words). Avoid complex vocabulary.
+
 Create a "path-connect" exercise: a small node graph (e.g. representing a
 control-flow or logic decision process) with one correct path from a start
 node to an end node, plus a few decoy branches. Return ONLY JSON with this

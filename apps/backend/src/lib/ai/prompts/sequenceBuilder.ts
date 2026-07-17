@@ -8,6 +8,8 @@ import { personaPreamble, type PromptBuilder } from "./types.js";
 export const buildSequenceBuilderPrompt: PromptBuilder = (ctx) => `
 ${personaPreamble(ctx)}
 
+IMPORTANT: Use simple English words that a Bangladeshi student can easily understand. Keep labels short (1-4 words). Avoid complex vocabulary.
+
 Create a "sequence-builder" exercise: a short code snippet whose runtime
 behavior (console output, execution order, callback/event order) the learner
 must predict. Return ONLY JSON with this shape:

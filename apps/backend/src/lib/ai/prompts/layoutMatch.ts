@@ -8,6 +8,8 @@ import { personaPreamble, type PromptBuilder } from "./types.js";
 export const buildLayoutMatchPrompt: PromptBuilder = (ctx) => `
 ${personaPreamble(ctx)}
 
+IMPORTANT: Use simple English words that a Bangladeshi student can easily understand. Keep labels short (1-4 words). Avoid complex vocabulary.
+
 Create a CSS Flexbox "layout-match" puzzle. Return ONLY JSON with this shape:
 {
   "prompt": string,                       // one-line instruction to the player

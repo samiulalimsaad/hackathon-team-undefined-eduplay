@@ -8,6 +8,8 @@ import { personaPreamble, type PromptBuilder } from "./types.js";
 export const buildSequenceSortPrompt: PromptBuilder = (ctx) => `
 ${personaPreamble(ctx)}
 
+IMPORTANT: Use simple English words that a Bangladeshi student can easily understand. Keep labels short (1-4 words). Avoid complex vocabulary.
+
 Create a "sequence-sort" exercise: an ordered process, algorithm, or workflow
 whose steps are shuffled for the player to drag back into order on a
 conveyor belt. Return ONLY JSON with this shape:

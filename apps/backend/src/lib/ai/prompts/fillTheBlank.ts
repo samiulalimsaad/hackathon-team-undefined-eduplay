@@ -8,6 +8,8 @@ import { personaPreamble, type PromptBuilder } from "./types.js";
 export const buildFillTheBlankPrompt: PromptBuilder = (ctx) => `
 ${personaPreamble(ctx)}
 
+IMPORTANT: Use simple English words that a Bangladeshi student can easily understand. Keep labels short (1-4 words). Avoid complex vocabulary.
+
 Create a "fill-the-blank" exercise: a sentence or short code snippet with a
 few blanks the player fills by dragging tokens from a bank. Return ONLY JSON
 with this shape:

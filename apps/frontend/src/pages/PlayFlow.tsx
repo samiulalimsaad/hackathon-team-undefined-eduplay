@@ -195,7 +195,7 @@ export function PlayFlow({
             {errorMsg ?? 'Failed to generate this game.'}
           </p>
           <div className="flex gap-3">
-            <GameButton variant="primary" onClick={() => void generate(selectedCategory, initialEngine)}>
+            <GameButton variant="primary" onClick={() => void generate(initialCategory, initialEngine)}>
               Retry
             </GameButton>
             <GameButton variant="secondary" onClick={handleBackToTopics}>

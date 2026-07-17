@@ -1,4 +1,5 @@
 import mongoose, { Schema, InferSchemaType } from "mongoose";
+import { ENGINES } from "@eduplay/schemas";
 
 /**
  * @deprecated Superseded by the GameMetadata + GameContent split (metadata is
@@ -13,7 +14,7 @@ const gameSchema = new Schema(
       ref: "Subtopic",
       required: true,
     },
-    engine: { type: String, required: true },
+    engine: { type: String, required: true, enum: ENGINES },
     contentJson: { type: Schema.Types.Mixed, required: true },
   },
   { timestamps: true },

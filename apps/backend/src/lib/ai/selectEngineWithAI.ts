@@ -1,4 +1,5 @@
 import { getProvider } from "./index.js";
+import { repairJson } from "./repairJson.js";
 import { GameSessionModel, GameShellModel } from "../../models/index.js";
 
 /**
@@ -123,41 +124,6 @@ Engine IDs must be one of: ${engines.map((e) => e.engineId).join(", ")}`;
 }
 
 /**
- * Extract JSON from possibly wrapped text. Handles markdown fences and
- * leading/trailing prose the AI might emit around the JSON.
- */
-function extractJson(text: string): unknown {
-  // Direct parse
-  try {
-    return JSON.parse(text);
-  } catch {
-    // continue
-  }
-
-  // Try markdown fences
-  const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-  if (fenceMatch) {
-    try {
-      return JSON.parse(fenceMatch[1].trim());
-    } catch {
-      // continue
-    }
-  }
-
-  // Try first { ... } block
-  const objMatch = text.match(/\{[\s\S]*\}/);
-  if (objMatch) {
-    try {
-      return JSON.parse(objMatch[0]);
-    } catch {
-      // continue
-    }
-  }
-
-  throw new Error(`No JSON found in response: ${text.slice(0, 200)}`);
-}
-
-/**
  * Select the best engine using AI based on student history.
  * Falls back to random selection if AI fails.
  */
@@ -202,7 +168,7 @@ export async function selectEngineWithAI(params: {
     const text = await provider.generateText(prompt, { quality: "bulk" });
 
     // Parse and validate the JSON response
-    const parsed = extractJson(text) as EngineSelectionResult;
+    const parsed = repairJson(text) as EngineSelectionResult;
     if (!parsed.engine || typeof parsed.engine !== "string") {
       throw new Error("AI response missing 'engine' field");
     }

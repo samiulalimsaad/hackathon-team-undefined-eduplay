@@ -1,8 +1,17 @@
 import { Router } from "express";
+import { z } from "zod";
 import {
+  CategorySchema,
+  EngineSchema,
   PreferencesSchema,
   makeEnvelope,
 } from "@eduplay/schemas";
+
+const StartPlayBodySchema = z.object({
+  subtopicId: z.string().min(1, "subtopicId required"),
+  preferredCategory: CategorySchema.optional(),
+  preferredEngine: EngineSchema.optional(),
+});
 import {
   SubtopicModel,
   TopicModel,
@@ -35,10 +44,11 @@ playRouter.post("/start", async (req, res) => {
       });
     }
 
-    const { subtopicId, preferredCategory, preferredEngine } = req.body ?? {};
-    if (!subtopicId) {
-      return res.status(400).json({ error: "subtopicId required" });
+    const parsedBody = StartPlayBodySchema.safeParse(req.body ?? {});
+    if (!parsedBody.success) {
+      return res.status(400).json({ error: parsedBody.error.issues[0]?.message ?? "Invalid request body" });
     }
+    const { subtopicId, preferredCategory, preferredEngine } = parsedBody.data;
 
     const subtopic = await SubtopicModel.findById(subtopicId).lean();
     if (!subtopic) return res.status(404).json({ error: "Subtopic not found" });
@@ -77,14 +87,21 @@ playRouter.post("/start", async (req, res) => {
     if (preferredEngine && validEngineIds.includes(preferredEngine)) {
       engineId = preferredEngine;
     } else {
-      // AI selects the best engine based on history + preferences
-      const selected = await selectEngineWithAI({
-        userId: user.id,
-        topicName: topic.name,
-        subtopicName: subtopic.name,
-        preferredCategory,
-        validEngineIds,
-      });
+      // AI selects the best engine based on history + preferences. This can
+      // still throw if the active game shells changed between the fetch above
+      // and here (e.g. a shell was deactivated mid-request).
+      let selected;
+      try {
+        selected = await selectEngineWithAI({
+          userId: user.id,
+          topicName: topic.name,
+          subtopicName: subtopic.name,
+          preferredCategory,
+          validEngineIds,
+        });
+      } catch {
+        return res.status(400).json({ error: "No valid engines for this subtopic" });
+      }
       engineId = selected.engineId;
     }
 

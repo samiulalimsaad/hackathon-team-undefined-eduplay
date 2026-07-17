@@ -9,7 +9,6 @@ export class OpenAIProvider implements ContentProvider {
 
     constructor() {
         this.client = new OpenAI({
-            baseURL: env.OPENAI_COMPATIBLE_BASE_URL,
             apiKey: env.OPENAI_API_KEY,
             // Cap the request so a slow generation can't hang the play-start route.
             timeout: 60_000,
@@ -21,10 +20,7 @@ export class OpenAIProvider implements ContentProvider {
         prompt: string,
         opts?: { quality?: "bulk" | "high" },
     ): Promise<unknown> {
-        const model =
-            opts?.quality === "high"
-                ? "google/gemini-2.5-flash"
-                : "google/gemini-2.5-flash";
+        const model = opts?.quality === "high" ? "gpt-5" : "gpt-5-mini";
 
         // Single generic function tool: force the model to emit a JSON object. The
         // caller Zod-validates it against ENGINE_SCHEMAS[engine], so we keep it freeform.
@@ -54,7 +50,6 @@ export class OpenAIProvider implements ContentProvider {
         if (!toolCall || toolCall.type !== "function") {
             throw new Error("OpenAI response contained no function tool_call");
         }
-        console.log("OpenAI tool_call:", toolCall);
         return JSON.parse(toolCall.function.arguments);
     }
 

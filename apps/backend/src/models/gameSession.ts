@@ -1,4 +1,5 @@
 import mongoose, { Schema, InferSchemaType } from "mongoose";
+import { ENGINES } from "@eduplay/schemas";
 
 /**
  * A single personalized play instance. Because content is generated fresh per
@@ -16,7 +17,7 @@ const gameSessionSchema = new Schema(
       required: true,
       index: true,
     },
-    engine: { type: String, required: true },
+    engine: { type: String, enum: ENGINES, required: true },
     contentJson: { type: Schema.Types.Mixed, required: true },
     prefsSnapshot: { type: Schema.Types.Mixed },
     status: { type: String, enum: ["active", "scored"], default: "active" },

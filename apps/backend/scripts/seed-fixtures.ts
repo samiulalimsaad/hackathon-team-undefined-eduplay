@@ -132,6 +132,21 @@ const TREASURE_HUNT_CSS_SELECTORS = {
   ],
 };
 
+const MAZE_JS_EVENT_LOOP = {
+  prompt: "Walk the call stack from Start to the Event Loop exit, grabbing the microtask star if you can.",
+  grid: [
+    ["path", "path", "wall", "path", "path"],
+    ["wall", "path", "wall", "path", "wall"],
+    ["path", "path", "collectible", "path", "path"],
+    ["path", "wall", "wall", "wall", "path"],
+    ["path", "path", "path", "path", "path"],
+  ] as const,
+  start: { x: 0, y: 0 },
+  end: { x: 4, y: 4 },
+  collectibles: [{ x: 2, y: 2 }],
+  moveLimit: 12,
+};
+
 // ---- Fixture definitions ---------------------------------------------------
 
 const SUBTOPICS: Array<{
@@ -147,6 +162,7 @@ const SUBTOPICS: Array<{
   { name: "HTML Tag Match", order: 3, engine: "memory-match", difficulty: "easy", content: HTML_TAG_MEMORY },
   { name: "The CSS Box Model", order: 4, engine: "match-connect", difficulty: "easy", content: BOX_MODEL_CONNECT },
   { name: "CSS Selector Types", order: 5, engine: "treasure-hunt", difficulty: "medium", content: TREASURE_HUNT_CSS_SELECTORS },
+  { name: "The JS Event Loop", order: 6, engine: "maze-explorer", difficulty: "medium", content: MAZE_JS_EVENT_LOOP },
 ];
 
 const LEARN_CARDS = [
@@ -235,6 +251,18 @@ Selectors win in this order, weakest to strongest:
 
 When two rules conflict, the more specific selector wins, regardless of
 where it appears in the stylesheet.`,
+  `## The JavaScript event loop
+
+JavaScript runs one thing at a time on a single **call stack**. When you call
+an async function (like \`setTimeout\` or a Promise), it doesn't block the
+stack — it waits in a queue:
+
+1. **Call stack** — runs synchronous code, one frame at a time.
+2. **Microtask queue** — Promise callbacks, drained after the current stack empties.
+3. **Task queue** — timers/events, run one per loop tick.
+
+The **event loop** keeps checking: is the stack empty? If so, run the next
+microtask, then the next task.`,
 ];
 
 const QUIZ_QUESTIONS: Array<{
@@ -381,6 +409,26 @@ const QUIZ_QUESTIONS: Array<{
       options: ["#header", ".card", "p", "*"],
       correctIndex: 2,
       explanation: "A bare type selector like `p` matches every element with that tag name.",
+    },
+  ],
+  // The JS Event Loop
+  [
+    {
+      question: "Which runs first once the call stack is empty: a queued microtask or a queued task (e.g. setTimeout)?",
+      options: ["The task", "The microtask", "They always run at the exact same time", "Neither runs automatically"],
+      correctIndex: 1,
+      explanation: "Microtasks (like Promise callbacks) are drained before the event loop moves on to the next task.",
+    },
+    {
+      question: "What does the call stack do?",
+      options: [
+        "Stores queued network requests",
+        "Runs synchronous code one frame at a time",
+        "Only stores Promise callbacks",
+        "Renders the DOM",
+      ],
+      correctIndex: 1,
+      explanation: "The call stack executes synchronous JavaScript, one function frame at a time.",
     },
   ],
 ];

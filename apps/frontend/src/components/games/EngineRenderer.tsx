@@ -13,6 +13,7 @@ import { FillTheBlank } from './FillTheBlank'
 import { JigsawAssembly } from './JigsawAssembly'
 import { PathConnect } from './PathConnect'
 import { TreasureHunt } from './TreasureHunt'
+import { MazeExplorer } from './MazeExplorer'
 
 interface EngineRendererProps {
   engine: Engine
@@ -127,6 +128,13 @@ export function EngineRenderer({
       return (
         <TreasureHunt
           content={parseContent('treasure-hunt', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'maze-explorer':
+      return (
+        <MazeExplorer
+          content={parseContent('maze-explorer', raw)}
           onComplete={onComplete}
         />
       )

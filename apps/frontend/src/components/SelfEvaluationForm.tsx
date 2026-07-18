@@ -7,6 +7,7 @@ import { fadeUp } from '../lib/motion/variants'
 import { useSoundEffects } from '../lib/sound/useSoundEffects'
 import { getScoreLabel } from '../lib/selfEvalLabels'
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const QUESTIONS = [
   {
     key: 'learningProblems' as const,

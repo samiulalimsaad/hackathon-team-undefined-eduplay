@@ -1,4 +1,6 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
+import { authClient } from '../api/client'
 import { useProfile } from '../api/useProfile'
 import { useSelfEvaluation } from '../api/useSelfEvaluation'
 import { QUESTIONS } from '../components/SelfEvaluationForm'
@@ -31,8 +33,20 @@ const HUB_LINKS = [
 
 /** Student identity + at-a-glance snapshot: XP/level, badges, current self-evaluation. */
 export function Profile() {
+  const navigate = useNavigate()
   const { data: profile, isLoading: profileLoading } = useProfile()
   const { data: selfEvalData, isLoading: selfEvalLoading } = useSelfEvaluation()
+  const [signingOut, setSigningOut] = useState(false)
+
+  async function handleSignOut() {
+    setSigningOut(true)
+    try {
+      await authClient.signOut()
+      navigate({ to: '/login' })
+    } finally {
+      setSigningOut(false)
+    }
+  }
 
   if (profileLoading || selfEvalLoading) {
     return <p className="animate-pulse text-sm text-muted">Loading…</p>
@@ -41,9 +55,11 @@ export function Profile() {
   const user = profile?.user
   const badges = profile?.badges ?? []
   const selfEvaluation = selfEvalData?.selfEvaluation ?? null
+  const displayName = user?.name?.trim() || 'Adventurer'
+  const avatarInitial = (user?.name?.trim()?.[0] ?? 'A').toUpperCase()
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-6 pb-16">
       <div className="space-y-1">
         <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
           Profile
@@ -86,11 +102,24 @@ export function Profile() {
       </div>
 
       <GlassPanel className="space-y-4 p-6">
-        <div>
-          <p className="font-display text-lg font-semibold text-cream">
-            {user?.name ?? 'Student'}
-          </p>
-          {user?.email && <p className="text-xs text-cream/70">{user.email}</p>}
+        <div className="flex items-center gap-4">
+          <span
+            aria-hidden="true"
+            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-gold to-glow-gold font-display text-2xl font-black text-wood-dark shadow-[inset_0_1px_0_rgb(255,255,255/0.45),0_0_12px_rgb(var(--glow-gold)/0.4)] ring-2 ring-wood-border"
+          >
+            {avatarInitial}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-display text-lg font-semibold text-cream">
+              {displayName}
+            </p>
+            {user?.email && (
+              <p className="truncate text-xs text-cream/70">{user.email}</p>
+            )}
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-gold">
+              Lv {user?.level ?? 1}
+            </p>
+          </div>
         </div>
         <XPBar xp={user?.xp ?? 0} level={user?.level ?? 1} />
       </GlassPanel>
@@ -165,6 +194,16 @@ export function Profile() {
           </div>
         </>
       )}
+
+      <div className="flex justify-center pt-4">
+        <GameButton
+          variant="danger"
+          onClick={() => void handleSignOut()}
+          disabled={signingOut}
+        >
+          {signingOut ? 'Signing out…' : 'Sign out'}
+        </GameButton>
+      </div>
     </div>
   )
 }

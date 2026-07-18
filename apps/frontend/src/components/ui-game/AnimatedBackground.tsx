@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
+import { useLocation } from '@tanstack/react-router'
 import { motion } from 'framer-motion'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import bgImage from '../../assets/image/bg.webp'
 import { seededRandom } from './seededRandom'
 
 const MAX_PARTICLES = 20
@@ -12,12 +14,21 @@ interface AnimatedBackgroundProps {
 
 /**
  * Fixed jungle-clearing gradient + drifting leaf-dust layer, mounted once
- * behind the app shell. Transform/opacity only (no layout properties) to
- * stay GPU-cheap.
+ * behind every route in the root layout. Transform/opacity only (no layout
+ * properties) to stay GPU-cheap.
+ *
+ * The bg.webp + dark overlay + radial accent gradients match what
+ * TopicSelect/Onboarding render locally so the learner feels like they're
+ * inside the same game world on every page.
  */
-export function AnimatedBackground({ intensity = 'full' }: AnimatedBackgroundProps) {
+export function AnimatedBackground({ intensity }: AnimatedBackgroundProps) {
   const reduced = useReducedMotion()
-  const count = intensity === 'subtle' ? 6 : MAX_PARTICLES
+  const location = useLocation()
+  // Gameplay screens need GPU/attention budget for their own animations —
+  // keep the ambient background subtle there instead of competing with them.
+  const resolvedIntensity =
+    intensity ?? (location.pathname.startsWith('/play/') ? 'subtle' : 'full')
+  const count = resolvedIntensity === 'subtle' ? 6 : MAX_PARTICLES
 
   const particles = useMemo(
     () =>
@@ -37,6 +48,16 @@ export function AnimatedBackground({ intensity = 'full' }: AnimatedBackgroundPro
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-gradient-to-br from-bg-grad-start via-bg-grad-mid to-bg-grad-end"
     >
+      {/* Jungle scene photo — same asset, dimmed, that TopicSelect / Onboarding
+          used to render themselves. Lives at the bottom of the stack so the
+          dark overlay and accent gradients sit on top of it. */}
+      <img
+        src={bgImage}
+        alt=""
+        aria-hidden
+        className="absolute inset-0 h-full w-full object-cover opacity-44"
+      />
+      <div className="absolute inset-0 bg-[rgb(8_16_12_/_0.82)]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgb(var(--neon-violet)/0.14),transparent_45%),radial-gradient(circle_at_80%_70%,rgb(var(--neon-cyan)/0.10),transparent_45%)]" />
       {!reduced &&
         particles.map((p) => (
@@ -61,3 +82,5 @@ export function AnimatedBackground({ intensity = 'full' }: AnimatedBackgroundPro
     </div>
   )
 }
+
+export default AnimatedBackground

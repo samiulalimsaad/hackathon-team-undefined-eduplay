@@ -13,6 +13,7 @@ import {
   JigsawAssemblyResultSchema,
   PathConnectResultSchema,
   TreasureHuntResultSchema,
+  MazeExplorerResultSchema,
   envelopeContent,
   type Engine,
   type LayoutMatch,
@@ -27,6 +28,7 @@ import {
   type JigsawAssembly,
   type PathConnect,
   type TreasureHunt,
+  type MazeExplorer,
   type ScoringConfig,
 } from "@eduplay/schemas";
 import type { BugHunter } from "@eduplay/schemas";
@@ -367,6 +369,32 @@ export function scoreResult(
         score,
         userAnswer: `${toText(result.foundOrder)} (${result.hintsUsed} hints)`,
         correctAnswer: `All ${c.clues.length} clues${c.mode === "sequential" ? " in order" : ""}`,
+      };
+    }
+    case "maze-explorer": {
+      const c = content as MazeExplorer;
+      const result = MazeExplorerResultSchema.parse(rawResult);
+      const last = result.path[result.path.length - 1];
+      const reachedEnd = !!last && last.x === c.end.x && last.y === c.end.y;
+      const withinLimit = c.moveLimit === undefined || result.movesUsed <= c.moveLimit;
+      const correct = reachedEnd && withinLimit;
+
+      const totalCollectibles = c.collectibles?.length ?? 0;
+      const collectedCount = result.collectiblesGathered.length;
+      const COLLECTIBLE_BONUS = 10;
+      const base = correct
+        ? 70
+        : Math.round((collectedCount / Math.max(1, totalCollectibles || 1)) * 30);
+      const collectibleBonus = Math.min(30, collectedCount * COLLECTIBLE_BONUS);
+      const score = Math.max(0, Math.min(100, base + (correct ? collectibleBonus : 0)));
+
+      const pointText = (p: { x: number; y: number }) => `(${p.x},${p.y})`;
+      return {
+        valid: true,
+        correct,
+        score,
+        userAnswer: `Reached ${pointText(last ?? c.start)} in ${result.movesUsed} moves, ${collectedCount}/${totalCollectibles} collectibles`,
+        correctAnswer: `Reach ${pointText(c.end)}${c.moveLimit ? ` within ${c.moveLimit} moves` : ""}`,
       };
     }
     default: {

@@ -72,10 +72,10 @@ export function TopicSelect() {
   }
 
   return (
-    <div className="game-scrollbar relative flex h-full min-h-0 flex-col overflow-y-auto overflow-x-hidden pr-1 pt-2">
+    <div className="game-scrollbar relative flex h-full min-h-0 flex-col overflow-y-auto overflow-x-hidden pr-1 pt-4 pb-6">
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
         {!detailOpen && (
-          <div className="mb-3 shrink-0 text-center">
+          <div className="mb-4 shrink-0 text-center">
             <h1 className="font-display text-3xl font-black tracking-tight">
               <span className="bg-gradient-to-b from-gold to-glow-gold bg-clip-text text-transparent [-webkit-text-stroke:1px_rgb(var(--wood-border))]">
                 Learning Jungle

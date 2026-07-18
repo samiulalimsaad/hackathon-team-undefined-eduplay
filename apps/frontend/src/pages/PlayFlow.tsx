@@ -169,7 +169,7 @@ export function PlayFlow({
     : undefined
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl pt-4 pb-16">
       {phase === 'generating' && (
         <div className="flex flex-col items-center gap-4 py-16 text-center cursor-wait">
           <div className="relative h-12 w-12">

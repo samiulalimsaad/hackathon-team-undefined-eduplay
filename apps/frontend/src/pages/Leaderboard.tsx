@@ -33,7 +33,7 @@ export function Leaderboard() {
   const currentUserId = profile?.user.id
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pt-4 pb-16">
       <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">
         Leaderboard
       </h2>

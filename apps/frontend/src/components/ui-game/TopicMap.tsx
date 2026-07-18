@@ -488,7 +488,7 @@ export function TopicMap({ topics, onLeafSelect, onExpandedChange }: TopicMapPro
               </div>
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col pt-10">
+            <div className="flex min-h-0 flex-1 flex-col pt-14 pb-6">
               <div className="relative" style={{ height: DETAIL_SCENE_HEIGHT }}>
                 <div
                   ref={detailViewportRef}

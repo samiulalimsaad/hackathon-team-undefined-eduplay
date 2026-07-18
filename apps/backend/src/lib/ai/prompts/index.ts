@@ -12,6 +12,7 @@ import { buildSwapPairsPrompt } from "./swapPairs.js";
 import { buildFillTheBlankPrompt } from "./fillTheBlank.js";
 import { buildJigsawAssemblyPrompt } from "./jigsawAssembly.js";
 import { buildPathConnectPrompt } from "./pathConnect.js";
+import { buildTreasureHuntPrompt } from "./treasureHunt.js";
 
 /**
  * Prompt-builder registry — parallels ENGINE_SCHEMAS. This is the backbone of
@@ -32,6 +33,7 @@ export const PROMPT_BUILDERS: Record<Engine, PromptBuilder> = {
   "fill-the-blank": buildFillTheBlankPrompt,
   "jigsaw-assembly": buildJigsawAssemblyPrompt,
   "path-connect": buildPathConnectPrompt,
+  "treasure-hunt": buildTreasureHuntPrompt,
 };
 
 export type { PromptBuilder, PromptContext } from "./types.js";

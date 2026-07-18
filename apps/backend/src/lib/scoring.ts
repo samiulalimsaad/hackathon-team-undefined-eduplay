@@ -12,6 +12,7 @@ import {
   FillTheBlankResultSchema,
   JigsawAssemblyResultSchema,
   PathConnectResultSchema,
+  TreasureHuntResultSchema,
   envelopeContent,
   type Engine,
   type LayoutMatch,
@@ -25,6 +26,7 @@ import {
   type FillTheBlank,
   type JigsawAssembly,
   type PathConnect,
+  type TreasureHunt,
   type ScoringConfig,
 } from "@eduplay/schemas";
 import type { BugHunter } from "@eduplay/schemas";
@@ -325,6 +327,46 @@ export function scoreResult(
         score: correct ? 100 : 0,
         userAnswer: toText(result.path),
         correctAnswer: toText(c.correctPath),
+      };
+    }
+    case "treasure-hunt": {
+      const c = content as TreasureHunt;
+      const result = TreasureHuntResultSchema.parse(rawResult);
+      const need = new Set(c.clues.map((cl) => cl.id));
+      const got = new Set(result.foundOrder);
+      const allFound = got.size === need.size && [...need].every((id) => got.has(id));
+      const orderCorrect =
+        c.mode === "free" ||
+        (() => {
+          const expectedOrder = [...c.clues]
+            .filter((cl) => cl.order !== undefined)
+            .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+            .map((cl) => cl.id);
+          return (
+            result.foundOrder.length === expectedOrder.length &&
+            result.foundOrder.every((id, i) => id === expectedOrder[i])
+          );
+        })();
+      const correct = allFound && orderCorrect;
+
+      const HINT_PENALTY = 8;
+      const parMs = c.clues.length * 15_000;
+      const timeBonus =
+        result.timeMs < parMs ? Math.round(((parMs - result.timeMs) / 1000) * 5) : 0;
+      const hintPenalty = result.hintsUsed * HINT_PENALTY;
+      const score = correct
+        ? Math.max(20, Math.min(100, 100 - hintPenalty + timeBonus))
+        : Math.max(0, Math.round((got.size / need.size) * 100) - hintPenalty);
+
+      const clueText = new Map(c.clues.map((cl) => [cl.id, cl.clueText]));
+      const toText = (ids: string[]) =>
+        ids.map((id) => clueText.get(id) ?? id).join(" → ") || "(none found)";
+      return {
+        valid: true,
+        correct,
+        score,
+        userAnswer: `${toText(result.foundOrder)} (${result.hintsUsed} hints)`,
+        correctAnswer: `All ${c.clues.length} clues${c.mode === "sequential" ? " in order" : ""}`,
       };
     }
     default: {

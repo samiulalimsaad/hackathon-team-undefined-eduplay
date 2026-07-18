@@ -9,9 +9,9 @@ import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 
 /**
  * Hidden Object Challenge — click every target object hidden among decoys in
- * a scene. Clicking a non-target object or empty space counts as a misclick.
- * This component never computes a score — the server re-derives correctness
- * from `foundIds` against the frozen `targets` list.
+ * a themed scene. Objects are rendered as physical items (paper notes, tags,
+ * stickers, signs, badges) scattered on a surface (corkboard, desk, etc.).
+ * The player must scan the scene to find and click the correct targets.
  */
 export function HiddenObjectChallenge({
   content,
@@ -75,6 +75,8 @@ export function HiddenObjectChallenge({
     label: o.label,
   }))
 
+  const theme = content.scene.theme
+
   return (
     <GameShell
       title={content.prompt ?? `Find ${content.targets.length} hidden objects`}
@@ -91,41 +93,27 @@ export function HiddenObjectChallenge({
         ]}
       />
 
-      <div className={`relative rounded-lg ${shake ? 'animate-[shake_0.35s_ease-in-out]' : ''}`}>
+      {/* Scene with themed frame */}
+      <div
+        className={`relative rounded-xl overflow-hidden ${shake ? 'animate-[shake_0.35s_ease-in-out]' : ''}`}
+        style={{
+          border: theme === 'corkboard' ? '6px solid #5C3A1E'
+            : theme === 'desk' ? '6px solid #3E2723'
+            : theme === 'workshop' ? '4px solid #546E7A'
+            : theme === 'shelf' ? '6px solid #4E342E'
+            : theme === 'chalkboard' ? '4px solid #1B3D2F'
+            : '4px solid rgba(0,0,0,0.15)',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
+        }}
+      >
         <SceneCanvas
           background={content.scene.background}
           hotspots={hotspots}
           foundIds={foundSet}
           onHotspotClick={handleHotspotClick}
           onMiss={handleMiss}
+          sceneTheme={theme}
         />
-        {/* Vignette overlay for depth */}
-        <div
-          className="pointer-events-none absolute inset-0 rounded-lg"
-          style={{
-            boxShadow: 'inset 0 0 40px rgba(0,0,0,0.25), inset 0 0 80px rgba(0,0,0,0.1)',
-          }}
-        />
-      </div>
-
-      {/* Target chips */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-        {content.targets.map((id) => {
-          const obj = content.objects.find((o) => o.id === id)
-          const isFound = foundSet.has(id)
-          return (
-            <span
-              key={id}
-              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[0.65rem] font-medium transition-all duration-300 sm:text-xs ${
-                isFound
-                  ? 'border-green-500/50 bg-green-500/20 text-green-300 line-through'
-                  : 'border-cream/15 bg-white/5 text-cream/60'
-              }`}
-            >
-              {obj?.label ?? id}
-            </span>
-          )
-        })}
       </div>
     </GameShell>
   )

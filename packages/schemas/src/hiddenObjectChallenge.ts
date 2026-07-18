@@ -9,9 +9,20 @@ import { z } from "zod";
  * correctness from the player's submitted `foundIds`.
  */
 
+export const HIDDEN_OBJECT_THEMES = [
+  "corkboard",
+  "desk",
+  "workshop",
+  "shelf",
+  "chalkboard",
+] as const;
+export type HiddenObjectTheme = (typeof HIDDEN_OBJECT_THEMES)[number];
+
 export const HiddenObjectSceneSchema = z.object({
   /** CSS `background` shorthand (color/gradient) the frontend renders directly — no real image asset pipeline yet. */
   background: z.string(),
+  /** Optional scene theme that drives the visual container style of objects. */
+  theme: z.enum(HIDDEN_OBJECT_THEMES).optional(),
 });
 export type HiddenObjectScene = z.infer<typeof HiddenObjectSceneSchema>;
 

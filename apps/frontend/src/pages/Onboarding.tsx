@@ -246,7 +246,7 @@ export function Onboarding() {
             disabled={submitting}
             aria-label={PRIMARY_LABEL[step]}
             className="scale-[1.4] origin-center"
-            labelClassName="text-[8.5px] tracking-[0.18em]"
+            labelClassName="!text-[10px] tracking-[0.18em]"
           />
           <GameButton
             variant="ghost"

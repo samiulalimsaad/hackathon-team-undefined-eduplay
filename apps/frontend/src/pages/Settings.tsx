@@ -28,6 +28,8 @@ export function Settings() {
   const setMusicVolume = useClientPrefsStore((s) => s.setMusicVolume)
   const reducedMotionOverride = useClientPrefsStore((s) => s.reducedMotionOverride)
   const setReducedMotionOverride = useClientPrefsStore((s) => s.setReducedMotionOverride)
+  const ambientCompanions = useClientPrefsStore((s) => s.ambientCompanions)
+  const setAmbientCompanions = useClientPrefsStore((s) => s.setAmbientCompanions)
   const effectiveReducedMotion = useReducedMotion()
 
   const handleSubmit = async (prefs: Preferences) => {
@@ -95,6 +97,12 @@ export function Settings() {
           }
           checked={reducedMotionOverride ?? effectiveReducedMotion}
           onChange={(reduced) => setReducedMotionOverride(reduced)}
+        />
+        <ToggleRow
+          label="Ambient companions"
+          description="Show occasional ambient characters (e.g. the curious monkey) peeking from the screen edge."
+          checked={ambientCompanions}
+          onChange={(on) => setAmbientCompanions(on)}
         />
       </GlassPanel>
 

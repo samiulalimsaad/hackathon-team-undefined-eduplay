@@ -9,9 +9,9 @@ import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 
 /**
  * Hidden Object Challenge — click every target object hidden among decoys in
- * a scene. Clicking a non-target object or empty space counts as a misclick.
- * This component never computes a score — the server re-derives correctness
- * from `foundIds` against the frozen `targets` list.
+ * a themed scene. Objects are rendered as physical items (paper notes, tags,
+ * stickers, signs, badges) scattered on a surface (corkboard, desk, etc.).
+ * The player must scan the scene to find and click the correct targets.
  */
 export function HiddenObjectChallenge({
   content,
@@ -72,7 +72,10 @@ export function HiddenObjectChallenge({
     width: o.bounds.w,
     height: o.bounds.h,
     muted: flashId === o.id,
+    label: o.label,
   }))
+
+  const theme = content.scene.theme
 
   return (
     <GameShell
@@ -90,21 +93,28 @@ export function HiddenObjectChallenge({
         ]}
       />
 
-      <div className={`transition-transform duration-200 ${shake ? 'animate-[shake_0.35s_ease-in-out]' : ''}`}>
+      {/* Scene with themed frame */}
+      <div
+        className={`relative rounded-xl overflow-hidden ${shake ? 'animate-[shake_0.35s_ease-in-out]' : ''}`}
+        style={{
+          border: theme === 'corkboard' ? '6px solid #5C3A1E'
+            : theme === 'desk' ? '6px solid #3E2723'
+            : theme === 'workshop' ? '4px solid #546E7A'
+            : theme === 'shelf' ? '6px solid #4E342E'
+            : theme === 'chalkboard' ? '4px solid #1B3D2F'
+            : '4px solid rgba(0,0,0,0.15)',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
+        }}
+      >
         <SceneCanvas
           background={content.scene.background}
           hotspots={hotspots}
           foundIds={foundSet}
           onHotspotClick={handleHotspotClick}
           onMiss={handleMiss}
+          sceneTheme={theme}
         />
       </div>
-
-      <p className="mt-3 text-center text-xs text-cream/70">
-        Find: {content.targets
-          .map((id) => content.objects.find((o) => o.id === id)?.label ?? id)
-          .join(', ')}
-      </p>
     </GameShell>
   )
 }

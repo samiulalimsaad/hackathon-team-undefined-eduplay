@@ -1,46 +1,63 @@
-import { useCallback, type MouseEvent } from 'react'
+import { useCallback, useMemo, type MouseEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ParticleBurst } from '../../ui-game'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
 
 export interface SceneHotspot {
   id: string
-  /** Percentage (0-100) from the scene's left edge, at the hotspot's center. */
   x: number
-  /** Percentage (0-100) from the scene's top edge, at the hotspot's center. */
   y: number
-  /** Percentage width (0-100) of the tap target. Defaults to a small point (6). */
   width?: number
-  /** Percentage height (0-100) of the tap target. Defaults to a small point (6). */
   height?: number
-  /** Render dimmed (e.g. "not your turn yet") without disabling the click — the
-   * caller decides how to react when a muted hotspot is tapped. */
   muted?: boolean
+  label?: string
 }
 
+export type SceneTheme = 'corkboard' | 'desk' | 'workshop' | 'shelf' | 'chalkboard'
+
 interface SceneCanvasProps {
-  /** CSS `background` shorthand value — a color or gradient string (no real image asset pipeline yet). */
   background: string
   hotspots: SceneHotspot[]
-  /** Ids currently found — rendered with the reveal animation and stay visible. */
   foundIds: ReadonlySet<string>
   onHotspotClick: (id: string) => void
-  /** Fired when the player clicks the scene background but misses every hotspot. */
   onMiss?: () => void
-  /** Disable every hotspot (e.g. after time-up or completion). */
   disabled?: boolean
   className?: string
+  sceneTheme?: SceneTheme
 }
 
 const DEFAULT_SIZE = 6
 
+/** Deterministic hash from string — drives per-object variety. */
+function hashCode(s: string): number {
+  let h = 0
+  for (let i = 0; i < s.length; i++) {
+    h = ((h << 5) - h + s.charCodeAt(i)) | 0
+  }
+  return Math.abs(h)
+}
+
+/** Container visual type — each gets a distinct physical appearance. */
+type ContainerType = 'paper' | 'tag' | 'sticker' | 'sign' | 'badge'
+const CONTAINER_TYPES: ContainerType[] = ['paper', 'tag', 'sticker', 'sign', 'badge']
+
+function containerFor(id: string): ContainerType {
+  return CONTAINER_TYPES[hashCode(id) % CONTAINER_TYPES.length]
+}
+
+/** Theme-specific overlay CSS for the scene background. */
+const THEME_OVERLAYS: Record<SceneTheme, string> = {
+  corkboard: 'repeating-linear-gradient(0deg, transparent, transparent 4px, rgba(0,0,0,0.03) 4px, rgba(0,0,0,0.03) 5px), repeating-linear-gradient(90deg, transparent, transparent 4px, rgba(0,0,0,0.03) 4px, rgba(0,0,0,0.03) 5px)',
+  desk: 'repeating-linear-gradient(90deg, transparent, transparent 8px, rgba(139,105,20,0.06) 8px, rgba(139,105,20,0.06) 9px)',
+  workshop: 'repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255,255,255,0.02) 6px, rgba(255,255,255,0.02) 7px)',
+  shelf: 'repeating-linear-gradient(90deg, transparent, transparent 12px, rgba(0,0,0,0.04) 12px, rgba(0,0,0,0.04) 13px)',
+  chalkboard: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.015) 2px, rgba(255,255,255,0.015) 3px)',
+}
+
 /**
- * Shared scene primitive: a percentage-positioned hotspot layer over a CSS
- * background, with click/tap detection and a reveal animation on find. Used
- * by Treasure Hunt and Hidden Object Challenge; Maze Explorer renders its own
- * grid instead (a discrete grid, not a continuous scene). Purely
- * presentational — callers own all game state and decide what "found" or
- * "miss" means for their engine.
+ * Shared scene primitive with physical item rendering.
+ * Used by Treasure Hunt (invisible hotspots) and Hidden Object Challenge
+ * (visible labeled cards on a themed surface).
  */
 export function SceneCanvas({
   background,
@@ -50,6 +67,7 @@ export function SceneCanvas({
   onMiss,
   disabled = false,
   className,
+  sceneTheme,
 }: SceneCanvasProps) {
   const reducedMotion = useReducedMotion()
 
@@ -60,18 +78,60 @@ export function SceneCanvas({
     [disabled, onMiss],
   )
 
+  // Pre-compute per-object styles (stable across renders)
+  const objectStyles = useMemo(() => {
+    const map = new Map<string, { rotation: number; container: ContainerType }>()
+    for (const h of hotspots) {
+      if (h.label) {
+        const hash = hashCode(h.id)
+        map.set(h.id, {
+          rotation: (hash % 25) - 12, // -12 to +12 degrees
+          container: containerFor(h.id),
+        })
+      }
+    }
+    return map
+  }, [hotspots])
+
+  const themeOverlay = sceneTheme ? THEME_OVERLAYS[sceneTheme] : undefined
+
   return (
     <div
       onClick={handleSceneClick}
-      className={`relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-wood-border/30 ${className ?? ''}`}
+      className={`relative aspect-[4/3] w-full overflow-hidden rounded-xl ${className ?? ''}`}
       style={{ background }}
       role="group"
       aria-label="Scene"
     >
+      {/* Theme texture overlay */}
+      {themeOverlay && (
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ backgroundImage: themeOverlay }}
+        />
+      )}
+
+      {/* Inner shadow for depth */}
+      <div
+        className="pointer-events-none absolute inset-0 rounded-xl"
+        style={{ boxShadow: 'inset 0 2px 20px rgba(0,0,0,0.25), inset 0 0 60px rgba(0,0,0,0.08)' }}
+      />
+
+      {/* Vignette */}
+      <div
+        className="pointer-events-none absolute inset-0 rounded-xl"
+        style={{
+          background: 'radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.2) 100%)',
+        }}
+      />
+
       {hotspots.map((h) => {
         const found = foundIds.has(h.id)
         const w = h.width ?? DEFAULT_SIZE
-        const height = h.height ?? DEFAULT_SIZE
+        const ht = h.height ?? DEFAULT_SIZE
+        const hasLabel = !!h.label
+        const style = hasLabel ? objectStyles.get(h.id) : undefined
+
         return (
           <button
             key={h.id}
@@ -81,15 +141,127 @@ export function SceneCanvas({
               e.stopPropagation()
               onHotspotClick(h.id)
             }}
-            aria-label={found ? `${h.id} found` : 'Hidden spot'}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${h.muted ? 'opacity-40' : 'opacity-100'}`}
+            aria-label={found ? `${h.id} found` : h.label ?? 'Hidden spot'}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold
+              ${found ? 'z-10' : 'z-0'}
+              ${!found && hasLabel ? 'cursor-pointer hover:z-20 hover:scale-110 hover:shadow-xl' : ''}
+            `}
             style={{
               left: `${h.x}%`,
               top: `${h.y}%`,
               width: `${w}%`,
-              height: `${height}%`,
+              height: `${ht}%`,
+              transform: !found && style
+                ? `translate(-50%, -50%) rotate(${style.rotation}deg)`
+                : undefined,
             }}
           >
+            {/* Paper note */}
+            {!found && hasLabel && style?.container === 'paper' && (
+              <div
+                className="flex h-full w-full flex-col items-center justify-center rounded-sm px-1"
+                style={{
+                  background: 'linear-gradient(135deg, #FFF8DC, #F5E6C8, #EDE0C8)',
+                  boxShadow: '2px 3px 8px rgba(0,0,0,0.25), 0 1px 2px rgba(0,0,0,0.15)',
+                  border: '1px solid rgba(0,0,0,0.08)',
+                }}
+              >
+                {/* Tape strip */}
+                <div
+                  className="absolute -top-1 left-1/2 h-2 -translate-x-1/2 rounded-sm"
+                  style={{
+                    width: '40%',
+                    background: 'rgba(255,255,200,0.7)',
+                    boxShadow: '0 0 2px rgba(0,0,0,0.1)',
+                  }}
+                />
+                <span className="pointer-events-none text-center font-mono text-[0.5rem] font-semibold leading-tight text-stone-700 sm:text-[0.65rem]">
+                  {h.label}
+                </span>
+              </div>
+            )}
+
+            {/* Tag */}
+            {!found && hasLabel && style?.container === 'tag' && (
+              <div className="relative flex h-full w-full items-center justify-center rounded-full px-2">
+                {/* Tag body */}
+                <div
+                  className="flex h-full w-full items-center justify-center rounded-full"
+                  style={{
+                    background: 'linear-gradient(180deg, #E8D5B7, #D4B896)',
+                    boxShadow: '1px 2px 6px rgba(0,0,0,0.25)',
+                    border: '1.5px solid rgba(0,0,0,0.12)',
+                  }}
+                >
+                  <span className="pointer-events-none text-center font-mono text-[0.5rem] font-semibold leading-tight text-stone-800 sm:text-[0.65rem]">
+                    {h.label}
+                  </span>
+                </div>
+                {/* Hole */}
+                <div
+                  className="absolute right-0.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full"
+                  style={{
+                    background: 'rgba(0,0,0,0.15)',
+                    boxShadow: 'inset 0 0 2px rgba(0,0,0,0.2)',
+                  }}
+                />
+              </div>
+            )}
+
+            {/* Sticker */}
+            {!found && hasLabel && style?.container === 'sticker' && (
+              <div
+                className="flex h-full w-full items-center justify-center rounded-lg px-1"
+                style={{
+                  background: 'linear-gradient(135deg, #4A90D9, #357ABD)',
+                  boxShadow: '1px 2px 8px rgba(0,0,0,0.3), 0 0 12px rgba(74,144,217,0.2)',
+                  border: '1.5px solid rgba(255,255,255,0.3)',
+                }}
+              >
+                <span className="pointer-events-none text-center font-mono text-[0.5rem] font-bold leading-tight text-white sm:text-[0.65rem]">
+                  {h.label}
+                </span>
+              </div>
+            )}
+
+            {/* Sign / plaque */}
+            {!found && hasLabel && style?.container === 'sign' && (
+              <div
+                className="flex h-full w-full items-center justify-center rounded-md px-1"
+                style={{
+                  background: 'linear-gradient(180deg, #2C3E50, #34495E)',
+                  boxShadow: '2px 3px 8px rgba(0,0,0,0.35)',
+                  border: '2px solid rgba(189,195,199,0.4)',
+                }}
+              >
+                <span className="pointer-events-none text-center font-mono text-[0.5rem] font-bold leading-tight text-white sm:text-[0.65rem]">
+                  {h.label}
+                </span>
+              </div>
+            )}
+
+            {/* Badge / circle */}
+            {!found && hasLabel && style?.container === 'badge' && (
+              <div
+                className="flex h-full w-full items-center justify-center rounded-full px-1"
+                style={{
+                  background: 'linear-gradient(135deg, #E67E22, #D35400)',
+                  boxShadow: '1px 2px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2)',
+                  border: '1.5px solid rgba(255,255,255,0.15)',
+                }}
+              >
+                <span className="pointer-events-none text-center font-mono text-[0.5rem] font-bold leading-tight text-white sm:text-[0.65rem]">
+                  {h.label}
+                </span>
+              </div>
+            )}
+
+            {/* Invisible hotspot (TreasureHunt — no label) */}
+            {!found && !hasLabel && (
+              <div className="h-full w-full rounded-full" />
+            )}
+
+            {/* Found state */}
             <AnimatePresence>
               {found && (
                 <motion.div
@@ -97,7 +269,7 @@ export function SceneCanvas({
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.35, ease: 'easeOut' }}
-                  className="relative flex h-full w-full items-center justify-center rounded-full border-2 border-gold bg-gold/25 shadow-[0_0_16px_rgba(255,215,0,0.6)]"
+                  className="relative flex h-full w-full items-center justify-center rounded-full border-2 border-green-400 bg-green-500/30 shadow-[0_0_20px_rgba(34,197,94,0.5)]"
                 >
                   <span aria-hidden="true" className="text-lg">✔️</span>
                   <div className="absolute inset-0">

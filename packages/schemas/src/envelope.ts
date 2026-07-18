@@ -12,6 +12,9 @@ import { SwapPairsSchema } from "./swapPairs.js";
 import { FillTheBlankSchema } from "./fillTheBlank.js";
 import { JigsawAssemblySchema } from "./jigsawAssembly.js";
 import { PathConnectSchema } from "./pathConnect.js";
+import { TreasureHuntSchema } from "./treasureHunt.js";
+import { MazeExplorerSchema } from "./mazeExplorer.js";
+import { HiddenObjectChallengeSchema } from "./hiddenObjectChallenge.js";
 
 /**
  * UNIVERSAL GAME ENVELOPE
@@ -152,6 +155,9 @@ export const GameEnvelopeSchema = z.discriminatedUnion("engine", [
   envelopeVariant("fill-the-blank", FillTheBlankSchema),
   envelopeVariant("jigsaw-assembly", JigsawAssemblySchema),
   envelopeVariant("path-connect", PathConnectSchema),
+  envelopeVariant("treasure-hunt", TreasureHuntSchema),
+  envelopeVariant("maze-explorer", MazeExplorerSchema),
+  envelopeVariant("hidden-object-challenge", HiddenObjectChallengeSchema),
 ]);
 export type GameEnvelope = z.infer<typeof GameEnvelopeSchema>;
 

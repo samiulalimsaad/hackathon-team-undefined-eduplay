@@ -53,7 +53,10 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
   const energyLeft = Math.max(0, energyBudget - movesUsed)
 
   const lastNodeId = path[path.length - 1]
-  const canSubmit = lastNodeId === content.endNodeId && !gameLocked
+  const progress = content.correctPath.length
+    ? path.length / content.correctPath.length
+    : 0
+  const canSubmit = progress > 0.01 && !gameLocked
 
   const isCorrectPath = useCallback(
     (playerPath: string[]): boolean =>
@@ -144,13 +147,6 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
   }
 
   const handleSubmit = () => {
-    if (gameLocked) {
-      // After max wrong attempts, just submit whatever (score will be 0).
-      const result: PathConnectResult = { path: path.length > 0 ? path : content.correctPath }
-      onComplete(result)
-      return
-    }
-
     if (isCorrectPath(path)) {
       play('match-success')
       onComplete({ path } satisfies PathConnectResult)
@@ -386,8 +382,10 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
                 <button
                   type="button"
                   onClick={() => {
-                    const result: PathConnectResult = { path: content.correctPath }
-                    onComplete(result)
+                    // Submit the player's last traced path — it's wrong by
+                    // definition (that's why we hit gameLocked), so the server
+                    // will score it 0. Never leak `content.correctPath` here.
+                    onComplete({ path } satisfies PathConnectResult)
                   }}
                   className="mt-4 rounded-lg border border-success/50 bg-success/20 px-4 py-2 text-sm font-medium text-success transition-colors hover:bg-success/30"
                 >

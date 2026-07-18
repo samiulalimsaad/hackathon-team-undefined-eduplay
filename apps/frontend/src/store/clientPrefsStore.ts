@@ -13,6 +13,8 @@ interface StoredPrefs {
   soundMuted: boolean
   musicMuted: boolean
   musicVolume: number
+  /** Whether ambient companions (e.g. the curious monkey) are enabled. */
+  ambientCompanions: boolean
 }
 
 const DEFAULT_PREFS: StoredPrefs = {
@@ -20,6 +22,7 @@ const DEFAULT_PREFS: StoredPrefs = {
   soundMuted: false,
   musicMuted: false,
   musicVolume: 0.7,
+  ambientCompanions: true,
 }
 
 function readInitial(): StoredPrefs {
@@ -38,6 +41,12 @@ function readInitial(): StoredPrefs {
         typeof parsed.musicVolume === 'number' && parsed.musicVolume >= 0 && parsed.musicVolume <= 1
           ? parsed.musicVolume
           : DEFAULT_PREFS.musicVolume,
+      // Default true when the field is missing — old localStorage payloads
+      // (pre-this-feature) opt in by default, preserving the ambient delight.
+      ambientCompanions:
+        typeof parsed.ambientCompanions === 'boolean'
+          ? parsed.ambientCompanions
+          : DEFAULT_PREFS.ambientCompanions,
     }
   } catch {
     return DEFAULT_PREFS
@@ -53,6 +62,7 @@ interface ClientPrefsState extends StoredPrefs {
   setSoundMuted: (value: boolean) => void
   setMusicMuted: (value: boolean) => void
   setMusicVolume: (value: number) => void
+  setAmbientCompanions: (value: boolean) => void
 }
 
 export const useClientPrefsStore = create<ClientPrefsState>((set, get) => ({
@@ -77,5 +87,10 @@ export const useClientPrefsStore = create<ClientPrefsState>((set, get) => ({
     const next = { ...get(), musicVolume: clamped }
     persist(next)
     set({ musicVolume: clamped })
+  },
+  setAmbientCompanions: (value) => {
+    const next = { ...get(), ambientCompanions: value }
+    persist(next)
+    set({ ambientCompanions: value })
   },
 }))

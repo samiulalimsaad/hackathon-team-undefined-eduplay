@@ -40,6 +40,10 @@ export function QuickPlay() {
     return getCategoriesFromShells(shells)
   }, [shellsData])
 
+  const availableEngines = useMemo(() => {
+    return shellsData?.gameShells?.map((s) => s.engineId) ?? []
+  }, [shellsData])
+
   const hasNames = topicName.trim().length > 0 && subtopicName.trim().length > 0
   const canPlay = hasNames
 
@@ -151,6 +155,7 @@ export function QuickPlay() {
                 onSelectCategory={setSelectedCategory}
                 selectedEngine={selectedEngine}
                 onSelectEngine={setSelectedEngine}
+                availableEngines={availableEngines}
               />
             </motion.div>
           )}

@@ -12,6 +12,9 @@ import { SwapPairs } from './SwapPairs'
 import { FillTheBlank } from './FillTheBlank'
 import { JigsawAssembly } from './JigsawAssembly'
 import { PathConnect } from './PathConnect'
+import { TreasureHunt } from './TreasureHunt'
+import { MazeExplorer } from './MazeExplorer'
+import { HiddenObjectChallenge } from './HiddenObjectChallenge'
 
 interface EngineRendererProps {
   engine: Engine
@@ -119,6 +122,27 @@ export function EngineRenderer({
       return (
         <PathConnect
           content={parseContent('path-connect', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'treasure-hunt':
+      return (
+        <TreasureHunt
+          content={parseContent('treasure-hunt', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'maze-explorer':
+      return (
+        <MazeExplorer
+          content={parseContent('maze-explorer', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'hidden-object-challenge':
+      return (
+        <HiddenObjectChallenge
+          content={parseContent('hidden-object-challenge', raw)}
           onComplete={onComplete}
         />
       )

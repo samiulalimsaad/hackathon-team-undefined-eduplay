@@ -18,6 +18,7 @@ interface MissionTypeSelectorProps {
   onSelectCategory: (category: string) => void
   selectedEngine: string
   onSelectEngine: (engine: string) => void
+  availableEngines?: string[]
 }
 
 /** Faction-style command deck: mode tab strip + tile grid, replacing the old pill toggle + chip/card grids. */
@@ -29,12 +30,18 @@ export function MissionTypeSelector({
   onSelectCategory,
   selectedEngine,
   onSelectEngine,
+  availableEngines,
 }: MissionTypeSelectorProps) {
   const { play } = useSoundEffects()
 
+  const activeEngines = useMemo(() => {
+    if (!availableEngines || availableEngines.length === 0) return ENGINES as readonly Engine[]
+    return (ENGINES as readonly Engine[]).filter((e) => availableEngines.includes(e))
+  }, [availableEngines])
+
   const categoryTreeNodes: TreeNode[] = useMemo(() => {
     return categories.map((category) => {
-      const engines = (ENGINES as readonly Engine[]).filter((engineId) =>
+      const engines = activeEngines.filter((engineId) =>
         (ENGINE_CATEGORIES[engineId] as readonly string[]).includes(category),
       )
       return {
@@ -61,7 +68,7 @@ export function MissionTypeSelector({
         ],
       }
     })
-  }, [categories, selectedCategory])
+  }, [categories, selectedCategory, activeEngines])
 
   const handleCategoryLeafSelect = (node: TreeNode) => {
     const [, category] = node.id.split(':')
@@ -128,7 +135,7 @@ export function MissionTypeSelector({
             selected={selectedEngine === 'any'}
             onSelect={() => onSelectEngine('any')}
           />
-          {(Object.keys(ENGINE_META) as Engine[]).map((engineId) => {
+          {activeEngines.map((engineId) => {
             const meta = ENGINE_META[engineId]
             return (
               <MissionTile

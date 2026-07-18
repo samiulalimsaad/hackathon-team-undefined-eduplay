@@ -1,5 +1,5 @@
 // ============================================================================
-// GAME SHELLS SEED — Inserts all 12 game engine definitions into the GameShell
+// GAME SHELLS SEED — Inserts all 15 game engine definitions into the GameShell
 // collection. Run with `pnpm db:seed:game-shells` or call seedGameShells().
 // ============================================================================
 import "dotenv/config";
@@ -90,6 +90,27 @@ const GAME_SHELLS = [
     description: "Tap nodes in sequence to trace the correct path",
     icon: "🕸️",
     categories: ["puzzle", "logic"],
+  },
+  {
+    engineId: "treasure-hunt",
+    name: "Treasure Hunt",
+    description: "Tap hidden clues around the scene and solve the mystery",
+    icon: "🗺️",
+    categories: ["puzzle", "logic", "action"],
+  },
+  {
+    engineId: "maze-explorer",
+    name: "Maze Explorer",
+    description: "Walk the maze from start to exit, dodging traps and grabbing bonus items",
+    icon: "🧭",
+    categories: ["action", "logic", "puzzle"],
+  },
+  {
+    engineId: "hidden-object-challenge",
+    name: "Hidden Object Challenge",
+    description: "Spot every target object hidden among the decoys in the scene",
+    icon: "🔍",
+    categories: ["puzzle", "memory", "action"],
   },
 ];
 

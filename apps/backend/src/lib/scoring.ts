@@ -12,6 +12,9 @@ import {
   FillTheBlankResultSchema,
   JigsawAssemblyResultSchema,
   PathConnectResultSchema,
+  TreasureHuntResultSchema,
+  MazeExplorerResultSchema,
+  HiddenObjectChallengeResultSchema,
   envelopeContent,
   type Engine,
   type LayoutMatch,
@@ -25,6 +28,9 @@ import {
   type FillTheBlank,
   type JigsawAssembly,
   type PathConnect,
+  type TreasureHunt,
+  type MazeExplorer,
+  type HiddenObjectChallenge,
   type ScoringConfig,
 } from "@eduplay/schemas";
 import type { BugHunter } from "@eduplay/schemas";
@@ -325,6 +331,101 @@ export function scoreResult(
         score: correct ? 100 : 0,
         userAnswer: toText(result.path),
         correctAnswer: toText(c.correctPath),
+      };
+    }
+    case "treasure-hunt": {
+      const c = content as TreasureHunt;
+      const result = TreasureHuntResultSchema.parse(rawResult);
+      const need = new Set(c.clues.map((cl) => cl.id));
+      const got = new Set(result.foundOrder);
+      const allFound = got.size === need.size && [...need].every((id) => got.has(id));
+      const orderCorrect =
+        c.mode === "free" ||
+        (() => {
+          const expectedOrder = [...c.clues]
+            .filter((cl) => cl.order !== undefined)
+            .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+            .map((cl) => cl.id);
+          return (
+            result.foundOrder.length === expectedOrder.length &&
+            result.foundOrder.every((id, i) => id === expectedOrder[i])
+          );
+        })();
+      const correct = allFound && orderCorrect;
+
+      const HINT_PENALTY = 8;
+      const parMs = c.clues.length * 15_000;
+      const timeBonus =
+        result.timeMs < parMs ? Math.round(((parMs - result.timeMs) / 1000) * 5) : 0;
+      const hintPenalty = result.hintsUsed * HINT_PENALTY;
+      const score = correct
+        ? Math.max(20, Math.min(100, 100 - hintPenalty + timeBonus))
+        : Math.max(0, Math.round((got.size / need.size) * 100) - hintPenalty);
+
+      const clueText = new Map(c.clues.map((cl) => [cl.id, cl.clueText]));
+      const toText = (ids: string[]) =>
+        ids.map((id) => clueText.get(id) ?? id).join(" → ") || "(none found)";
+      return {
+        valid: true,
+        correct,
+        score,
+        userAnswer: `${toText(result.foundOrder)} (${result.hintsUsed} hints)`,
+        correctAnswer: `All ${c.clues.length} clues${c.mode === "sequential" ? " in order" : ""}`,
+      };
+    }
+    case "maze-explorer": {
+      const c = content as MazeExplorer;
+      const result = MazeExplorerResultSchema.parse(rawResult);
+      const last = result.path[result.path.length - 1];
+      const reachedEnd = !!last && last.x === c.end.x && last.y === c.end.y;
+      const withinLimit = c.moveLimit === undefined || result.movesUsed <= c.moveLimit;
+      const correct = reachedEnd && withinLimit;
+
+      const totalCollectibles = c.collectibles?.length ?? 0;
+      const collectedCount = result.collectiblesGathered.length;
+      const COLLECTIBLE_BONUS = 10;
+      const base = correct
+        ? 70
+        : Math.round((collectedCount / Math.max(1, totalCollectibles || 1)) * 30);
+      const collectibleBonus = Math.min(30, collectedCount * COLLECTIBLE_BONUS);
+      const score = Math.max(0, Math.min(100, base + (correct ? collectibleBonus : 0)));
+
+      const pointText = (p: { x: number; y: number }) => `(${p.x},${p.y})`;
+      return {
+        valid: true,
+        correct,
+        score,
+        userAnswer: `Reached ${pointText(last ?? c.start)} in ${result.movesUsed} moves, ${collectedCount}/${totalCollectibles} collectibles`,
+        correctAnswer: `Reach ${pointText(c.end)}${c.moveLimit ? ` within ${c.moveLimit} moves` : ""}`,
+      };
+    }
+    case "hidden-object-challenge": {
+      const c = content as HiddenObjectChallenge;
+      const result = HiddenObjectChallengeResultSchema.parse(rawResult);
+      const need = new Set(c.targets);
+      const got = new Set(result.foundIds.filter((id) => need.has(id)));
+      const correct = got.size === need.size;
+
+      const MISCLICK_PENALTY = 6;
+      const parMs = c.targets.length * 8_000;
+      const timeBonus =
+        result.timeMs < parMs ? Math.round(((parMs - result.timeMs) / 1000) * 4) : 0;
+      const misclickPenalty = result.misclicks * MISCLICK_PENALTY;
+      const foundRatio = got.size / need.size;
+      const score = Math.max(
+        0,
+        Math.min(100, Math.round(foundRatio * 100) + (correct ? timeBonus : 0) - misclickPenalty),
+      );
+
+      const labelById = new Map(c.objects.map((o) => [o.id, o.label]));
+      const toText = (ids: string[]) =>
+        ids.map((id) => labelById.get(id) ?? id).join(", ") || "(none found)";
+      return {
+        valid: true,
+        correct,
+        score,
+        userAnswer: `${toText([...got])} (${result.misclicks} misclicks)`,
+        correctAnswer: toText(c.targets),
       };
     }
     default: {

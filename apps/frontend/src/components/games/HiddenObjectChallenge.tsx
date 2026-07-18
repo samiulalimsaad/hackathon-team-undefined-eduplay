@@ -72,6 +72,7 @@ export function HiddenObjectChallenge({
     width: o.bounds.w,
     height: o.bounds.h,
     muted: flashId === o.id,
+    label: o.label,
   }))
 
   return (
@@ -90,7 +91,7 @@ export function HiddenObjectChallenge({
         ]}
       />
 
-      <div className={`transition-transform duration-200 ${shake ? 'animate-[shake_0.35s_ease-in-out]' : ''}`}>
+      <div className={`relative rounded-lg ${shake ? 'animate-[shake_0.35s_ease-in-out]' : ''}`}>
         <SceneCanvas
           background={content.scene.background}
           hotspots={hotspots}
@@ -98,13 +99,34 @@ export function HiddenObjectChallenge({
           onHotspotClick={handleHotspotClick}
           onMiss={handleMiss}
         />
+        {/* Vignette overlay for depth */}
+        <div
+          className="pointer-events-none absolute inset-0 rounded-lg"
+          style={{
+            boxShadow: 'inset 0 0 40px rgba(0,0,0,0.25), inset 0 0 80px rgba(0,0,0,0.1)',
+          }}
+        />
       </div>
 
-      <p className="mt-3 text-center text-xs text-cream/70">
-        Find: {content.targets
-          .map((id) => content.objects.find((o) => o.id === id)?.label ?? id)
-          .join(', ')}
-      </p>
+      {/* Target chips */}
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+        {content.targets.map((id) => {
+          const obj = content.objects.find((o) => o.id === id)
+          const isFound = foundSet.has(id)
+          return (
+            <span
+              key={id}
+              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[0.65rem] font-medium transition-all duration-300 sm:text-xs ${
+                isFound
+                  ? 'border-green-500/50 bg-green-500/20 text-green-300 line-through'
+                  : 'border-cream/15 bg-white/5 text-cream/60'
+              }`}
+            >
+              {obj?.label ?? id}
+            </span>
+          )
+        })}
+      </div>
     </GameShell>
   )
 }

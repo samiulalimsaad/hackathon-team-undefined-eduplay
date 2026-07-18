@@ -1,4 +1,4 @@
-import { useCallback, type MouseEvent } from 'react'
+import { useCallback, useMemo, type MouseEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ParticleBurst } from '../../ui-game'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
@@ -16,6 +16,9 @@ export interface SceneHotspot {
   /** Render dimmed (e.g. "not your turn yet") without disabling the click — the
    * caller decides how to react when a muted hotspot is tapped. */
   muted?: boolean
+  /** Optional text label rendered inside the hotspot when unfound.
+   *  Used by Hidden Object Challenge to show visible objects in the scene. */
+  label?: string
 }
 
 interface SceneCanvasProps {
@@ -33,6 +36,35 @@ interface SceneCanvasProps {
 }
 
 const DEFAULT_SIZE = 6
+
+/** Simple deterministic hash from a string — drives per-object visual variety. */
+function hashCode(s: string): number {
+  let h = 0
+  for (let i = 0; i < s.length; i++) {
+    h = ((h << 5) - h + s.charCodeAt(i)) | 0
+  }
+  return Math.abs(h)
+}
+
+interface CamoStyle {
+  opacity: number
+  rotate: number
+  bgAlpha: number
+  borderAlpha: number
+  textAlpha: number
+}
+
+/** Generate deterministic camouflage style for a hotspot. */
+function camoFor(id: string): CamoStyle {
+  const hash = hashCode(id)
+  return {
+    opacity: 0.45 + (hash % 35) / 100,
+    rotate: ((hash % 17) - 8),
+    bgAlpha: 0.06 + (hash % 10) / 100,
+    borderAlpha: 0.05 + (hash % 8) / 100,
+    textAlpha: 0.65 + (hash % 25) / 100,
+  }
+}
 
 /**
  * Shared scene primitive: a percentage-positioned hotspot layer over a CSS
@@ -53,6 +85,15 @@ export function SceneCanvas({
 }: SceneCanvasProps) {
   const reducedMotion = useReducedMotion()
 
+  // Pre-compute camouflage styles for labeled hotspots (stable across renders)
+  const camoMap = useMemo(() => {
+    const map = new Map<string, CamoStyle>()
+    for (const h of hotspots) {
+      if (h.label) map.set(h.id, camoFor(h.id))
+    }
+    return map
+  }, [hotspots])
+
   const handleSceneClick = useCallback(
     (e: MouseEvent<HTMLDivElement>) => {
       if (!disabled && e.target === e.currentTarget) onMiss?.()
@@ -72,6 +113,9 @@ export function SceneCanvas({
         const found = foundIds.has(h.id)
         const w = h.width ?? DEFAULT_SIZE
         const height = h.height ?? DEFAULT_SIZE
+        const hasLabel = !!h.label
+        const camo = hasLabel ? camoMap.get(h.id) : undefined
+
         return (
           <button
             key={h.id}
@@ -81,15 +125,38 @@ export function SceneCanvas({
               e.stopPropagation()
               onHotspotClick(h.id)
             }}
-            aria-label={found ? `${h.id} found` : 'Hidden spot'}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${h.muted ? 'opacity-40' : 'opacity-100'}`}
+            aria-label={found ? `${h.id} found` : h.label ?? 'Hidden spot'}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold
+              ${found ? 'rounded-full' : 'rounded-md'}
+              ${h.muted ? 'opacity-40' : ''}
+              ${!found && hasLabel ? 'cursor-pointer hover:brightness-125 hover:scale-105' : ''}
+            `}
             style={{
               left: `${h.x}%`,
               top: `${h.y}%`,
               width: `${w}%`,
               height: `${height}%`,
+              ...(!found && camo ? {
+                opacity: camo.opacity,
+                transform: `translate(-50%, -50%) rotate(${camo.rotate}deg)`,
+                background: `rgba(255, 255, 255, ${camo.bgAlpha})`,
+                border: `1px solid rgba(255, 255, 255, ${camo.borderAlpha})`,
+                boxShadow: '0 1px 4px rgba(0,0,0,0.15)',
+              } : {}),
             }}
           >
+            {!found && hasLabel && (
+              <span
+                className="pointer-events-none flex h-full w-full items-center justify-center px-0.5 text-center font-semibold leading-tight sm:px-1"
+                style={{
+                  fontSize: w > 12 ? '0.7rem' : '0.55rem',
+                  color: `rgba(255, 255, 255, ${camo?.textAlpha ?? 0.8})`,
+                  textShadow: '0 1px 2px rgba(0,0,0,0.3)',
+                }}
+              >
+                {h.label}
+              </span>
+            )}
             <AnimatePresence>
               {found && (
                 <motion.div

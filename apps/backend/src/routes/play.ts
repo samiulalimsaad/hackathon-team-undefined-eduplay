@@ -104,6 +104,26 @@ function shuffleContent(engine: string, content: Record<string, unknown>): Recor
         })
       }
       break
+    case "banana-split-race":
+      if (Array.isArray(c.questions)) {
+        c.questions = c.questions.map((q) => {
+          const question = q as { choices?: unknown[]; [k: string]: unknown }
+          return Array.isArray(question.choices)
+            ? { ...question, choices: shuffleArray(question.choices) }
+            : question
+        })
+      }
+      break
+    case "lane-racer":
+      if (Array.isArray(c.segments)) {
+        c.segments = c.segments.map((s) => {
+          const segment = s as { lanes?: unknown[]; [k: string]: unknown }
+          return Array.isArray(segment.lanes)
+            ? { ...segment, lanes: shuffleArray(segment.lanes) }
+            : segment
+        })
+      }
+      break
     // memory-match: frontend already shuffles the deck
   }
   return c

@@ -36,7 +36,7 @@ shape:
 }
 
 Rules:
-- Use 4-6 questions for a balanced challenge. Each question must be a
+- Use 5-6 questions (minimum 5) for a balanced challenge. Each question must be a
   knowledge check about "${ctx.subtopic.name}", not a generic brainteaser.
 - Provide 2-4 answer choices per question. The "correctChoiceId" must match
   exactly one choice id in "choices".

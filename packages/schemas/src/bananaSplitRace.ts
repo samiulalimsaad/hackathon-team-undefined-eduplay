@@ -25,7 +25,7 @@ export type BananaQuestion = z.infer<typeof BananaQuestionSchema>;
 
 export const BananaSplitRaceSchema = z.object({
   prompt: z.string().optional(),
-  questions: z.array(BananaQuestionSchema).min(3).max(8),
+  questions: z.array(BananaQuestionSchema).min(5).max(8),
   /** Total bananas needed to cross the finish line. */
   finishLine: z.number().int().positive().default(10),
   /** Bananas added to the runner for each correct answer. */

@@ -7,9 +7,9 @@ export interface ResolveTopicResponse {
 }
 
 /**
- * Find-or-create a Topic + Subtopic by freeform typed name. Backs QuickPlay's
- * text inputs — lets a user type any topic/subtopic and get a playable id
- * even if it doesn't exist in the DB yet.
+ * Find-or-create a Topic + Subtopic by freeform typed name. Backs the home
+ * page's custom topic/subtopic inputs — lets a user type any topic/subtopic
+ * and get a playable id even if it doesn't exist in the DB yet.
  */
 export function resolveTopic(
   topicName: string,

@@ -27,7 +27,7 @@ options. Return ONLY JSON with this shape:
 }
 
 Rules:
-- Use 5-6 segments for a balanced challenge.
+- Use 5-6 segments (minimum 5) for a balanced challenge.
 - Each segment is a knowledge check about "${ctx.subtopic.name}". The
   "question" must be a real, answerable question (not a statement).
 - Provide 2-3 lane options per segment. The "correctLaneId" must match

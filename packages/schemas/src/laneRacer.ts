@@ -26,7 +26,7 @@ export type LaneSegment = z.infer<typeof LaneSegmentSchema>;
 
 export const LaneRacerSchema = z.object({
   prompt: z.string().optional(),
-  segments: z.array(LaneSegmentSchema).min(4).max(7),
+  segments: z.array(LaneSegmentSchema).min(5).max(7),
 });
 export type LaneRacer = z.infer<typeof LaneRacerSchema>;
 

@@ -13,7 +13,6 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
-import { Route as AuthedQuickplayRouteImport } from './routes/_authed/quickplay'
 import { Route as AuthedProfileRouteImport } from './routes/_authed/profile'
 import { Route as AuthedOnboardingRouteImport } from './routes/_authed/onboarding'
 import { Route as AuthedLeaderboardRouteImport } from './routes/_authed/leaderboard'
@@ -38,11 +37,6 @@ const AuthedIndexRoute = AuthedIndexRouteImport.update({
 const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedQuickplayRoute = AuthedQuickplayRouteImport.update({
-  id: '/quickplay',
-  path: '/quickplay',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedProfileRoute = AuthedProfileRouteImport.update({
@@ -84,7 +78,6 @@ export interface FileRoutesByFullPath {
   '/leaderboard': typeof AuthedLeaderboardRoute
   '/onboarding': typeof AuthedOnboardingRoute
   '/profile': typeof AuthedProfileRoute
-  '/quickplay': typeof AuthedQuickplayRoute
   '/settings': typeof AuthedSettingsRoute
   '/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
 }
@@ -95,7 +88,6 @@ export interface FileRoutesByTo {
   '/leaderboard': typeof AuthedLeaderboardRoute
   '/onboarding': typeof AuthedOnboardingRoute
   '/profile': typeof AuthedProfileRoute
-  '/quickplay': typeof AuthedQuickplayRoute
   '/settings': typeof AuthedSettingsRoute
   '/': typeof AuthedIndexRoute
   '/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
@@ -109,7 +101,6 @@ export interface FileRoutesById {
   '/_authed/leaderboard': typeof AuthedLeaderboardRoute
   '/_authed/onboarding': typeof AuthedOnboardingRoute
   '/_authed/profile': typeof AuthedProfileRoute
-  '/_authed/quickplay': typeof AuthedQuickplayRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/play/$subtopicId': typeof AuthedPlaySubtopicIdRoute
@@ -124,7 +115,6 @@ export interface FileRouteTypes {
     | '/leaderboard'
     | '/onboarding'
     | '/profile'
-    | '/quickplay'
     | '/settings'
     | '/play/$subtopicId'
   fileRoutesByTo: FileRoutesByTo
@@ -135,7 +125,6 @@ export interface FileRouteTypes {
     | '/leaderboard'
     | '/onboarding'
     | '/profile'
-    | '/quickplay'
     | '/settings'
     | '/'
     | '/play/$subtopicId'
@@ -148,7 +137,6 @@ export interface FileRouteTypes {
     | '/_authed/leaderboard'
     | '/_authed/onboarding'
     | '/_authed/profile'
-    | '/_authed/quickplay'
     | '/_authed/settings'
     | '/_authed/'
     | '/_authed/play/$subtopicId'
@@ -187,13 +175,6 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AuthedSettingsRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/quickplay': {
-      id: '/_authed/quickplay'
-      path: '/quickplay'
-      fullPath: '/quickplay'
-      preLoaderRoute: typeof AuthedQuickplayRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/profile': {
@@ -247,7 +228,6 @@ interface AuthedRouteChildren {
   AuthedLeaderboardRoute: typeof AuthedLeaderboardRoute
   AuthedOnboardingRoute: typeof AuthedOnboardingRoute
   AuthedProfileRoute: typeof AuthedProfileRoute
-  AuthedQuickplayRoute: typeof AuthedQuickplayRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedPlaySubtopicIdRoute: typeof AuthedPlaySubtopicIdRoute
@@ -259,7 +239,6 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedLeaderboardRoute: AuthedLeaderboardRoute,
   AuthedOnboardingRoute: AuthedOnboardingRoute,
   AuthedProfileRoute: AuthedProfileRoute,
-  AuthedQuickplayRoute: AuthedQuickplayRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedPlaySubtopicIdRoute: AuthedPlaySubtopicIdRoute,

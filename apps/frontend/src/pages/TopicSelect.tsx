@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTopics } from '../api/useTopics'
-import { TopicMap, type TopicMapNode } from '../components/ui-game'
+import { resolveTopic } from '../api/useTopicResolve'
+import { TopicMap, GameButton, Modal, type TopicMapNode } from '../components/ui-game'
 
 const TOPIC_ICONS = [
   '🌿', '🌳', '🌴', '🍃', '🌺',
@@ -12,6 +13,27 @@ export function TopicSelect() {
   const navigate = useNavigate()
   const { data, error, isLoading } = useTopics()
   const [detailOpen, setDetailOpen] = useState(false)
+
+  const [customOpen, setCustomOpen] = useState(false)
+  const [topicName, setTopicName] = useState('')
+  const [subtopicName, setSubtopicName] = useState('')
+  const [resolving, setResolving] = useState(false)
+  const [resolveError, setResolveError] = useState<string | null>(null)
+
+  const hasCustomNames = topicName.trim().length > 0 && subtopicName.trim().length > 0
+
+  const handleCustomPlay = async () => {
+    if (!hasCustomNames) return
+    setResolving(true)
+    setResolveError(null)
+    try {
+      const { subtopicId } = await resolveTopic(topicName.trim(), subtopicName.trim())
+      navigate({ to: '/play/$subtopicId', params: { subtopicId } })
+    } catch {
+      setResolveError('Could not find or create that topic. Please try again.')
+      setResolving(false)
+    }
+  }
 
   const topics = useMemo(() => data?.topics ?? [], [data])
 
@@ -102,7 +124,92 @@ export function TopicSelect() {
             No subtopics available yet.
           </p>
         )}
+
+        {!detailOpen && (
+          <div className="mt-4 shrink-0 text-center">
+            <button
+              type="button"
+              onClick={() => setCustomOpen(true)}
+              className="font-display rounded-full border-2 border-wood-border bg-gradient-to-b from-wood-light to-wood px-6 py-2 text-sm font-bold uppercase tracking-wide text-cream shadow-[inset_0_2px_0_rgb(255,255,255/0.25),inset_0_-2px_0_rgb(0,0,0/0.2)] transition-all hover:brightness-110"
+            >
+              Play a custom topic
+            </button>
+          </div>
+        )}
       </div>
+
+      <Modal
+        open={customOpen}
+        onClose={() => setCustomOpen(false)}
+        labelledBy="custom-topic-title"
+        className="max-w-sm space-y-4 p-6"
+      >
+        <h2 id="custom-topic-title" className="font-display text-lg font-bold text-cream">
+          Custom Topic
+        </h2>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void handleCustomPlay()
+          }}
+          className="space-y-4"
+        >
+          <div className="space-y-1">
+            <label htmlFor="customTopicName" className="text-sm text-cream">
+              Topic
+            </label>
+            <input
+              id="customTopicName"
+              type="text"
+              value={topicName}
+              onChange={(e) => {
+                setTopicName(e.target.value)
+                setResolveError(null)
+              }}
+              placeholder="e.g. CSS"
+              autoComplete="off"
+              required
+              className="w-full rounded-xl border border-wood-border/50 bg-black/20 px-3 py-2 text-sm text-cream placeholder:text-cream/50 outline-none focus:border-primary"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="customSubtopicName" className="text-sm text-cream">
+              Subtopic
+            </label>
+            <input
+              id="customSubtopicName"
+              type="text"
+              value={subtopicName}
+              onChange={(e) => {
+                setSubtopicName(e.target.value)
+                setResolveError(null)
+              }}
+              placeholder="e.g. Flexbox centering"
+              autoComplete="off"
+              required
+              className="w-full rounded-xl border border-wood-border/50 bg-black/20 px-3 py-2 text-sm text-cream placeholder:text-cream/50 outline-none focus:border-primary"
+            />
+          </div>
+
+          {resolveError && (
+            <p className="rounded-lg border border-red-900/60 bg-red-950/40 px-3 py-2 text-sm text-red-300">
+              {resolveError}
+            </p>
+          )}
+
+          <GameButton
+            type="submit"
+            variant="primary"
+            silent
+            disabled={!hasCustomNames || resolving}
+            className="w-full"
+          >
+            {resolving ? 'Loading…' : 'Play'}
+          </GameButton>
+        </form>
+      </Modal>
     </div>
   )
 }

@@ -31,8 +31,14 @@ export { Tree } from './Tree'
 export type { TreeNode } from './Tree'
 export { TopicMap } from './TopicMap'
 export type { TopicMapNode } from './TopicMap'
-export { CuriousMonkey } from './CuriousMonkey'
-export type { CuriousMonkeyProps } from './CuriousMonkey'
+export { CuriousMonkey } from './monkey'
+export type { CuriousMonkeyProps } from './monkey'
+export { useMonkeyScheduler, useMonkeyBehavior } from './monkey'
 export { monkeyCharacter } from './ambientCharacters'
 export type { AmbientCharacter, CharacterId, Side } from './ambientCharacters'
-export type { MonkeyConfig, MonkeyState } from './monkeyEngine'
+export type {
+  MonkeyCompanionConfig,
+  MonkeyStateSnapshot,
+  MonkeyPhase,
+  MonkeyBehavior,
+} from './monkey'

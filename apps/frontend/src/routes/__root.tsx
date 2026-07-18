@@ -6,7 +6,7 @@ import {
 import { AnimatedBackground } from '../components/ui-game/AnimatedBackground'
 import { BananaMonkeyCursor } from '../components/ui-game/BananaMonkeyCursor'
 import { Butterfly } from '../components/ui-game/Butterfly'
-import { CuriousMonkey } from '../components/ui-game/CuriousMonkey'
+import { CuriousMonkey } from '../components/ui-game/monkey'
 import { SoundControlButton } from '../components/ui-game/SoundControlButton'
 import { GlobalErrorPage } from '../components/GlobalErrorPage'
 
@@ -17,6 +17,7 @@ import { GlobalErrorPage } from '../components/GlobalErrorPage'
  * the custom banana-monkey cursor, and the floating sound control
  * button.
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export const Route = createRootRoute({
   errorComponent: RootErrorComponent,
   component: () => (

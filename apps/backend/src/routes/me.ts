@@ -3,6 +3,7 @@ import {
   ProfileModel,
   UserBadgeModel,
   BadgeModel,
+  UserSkillModel,
 } from "../models/index.js";
 import { requireUser } from "../lib/session.js";
 
@@ -30,6 +31,22 @@ meRouter.get("/", async (req, res) => {
       criteria: b.criteria as string,
     }));
 
+    const userSkills = await UserSkillModel.find({
+      userId: user.id,
+      status: { $ne: "locked" },
+    }).lean();
+    const skillSummary = {
+      totalUnlocked: userSkills.length,
+      masterCount: userSkills.filter((s: any) => s.status === "master").length,
+      averageMastery:
+        userSkills.length > 0
+          ? Math.round(
+              userSkills.reduce((sum: number, s: any) => sum + ((s.masteryLevel as number) ?? 0), 0) /
+                userSkills.length,
+            )
+          : 0,
+    };
+
     return res.json({
       user: {
         id: user.id,
@@ -39,6 +56,7 @@ meRouter.get("/", async (req, res) => {
         level: profile?.level ?? 1,
       },
       badges,
+      skillSummary,
     });
   } catch (error) {
     return res.status(500).json({ error: String(error) });

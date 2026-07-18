@@ -1,9 +1,10 @@
 import { Router } from "express";
-import { QuizQuestionModel, ProfileModel } from "../models/index.js";
+import { QuizQuestionModel, ProfileModel, SubtopicModel } from "../models/index.js";
 import { requireUser } from "../lib/session.js";
 import { getLeaderboard } from "../lib/leaderboard.js";
 import { levelForXp } from "../lib/leveling.js";
 import { awardBadges, type AwardedBadge } from "../lib/badges.js";
+import { recomputeUserSkill } from "../lib/skills.js";
 
 const XP_PER_CORRECT = 5;
 
@@ -54,6 +55,12 @@ quizRouter.post("/quiz-result", async (req, res) => {
     let newBadges: AwardedBadge[] = [];
     if (perfectQuiz) {
       newBadges = await awardBadges(user.id, { perfectQuiz });
+    }
+
+    // Keep the skill bucket cache fresh for this subtopic's topic.
+    const subtopic = await SubtopicModel.findById(subtopicId).lean();
+    if (subtopic) {
+      void recomputeUserSkill(user.id, String(subtopic.topicId));
     }
 
     return res.json({

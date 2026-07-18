@@ -1,80 +1,15 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import { useSWRConfig } from 'swr'
 import type { Preferences, SelfEvaluation } from '@eduplay/schemas'
 import { savePreferences, usePreferences } from '../api/usePreferences'
 import { saveSelfEvaluation, useSelfEvaluation } from '../api/useSelfEvaluation'
 import { BackLink } from '../components/BackLink'
 import { PreferencesForm } from '../components/PreferencesForm'
-import { SelfEvaluationForm } from '../components/SelfEvaluationForm'
+import { SelfEvaluationForm, PowerSummary } from '../components/SelfEvaluationForm'
 import { useClientPrefsStore } from '../store/clientPrefsStore'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { GlassPanel } from '../components/ui-game'
-
-function ToggleRow({
-  label,
-  description,
-  checked,
-  onChange,
-}: {
-  label: string
-  description: string
-  checked: boolean
-  onChange: (checked: boolean) => void
-}) {
-  return (
-    <div className="flex items-center justify-between gap-4 py-3">
-      <div>
-        <p className="text-sm font-medium text-cream">{label}</p>
-        <p className="text-xs text-cream/85">{description}</p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={`relative h-6 w-11 shrink-0 rounded-full p-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
-          checked ? 'bg-primary shadow-glow-sm' : 'bg-surface-2'
-        }`}
-      >
-        <span
-          className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
-            checked ? 'translate-x-5' : 'translate-x-0'
-          }`}
-        />
-      </button>
-    </div>
-  )
-}
-
-function VolumeRow({
-  volume,
-  disabled,
-  onChange,
-}: {
-  volume: number
-  disabled: boolean
-  onChange: (volume: number) => void
-}) {
-  return (
-    <div className={`flex items-center justify-between gap-4 py-3 ${disabled ? 'opacity-50' : ''}`}>
-      <div>
-        <p className="text-sm font-medium text-cream">Music volume</p>
-        <p className="text-xs text-cream/85">Loudness of background music and stings.</p>
-      </div>
-      <input
-        type="range"
-        min={0}
-        max={100}
-        step={5}
-        value={Math.round(volume * 100)}
-        disabled={disabled}
-        onChange={(e) => onChange(Number(e.target.value) / 100)}
-        aria-label="Music volume"
-        className="h-1.5 w-32 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed"
-      />
-    </div>
-  )
-}
+import { GlassPanel, ToggleRow, VolumeRow } from '../components/ui-game'
 
 /** Edit saved preferences plus client-only UI toggles (sound, reduced motion). Changes apply to the next game you start. */
 export function Settings() {
@@ -124,7 +59,7 @@ export function Settings() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-6 pb-16">
       <BackLink to="/profile" label="Back to Profile" />
       <div className="space-y-1">
         <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
@@ -177,28 +112,41 @@ export function Settings() {
         />
       </GlassPanel>
 
+      {/* Self-Evaluation — Gamified */}
       <div className="space-y-1">
-        <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
-          Self-Evaluation
-        </h2>
+        <div className="flex items-center gap-2">
+          <span className="text-xl" aria-hidden>⚔️</span>
+          <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
+            Player Profile
+          </h2>
+        </div>
         <p className="text-sm text-muted">
           How do you feel about your learning progress? This helps us personalize your experience.
         </p>
       </div>
 
       {selfEvalSaved && (
-        <p className="rounded-lg border border-green-900/60 bg-green-950/30 px-4 py-2.5 text-sm text-green-300">
-          Self-evaluation saved.
-        </p>
+        <motion.p
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center gap-2 rounded-lg border border-green-900/60 bg-green-950/30 px-4 py-2.5 text-sm text-green-300"
+        >
+          <span className="text-base">✅</span>
+          Check-in complete. Your skills will adapt to your level.
+        </motion.p>
       )}
+
       <GlassPanel className="p-6">
         <SelfEvaluationForm
-          mode="settings"
           initial={selfEvalData?.selfEvaluation ?? undefined}
           submitting={submitting}
           onSubmit={(scores) => void handleSelfEvaluationSubmit(scores)}
         />
       </GlassPanel>
+
+      {selfEvalSaved && selfEvalData?.selfEvaluation && (
+        <PowerSummary scores={selfEvalData.selfEvaluation} />
+      )}
     </div>
   )
 }

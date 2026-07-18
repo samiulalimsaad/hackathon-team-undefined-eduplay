@@ -43,7 +43,7 @@ export function Login() {
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-background px-6 py-12 text-foreground">
+    <div className="flex min-h-full items-center justify-center px-6 py-12 text-foreground">
       <GlassPanel className="w-full max-w-sm p-8" glow="gold">
         <h1 className="font-display text-2xl font-black tracking-wide">
           <span className="bg-gradient-to-b from-gold to-glow-gold bg-clip-text text-transparent [-webkit-text-stroke:1px_rgb(var(--wood-border))]">

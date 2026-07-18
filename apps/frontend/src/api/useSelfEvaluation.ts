@@ -17,5 +17,5 @@ export function useSelfEvaluation() {
  * Save (upsert) the user's self-evaluation scores.
  */
 export function saveSelfEvaluation(scores: SelfEvaluation) {
-  return postJson<SelfEvaluationResponse>('/api/self-evaluation', scores)
+  return postJson<SelfEvaluationResponse>('/api/self-evaluation', scores, 'PUT')
 }

@@ -35,9 +35,16 @@ export function MissionTypeSelector({
   const { play } = useSoundEffects()
 
   const activeEngines = useMemo(() => {
-    if (!availableEngines || availableEngines.length === 0) return ENGINES as readonly Engine[]
+    // Only engines present in the API response are considered active. When the
+    // API returns no shells (e.g. every GameShell has been disabled in the DB,
+    // or the request failed) we return an empty list instead of falling back
+    // to the full static registry — that fallback would re-show engines the
+    // admin has explicitly turned off.
+    if (!availableEngines || availableEngines.length === 0) return [] as Engine[]
     return (ENGINES as readonly Engine[]).filter((e) => availableEngines.includes(e))
   }, [availableEngines])
+
+  const noEnginesAvailable = activeEngines.length === 0
 
   const categoryTreeNodes: TreeNode[] = useMemo(() => {
     return categories.map((category) => {
@@ -120,7 +127,11 @@ export function MissionTypeSelector({
             selected={selectedCategory === 'any'}
             onSelect={() => onSelectCategory('any')}
           />
-          <Tree nodes={categoryTreeNodes} onLeafSelect={handleCategoryLeafSelect} />
+          {noEnginesAvailable ? (
+            <EmptyEnginesNotice />
+          ) : (
+            <Tree nodes={categoryTreeNodes} onLeafSelect={handleCategoryLeafSelect} />
+          )}
         </div>
       )}
 
@@ -148,8 +159,20 @@ export function MissionTypeSelector({
               />
             )
           })}
+          {noEnginesAvailable && <EmptyEnginesNotice />}
         </motion.div>
       )}
     </div>
+  )
+}
+
+/** Shown when no game shells are active in the DB — every engine has been
+ *  disabled, so the user can't pick one. Keeps the layout from collapsing
+ *  to just the wildcard "Any (AI decides)" tile. */
+function EmptyEnginesNotice() {
+  return (
+    <p className="rounded-xl border border-wood-border/40 bg-black/20 px-4 py-6 text-center text-sm text-cream/70">
+      No engines are available right now. Check back soon!
+    </p>
   )
 }

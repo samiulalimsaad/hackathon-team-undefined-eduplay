@@ -15,6 +15,12 @@ const key = (x: number, y: number) => `${x},${y}`
  * CSS-grid board (not SceneCanvas — a discrete grid, not a continuous scene).
  * This component never computes a score — the server re-derives correctness
  * from the submitted path against the frozen `grid`/`end`/`moveLimit`.
+ *
+ * The maze's CELLS carry the topic payload (`cellLabels`): every non-wall cell
+ * is labeled with a short step/region/component of the concept being taught,
+ * so walking the path is walking the concept itself. Walls carry an empty
+ * label. The shell is content-agnostic — the AI generates a different
+ * labeled maze for every (subtopic, play) pair.
  */
 export function MazeExplorer({ content, onComplete }: GameProps<MazeExplorerContent>) {
   const [path, setPath] = useState<{ x: number; y: number }[]>([content.start])
@@ -38,6 +44,7 @@ export function MazeExplorer({ content, onComplete }: GameProps<MazeExplorerCont
     atEnd && !trapped && (content.moveLimit === undefined || movesUsed <= content.moveLimit)
 
   const cellType = (x: number, y: number) => content.grid[y]?.[x]
+  const cellLabel = (x: number, y: number) => content.cellLabels?.[y]?.[x] ?? ''
 
   const isAdjacent = (x: number, y: number) =>
     (Math.abs(x - current.x) === 1 && y === current.y) ||
@@ -131,6 +138,17 @@ export function MazeExplorer({ content, onComplete }: GameProps<MazeExplorerCont
             const visited = path.some((p) => p.x === x && p.y === y)
             const isCollected = collectibleKeys.has(key(x, y)) && collected.includes(key(x, y))
             const clickable = !locked && !canSubmit && isAdjacent(x, y) && type !== 'wall'
+            const label = cellLabel(x, y)
+            const ariaBits = [
+              `Cell ${x},${y}`,
+              type,
+              label ? `label: ${label}` : null,
+              isStart ? 'start' : null,
+              isEnd ? 'end' : null,
+              isCollected ? 'collectible gathered' : null,
+            ]
+              .filter(Boolean)
+              .join(', ')
 
             return (
               <button
@@ -138,24 +156,46 @@ export function MazeExplorer({ content, onComplete }: GameProps<MazeExplorerCont
                 type="button"
                 onClick={() => handleCellClick(x, y)}
                 disabled={type === 'wall'}
-                aria-label={`Cell ${x},${y}${isStart ? ' start' : ''}${isEnd ? ' end' : ''}`}
-                className={`aspect-square rounded-sm text-[10px] font-semibold transition-colors duration-150 ${
+                aria-label={ariaBits}
+                title={label || undefined}
+                className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-sm p-0.5 text-center font-semibold leading-tight transition-colors duration-150 ${
                   type === 'wall'
                     ? 'cursor-default bg-wood-border/60'
                     : isCurrent
-                      ? 'bg-neon-cyan text-black'
+                      ? 'bg-neon-cyan text-black ring-1 ring-neon-cyan'
                       : visited
-                        ? 'bg-neon-cyan/40 text-cream'
+                        ? 'bg-neon-cyan/30 text-cream'
                         : clickable
-                          ? 'bg-black/30 text-cream/80 ring-1 ring-neon-violet animate-pulse'
+                          ? 'bg-black/30 text-cream/90 ring-1 ring-neon-violet animate-pulse'
                           : type === 'trap'
-                            ? 'bg-red-900/40 text-cream/60'
+                            ? 'bg-red-900/40 text-cream/70'
                             : type === 'collectible' && !isCollected
-                              ? 'bg-gold/30 text-cream/80'
-                              : 'bg-black/20 text-cream/50'
+                              ? 'bg-gold/30 text-cream/90'
+                              : 'bg-black/20 text-cream/70'
                 }`}
               >
-                {isStart ? 'S' : isEnd ? 'E' : isCollected ? '★' : ''}
+                {type !== 'wall' && label && (
+                  <span
+                    className="block w-full break-words [overflow-wrap:anywhere] [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] text-[9px] sm:text-[10px]"
+                  >
+                    {label}
+                  </span>
+                )}
+                {isStart && (
+                  <span className="pointer-events-none absolute left-0.5 top-0.5 rounded bg-black/60 px-1 text-[8px] font-bold uppercase tracking-wider text-neon-cyan">
+                    S
+                  </span>
+                )}
+                {isEnd && (
+                  <span className="pointer-events-none absolute right-0.5 top-0.5 rounded bg-black/60 px-1 text-[8px] font-bold uppercase tracking-wider text-neon-cyan">
+                    E
+                  </span>
+                )}
+                {isCollected && (
+                  <span className="pointer-events-none absolute right-0.5 bottom-0.5 text-[10px] text-gold">
+                    ★
+                  </span>
+                )}
               </button>
             )
           }),

@@ -7,6 +7,7 @@ export interface GameShell {
   description: string
   icon: string
   categories: string[]
+  active: boolean
 }
 
 interface GameShellsResponse {

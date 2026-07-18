@@ -147,6 +147,19 @@ const MAZE_JS_EVENT_LOOP = {
   moveLimit: 12,
 };
 
+const HIDDEN_OBJECT_HTML_TAGS = {
+  prompt: "Find every block-level HTML tag hiding in the scene.",
+  scene: { background: "linear-gradient(135deg, #0f172a, #1e3a8a)" },
+  objects: [
+    { id: "obj-div", label: "<div>", bounds: { x: 10, y: 15, w: 12, h: 12 } },
+    { id: "obj-p", label: "<p>", bounds: { x: 40, y: 50, w: 12, h: 12 } },
+    { id: "obj-ul", label: "<ul>", bounds: { x: 70, y: 20, w: 12, h: 12 } },
+    { id: "obj-span", label: "<span>", bounds: { x: 25, y: 70, w: 12, h: 12 } },
+    { id: "obj-a", label: "<a>", bounds: { x: 60, y: 65, w: 12, h: 12 } },
+  ],
+  targets: ["obj-div", "obj-p", "obj-ul"],
+};
+
 // ---- Fixture definitions ---------------------------------------------------
 
 const SUBTOPICS: Array<{
@@ -163,6 +176,7 @@ const SUBTOPICS: Array<{
   { name: "The CSS Box Model", order: 4, engine: "match-connect", difficulty: "easy", content: BOX_MODEL_CONNECT },
   { name: "CSS Selector Types", order: 5, engine: "treasure-hunt", difficulty: "medium", content: TREASURE_HUNT_CSS_SELECTORS },
   { name: "The JS Event Loop", order: 6, engine: "maze-explorer", difficulty: "medium", content: MAZE_JS_EVENT_LOOP },
+  { name: "Block vs Inline HTML Tags", order: 7, engine: "hidden-object-challenge", difficulty: "easy", content: HIDDEN_OBJECT_HTML_TAGS },
 ];
 
 const LEARN_CARDS = [
@@ -263,6 +277,17 @@ stack — it waits in a queue:
 
 The **event loop** keeps checking: is the stack empty? If so, run the next
 microtask, then the next task.`,
+  `## Block vs. inline HTML elements
+
+Every HTML element is either **block-level** or **inline**:
+
+- **Block-level** — starts on its own line and takes the full width available.
+  Examples: \`<div>\`, \`<p>\`, \`<ul>\`.
+- **Inline** — sits within a line of text, only as wide as its content.
+  Examples: \`<span>\`, \`<a>\`.
+
+Knowing the difference helps you predict how elements will lay out before
+you write any CSS.`,
 ];
 
 const QUIZ_QUESTIONS: Array<{
@@ -429,6 +454,26 @@ const QUIZ_QUESTIONS: Array<{
       ],
       correctIndex: 1,
       explanation: "The call stack executes synchronous JavaScript, one function frame at a time.",
+    },
+  ],
+  // Block vs Inline HTML Tags
+  [
+    {
+      question: "Which of these is a block-level element?",
+      options: ["<span>", "<a>", "<div>", "<b>"],
+      correctIndex: 2,
+      explanation: "<div> is block-level — it takes the full available width and starts on its own line.",
+    },
+    {
+      question: "What's true of an inline element like <span>?",
+      options: [
+        "It always starts on a new line",
+        "It's only as wide as its content",
+        "It can't be styled with CSS",
+        "It must be inside a <ul>",
+      ],
+      correctIndex: 1,
+      explanation: "Inline elements sit within the flow of text and only take up as much width as their content.",
     },
   ],
 ];

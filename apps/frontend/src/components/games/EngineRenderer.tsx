@@ -14,6 +14,7 @@ import { JigsawAssembly } from './JigsawAssembly'
 import { PathConnect } from './PathConnect'
 import { TreasureHunt } from './TreasureHunt'
 import { MazeExplorer } from './MazeExplorer'
+import { HiddenObjectChallenge } from './HiddenObjectChallenge'
 
 interface EngineRendererProps {
   engine: Engine
@@ -135,6 +136,13 @@ export function EngineRenderer({
       return (
         <MazeExplorer
           content={parseContent('maze-explorer', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'hidden-object-challenge':
+      return (
+        <HiddenObjectChallenge
+          content={parseContent('hidden-object-challenge', raw)}
           onComplete={onComplete}
         />
       )

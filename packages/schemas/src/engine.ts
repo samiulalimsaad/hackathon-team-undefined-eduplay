@@ -11,6 +11,7 @@ import { JigsawAssemblySchema } from "./jigsawAssembly.js";
 import { PathConnectSchema } from "./pathConnect.js";
 import { TreasureHuntSchema } from "./treasureHunt.js";
 import { MazeExplorerSchema } from "./mazeExplorer.js";
+import { HiddenObjectChallengeSchema } from "./hiddenObjectChallenge.js";
 import { SequenceBuilderSchema } from "./sequenceBuilder.js";
 import { SortCategorizeSchema } from "./sortCategorize.js";
 
@@ -43,6 +44,7 @@ export const ENGINES = [
   "path-connect",
   "treasure-hunt",
   "maze-explorer",
+  "hidden-object-challenge",
 ] as const;
 export type Engine = (typeof ENGINES)[number];
 export const EngineSchema = z.enum(ENGINES);
@@ -175,6 +177,15 @@ export const ENGINE_META: Record<Engine, { name: string; description: string; ic
       bn: "আপনি S Tile থেকে শুরু করবেন। পাশের একটা Tile-এ Click করলে সেখানে যাবেন — শুধু উপর, নিচ, ডান বা বামে খোলা Cell-এ যেতে পারবেন। লাল Trap Tile এড়িয়ে চলুন! সোনালি তারকা Tile গুলো Bonus Collectible — এগুলো নিলে বাড়তি Point পাবেন। Move শেষ হওয়ার আগে E Tile-এ পৌঁছে Submit করুন!",
     },
   },
+  "hidden-object-challenge": {
+    name: "Hidden Object Challenge",
+    description: "Spot every target object hidden among the decoys in the scene",
+    icon: "🔍",
+    howToPlay: {
+      en: "Read the list of objects you need to find. Look carefully around the scene and click on each one when you spot it — found objects light up green. Clicking the wrong object or empty space counts as a misclick, so look before you click! Find every target object, then press Submit.",
+      bn: "কোন Object গুলো খুঁজতে হবে তার List পড়ুন। Scene-এ ভালোভাবে খুঁজুন, খুঁজে পেলে Click করুন — পাওয়া Object সবুজ হয়ে জ্বলে উঠবে। ভুল Object বা খালি জায়গায় Click করলে সেটা Misclick হিসেবে গোনা হবে, তাই Click করার আগে ভালো করে দেখুন! সব Target Object খুঁজে পেলে Submit করুন।",
+    },
+  },
 };
 
 /** Map engine -> its content Zod schema. Used by the seed script (validate
@@ -194,6 +205,7 @@ export const ENGINE_SCHEMAS = {
   "path-connect": PathConnectSchema,
   "treasure-hunt": TreasureHuntSchema,
   "maze-explorer": MazeExplorerSchema,
+  "hidden-object-challenge": HiddenObjectChallengeSchema,
 } as const;
 
 /**
@@ -229,6 +241,7 @@ export const ENGINE_CATEGORIES: Record<Engine, readonly Category[]> = {
   "path-connect": ["puzzle", "logic", "action", "memory"],
   "treasure-hunt": ["puzzle", "logic", "action"],
   "maze-explorer": ["action", "logic", "puzzle"],
+  "hidden-object-challenge": ["puzzle", "memory", "action"],
 } as const;
 
 /** Discriminated union of { engine, content } — the inner core wrapped by the
@@ -248,5 +261,6 @@ export const GameContentSchema = z.discriminatedUnion("engine", [
   z.object({ engine: z.literal("path-connect"), content: PathConnectSchema }),
   z.object({ engine: z.literal("treasure-hunt"), content: TreasureHuntSchema }),
   z.object({ engine: z.literal("maze-explorer"), content: MazeExplorerSchema }),
+  z.object({ engine: z.literal("hidden-object-challenge"), content: HiddenObjectChallengeSchema }),
 ]);
 export type GameContent = z.infer<typeof GameContentSchema>;

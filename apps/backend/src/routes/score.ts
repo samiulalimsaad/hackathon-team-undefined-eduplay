@@ -13,6 +13,7 @@ import { scoreResult, xpForScore } from "../lib/scoring.js";
 import { getLeaderboard } from "../lib/leaderboard.js";
 import { levelForXp } from "../lib/leveling.js";
 import { awardBadges, type AwardedBadge } from "../lib/badges.js";
+import { recomputeUserSkill } from "../lib/skills.js";
 import { isAiConfigured } from "../lib/ai/index.js";
 import { generateLearnCard } from "../lib/ai/generateLearnCard.js";
 import type { Engine } from "@eduplay/schemas";
@@ -161,6 +162,11 @@ scoreRouter.post("/score", async (req, res) => {
       }
 
       newBadges = await awardBadges(user.id, { firstWin, topicComplete });
+
+      // Keep the skill bucket cache fresh for this topic.
+      if (subtopic) {
+        void recomputeUserSkill(user.id, String(subtopic.topicId));
+      }
 
       // Mark the play consumed (idempotent for replays of the same request).
       await GameSessionModel.updateOne(

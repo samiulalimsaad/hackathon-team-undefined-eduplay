@@ -6,6 +6,7 @@ import { useSelfEvaluation } from '../api/useSelfEvaluation'
 import { QUESTIONS } from '../components/SelfEvaluationForm'
 import { getScoreLabel } from '../lib/selfEvalLabels'
 import { GameButton, GlassPanel, XPBar } from '../components/ui-game'
+import { SkillBucket } from '../components/skill-bucket'
 
 const HUB_LINKS = [
   {
@@ -150,6 +151,17 @@ export function Profile() {
           ))}
         </div>
       )}
+
+      <div className="space-y-1">
+        <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
+          Skill Bucket
+        </h2>
+        <p className="text-sm text-muted">
+          Your personalized collection of mastered skills.
+        </p>
+      </div>
+
+      <SkillBucket />
 
       <div className="space-y-1">
         <h2 className="font-display text-xl font-bold tracking-tight text-foreground">

@@ -14,6 +14,7 @@ import {
   PathConnectResultSchema,
   TreasureHuntResultSchema,
   MazeExplorerResultSchema,
+  HiddenObjectChallengeResultSchema,
   envelopeContent,
   type Engine,
   type LayoutMatch,
@@ -29,6 +30,7 @@ import {
   type PathConnect,
   type TreasureHunt,
   type MazeExplorer,
+  type HiddenObjectChallenge,
   type ScoringConfig,
 } from "@eduplay/schemas";
 import type { BugHunter } from "@eduplay/schemas";
@@ -395,6 +397,35 @@ export function scoreResult(
         score,
         userAnswer: `Reached ${pointText(last ?? c.start)} in ${result.movesUsed} moves, ${collectedCount}/${totalCollectibles} collectibles`,
         correctAnswer: `Reach ${pointText(c.end)}${c.moveLimit ? ` within ${c.moveLimit} moves` : ""}`,
+      };
+    }
+    case "hidden-object-challenge": {
+      const c = content as HiddenObjectChallenge;
+      const result = HiddenObjectChallengeResultSchema.parse(rawResult);
+      const need = new Set(c.targets);
+      const got = new Set(result.foundIds.filter((id) => need.has(id)));
+      const correct = got.size === need.size;
+
+      const MISCLICK_PENALTY = 6;
+      const parMs = c.targets.length * 8_000;
+      const timeBonus =
+        result.timeMs < parMs ? Math.round(((parMs - result.timeMs) / 1000) * 4) : 0;
+      const misclickPenalty = result.misclicks * MISCLICK_PENALTY;
+      const foundRatio = got.size / need.size;
+      const score = Math.max(
+        0,
+        Math.min(100, Math.round(foundRatio * 100) + (correct ? timeBonus : 0) - misclickPenalty),
+      );
+
+      const labelById = new Map(c.objects.map((o) => [o.id, o.label]));
+      const toText = (ids: string[]) =>
+        ids.map((id) => labelById.get(id) ?? id).join(", ") || "(none found)";
+      return {
+        valid: true,
+        correct,
+        score,
+        userAnswer: `${toText([...got])} (${result.misclicks} misclicks)`,
+        correctAnswer: toText(c.targets),
       };
     }
     default: {

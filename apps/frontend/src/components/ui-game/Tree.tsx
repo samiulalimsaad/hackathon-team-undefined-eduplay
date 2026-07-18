@@ -198,7 +198,7 @@ function TreeLeaf({ node, onSelect }: { node: TreeNode; onSelect: () => void }) 
       className="block w-full text-left"
     >
       <TileFrame
-        active={completed}
+        active={!!completed}
         className={cn(
           'flex items-center gap-3 px-3 py-2.5',
           locked && 'cursor-not-allowed',

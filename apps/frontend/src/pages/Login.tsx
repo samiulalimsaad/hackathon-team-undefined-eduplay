@@ -18,7 +18,7 @@ export function Login() {
 
   const isSignup = mode === 'signup'
 
-  if (!isPending && session) {
+  if (!isPending && session && session.user.isAnonymous !== true) {
     return <Navigate to="/" replace />
   }
 

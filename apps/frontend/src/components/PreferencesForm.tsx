@@ -96,42 +96,6 @@ export function PreferencesForm({
         </div>
       </fieldset>
 
-      <div className="space-y-2">
-        <label
-          htmlFor="topicInterests"
-          className="text-sm font-medium text-cream"
-        >
-          Topics you're interested in
-          <span className="ml-1 font-normal text-cream/80">(comma-separated)</span>
-        </label>
-        <input
-          id="topicInterests"
-          value={topics}
-          onChange={(e) => setTopics(e.target.value)}
-          placeholder="css, flexbox, layout"
-          autoComplete="off"
-          className="w-full rounded-xl border border-wood-border/50 bg-black/20 px-4 py-2.5 text-sm text-cream placeholder:text-cream/60 focus:border-primary focus:outline-none"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <label
-          htmlFor="subtopicInterests"
-          className="text-sm font-medium text-cream"
-        >
-          Specific subtopics
-          <span className="ml-1 font-normal text-cream/80">(comma-separated)</span>
-        </label>
-        <input
-          id="subtopicInterests"
-          value={subtopics}
-          onChange={(e) => setSubtopics(e.target.value)}
-          placeholder="centering, grid gaps"
-          autoComplete="off"
-          className="w-full rounded-xl border border-wood-border/50 bg-black/20 px-4 py-2.5 text-sm text-cream placeholder:text-cream/60 focus:border-primary focus:outline-none"
-        />
-      </div>
-
       {!hideSubmit && (
         <div className="flex justify-end">
           <GameButton type="submit" variant="primary" disabled={submitting}>

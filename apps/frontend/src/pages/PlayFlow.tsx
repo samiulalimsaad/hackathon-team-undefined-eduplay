@@ -9,6 +9,7 @@ import { submitScore } from '../api/useScore'
 import { saveSelfEvaluation, useSelfEvaluation } from '../api/useSelfEvaluation'
 import { useGameStore } from '../store/gameStore'
 import { EngineRenderer } from '../components/games/EngineRenderer'
+import { GeneratingLoader } from '../components/GeneratingLoader'
 import { LearnCard } from '../components/LearnCard'
 import { SelfEvaluationForm } from '../components/SelfEvaluationForm'
 import { GameButton, GlassPanel } from '../components/ui-game'
@@ -170,19 +171,7 @@ export function PlayFlow({
 
   return (
     <div className="mx-auto max-w-3xl pt-4 pb-16">
-      {phase === 'generating' && (
-        <div className="flex flex-col items-center gap-4 py-16 text-center cursor-wait">
-          <div className="relative h-12 w-12">
-            <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-neon-violet border-r-neon-cyan" />
-          </div>
-          <span className="font-display text-sm font-semibold text-foreground">
-            Crafting your game…
-          </span>
-          <p className="text-xs text-muted">
-            AI is picking games and personalizing content for 5 questions — this takes a few seconds.
-          </p>
-        </div>
-      )}
+      {phase === 'generating' && <GeneratingLoader />}
 
       {phase === 'error' && (
         <div className="space-y-4">

@@ -33,6 +33,21 @@ import { shuffleArray } from "../lib/shuffle.js";
 
 export const playRouter = Router();
 
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/**
+ * Per-question retry budget. Protects the user from one-off provider failures
+ * (overloaded, rate-limit, malformed output, schema mismatches) by retrying the
+ * chosen engine a few times with linear backoff before giving up. The
+ * `generateValidated` helper already has its own inner retries for transient
+ * provider errors and Zod self-correction; this outer loop is the last line of
+ * defence so the user doesn't see "We couldn't generate your game right now"
+ * after a single hiccup. The frontend stays in the "generating" UI the whole
+ * time — only when every attempt fails do we surface the error.
+ */
+const MAX_QUESTION_ATTEMPTS = 5;
+const QUESTION_RETRY_BASE_DELAY_MS = 500;
+
 /**
  * Shuffle content arrays server-side after AI generation so position never
  * hints at the answer. Each engine has different array fields to shuffle.
@@ -229,33 +244,55 @@ playRouter.post("/start", async (req, res) => {
         questionEngine = selectEngine(pool, preferredCategories, Date.now() + i);
       }
 
-      try {
-        const innerContent = await generatePersonalizedContent(questionEngine as any, {
-          prefs,
-          subtopic: { id: String(subtopic._id), name: subtopic.name },
-          topic: { name: topic.name, slug: topic.slug },
-          learnContext: learnCard?.markdown,
-          selfEvaluation,
-          performanceHistory,
-        });
+      const questionCtx = {
+        prefs,
+        subtopic: { id: String(subtopic._id), name: subtopic.name },
+        topic: { name: topic.name, slug: topic.slug },
+        learnContext: learnCard?.markdown,
+        selfEvaluation,
+        performanceHistory,
+      };
 
-        const shuffledContent = shuffleContent(questionEngine, innerContent as Record<string, unknown>);
-        const contentJson = makeEnvelope(questionEngine as any, shuffledContent, {
-          meta: { title: subtopic.name },
-          rewards: { xp: 10 },
-          localization: { language: "en" },
-        });
+      // Retry this question up to MAX_QUESTION_ATTEMPTS times with linear
+      // backoff. The frontend's "Crafting your game…" spinner stays up the
+      // whole time; we only surface the error if every attempt fails.
+      let lastError: unknown;
+      let questionGenerated = false;
+      for (let attempt = 1; attempt <= MAX_QUESTION_ATTEMPTS; attempt++) {
+        try {
+          const innerContent = await generatePersonalizedContent(questionEngine as any, questionCtx);
 
-        questions.push({ engine: questionEngine, contentJson });
-      } catch (genError) {
-        process.stderr.write(`Content generation failed for question ${i + 1}: ${String(genError)}\n`);
-        // If a question fails, continue with fewer questions
+          const shuffledContent = shuffleContent(questionEngine, innerContent as Record<string, unknown>);
+          const contentJson = makeEnvelope(questionEngine as any, shuffledContent, {
+            meta: { title: subtopic.name },
+            rewards: { xp: 10 },
+            localization: { language: "en" },
+          });
+
+          questions.push({ engine: questionEngine, contentJson });
+          questionGenerated = true;
+          break;
+        } catch (genError) {
+          lastError = genError;
+          process.stderr.write(
+            `Content generation failed for question ${i + 1} (engine ${questionEngine}, attempt ${attempt}/${MAX_QUESTION_ATTEMPTS}): ${String(genError)}\n`,
+          );
+          if (attempt < MAX_QUESTION_ATTEMPTS) {
+            // Linear backoff between attempts; max extra wait is small
+            // (500 + 1000 + 1500 + 2000ms) so the user isn't left hanging.
+            await sleep(QUESTION_RETRY_BASE_DELAY_MS * attempt);
+          }
+        }
+      }
+
+      if (!questionGenerated) {
         if (questions.length === 0) {
-          const friendlyMessage = isTransient(genError)
+          const friendlyMessage = isTransient(lastError)
             ? "Our AI is a little busy right now — please try again in a few seconds."
             : "We couldn't generate your game right now. Please try again.";
           return res.status(502).json({ error: friendlyMessage });
         }
+        // Already have some questions; stop trying and ship the partial set.
         break;
       }
     }

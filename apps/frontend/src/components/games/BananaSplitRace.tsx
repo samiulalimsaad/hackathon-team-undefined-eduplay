@@ -22,7 +22,6 @@ export function BananaSplitRace({
 }: GameProps<BananaSplitRaceContent>) {
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [picked, setPicked] = useState<string | null>(null)
-  const [showResult, setShowResult] = useState(false)
   const { play } = useSoundEffects()
   const startedAtRef = useRef(Date.now())
 
@@ -69,7 +68,6 @@ export function BananaSplitRace({
   const handleReset = () => {
     setAnswers({})
     setPicked(null)
-    setShowResult(false)
     startedAtRef.current = Date.now()
   }
 

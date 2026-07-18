@@ -185,11 +185,21 @@ metadata/session — no caller knows the concrete component. **Adding an engine 
 6-seam checklist** (documented at the top of `engine.ts`): schema file · registry ·
 scoring case · prompt builder · component · renderer case.
 
-Two engines shipped via exactly this path as proof:
-[MemoryMatch.tsx](apps/frontend/src/components/games/MemoryMatch.tsx) (`memory-match`,
-categories memory+card) and
-[MatchConnect.tsx](apps/frontend/src/components/games/MatchConnect.tsx)
-(`match-connect`, puzzle+logic).
+As of this writing, 15 engines ship through exactly this path — proof the
+6-seam checklist scales without touching shared code. The full roster (see
+`ENGINES` in [engine.ts](packages/schemas/src/engine.ts) for the source of
+truth): `layout-match`, `code-assembler`, `bug-hunter`, `memory-match`,
+`match-connect`, `sequence-builder`, `sort-categorize`, `sequence-sort`,
+`swap-pairs`, `fill-the-blank`, `jigsaw-assembly`, `path-connect`,
+`treasure-hunt`, `maze-explorer`, `hidden-object-challenge` — the last three
+(the "exploration/spatial" batch) added
+[TreasureHunt.tsx](apps/frontend/src/components/games/TreasureHunt.tsx),
+[MazeExplorer.tsx](apps/frontend/src/components/games/MazeExplorer.tsx), and
+[HiddenObjectChallenge.tsx](apps/frontend/src/components/games/HiddenObjectChallenge.tsx)
+respectively, plus a shared
+[SceneCanvas.tsx](apps/frontend/src/components/games/shared/SceneCanvas.tsx)
+primitive (percentage-coordinate hotspots over a scene) reused by the first
+and third of those.
 
 ---
 

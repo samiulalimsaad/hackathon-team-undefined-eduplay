@@ -1,6 +1,6 @@
 import { CATEGORIES, type Category, type Preferences } from "@eduplay/schemas";
 import { useState } from "react";
-import { GameButton } from "./ui-game";
+import { PlaqueButton } from "./ui-game";
 
 /** Sensible starting point when a user has no saved prefs yet. */
 const emptyPreferences: Preferences = {
@@ -100,13 +100,12 @@ export function PreferencesForm({
 
             {!hideSubmit && (
                 <div className="flex justify-end">
-                    <GameButton
+                    <PlaqueButton
                         type="submit"
-                        variant="primary"
                         disabled={submitting}
                     >
                         {submitting ? "Saving…" : submitLabel}
-                    </GameButton>
+                    </PlaqueButton>
                 </div>
             )}
         </form>

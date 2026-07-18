@@ -17,6 +17,7 @@ export const Route = createFileRoute('/_authed')({
 function AuthedLayout() {
   const { data: session, isPending } = useSession()
   const signingInAsGuest = useRef(false)
+  const hadSession = useRef(false)
 
   useEffect(() => {
     if (!isPending && !session && !signingInAsGuest.current) {
@@ -26,6 +27,18 @@ function AuthedLayout() {
       })
     }
   }, [isPending, session])
+
+  useEffect(() => {
+    if (session) {
+      hadSession.current = true
+    } else if (hadSession.current && import.meta.env.DEV) {
+      // Session flipped back to null/pending after being established once —
+      // this unmounts AppShell (and everything under it) and is a suspected
+      // trigger for the "game restarts mid-play" bug. See
+      // gameStore.startedFor for the fix; this log is diagnostic only.
+      console.debug('[_authed] session lost after being established', { isPending })
+    }
+  }, [session, isPending])
 
   return (
     <AnimatePresence mode="wait" initial={false}>

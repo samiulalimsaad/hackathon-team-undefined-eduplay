@@ -12,7 +12,7 @@ import { EngineRenderer } from '../components/games/EngineRenderer'
 import { GeneratingLoader } from '../components/GeneratingLoader'
 import { LearnCard } from '../components/LearnCard'
 import { SelfEvaluationForm } from '../components/SelfEvaluationForm'
-import { GameButton, GlassPanel } from '../components/ui-game'
+import { GameButton, GlassPanel, PlaqueButton } from '../components/ui-game'
 import { ResultsScreen, QuestionBreakdownList } from '../components/games/shared'
 import { useMusicManager } from '../lib/sound/musicContext'
 
@@ -41,6 +41,7 @@ export function PlayFlow({
   const playId = useGameStore((s) => s.playId)
   const errorMsg = useGameStore((s) => s.error)
   const scoreResponse = useGameStore((s) => s.scoreResponse)
+  const startedFor = useGameStore((s) => s.startedFor)
   const questions = useGameStore((s) => s.questions)
   const currentQuestionIndex = useGameStore((s) => s.currentQuestionIndex)
   const setPhase = useGameStore((s) => s.setPhase)
@@ -76,7 +77,7 @@ export function PlayFlow({
   const generate = useCallback(
     async (category?: string, engine?: string) => {
       const forSubtopic = subtopicId
-      startGenerating()
+      startGenerating(forSubtopic)
       try {
         const resp = await startPlay(
           forSubtopic,
@@ -96,11 +97,21 @@ export function PlayFlow({
   // Auto-generate once per subtopic — the AI always picks the game from the
   // learner's profile; initialCategory/initialEngine only carry an explicit
   // override from Quick Play.
+  //
+  // Guarded by the store's startedFor (not just the begunFor ref): if an
+  // ancestor layout ever remounts PlayFlow mid-game (session-gate/route key
+  // swap), begunFor resets but startedFor survives in the module-level store,
+  // so this effect won't fire a second /api/play/start and silently restart
+  // the game with different content.
   useEffect(() => {
     if (!subtopicId || begunFor.current === subtopicId) return
+    if (startedFor === subtopicId) {
+      begunFor.current = subtopicId
+      return
+    }
     begunFor.current = subtopicId
     void generate(initialCategory, initialEngine)
-  }, [subtopicId, generate, initialCategory, initialEngine])
+  }, [subtopicId, generate, initialCategory, initialEngine, startedFor])
 
   const handlePlayComplete = async (result: unknown) => {
     if (!playId) return
@@ -182,9 +193,9 @@ export function PlayFlow({
             <GameButton variant="primary" onClick={() => void generate(initialCategory, initialEngine)}>
               Retry
             </GameButton>
-            <GameButton variant="secondary" onClick={handleBackToTopics}>
+            <PlaqueButton onClick={handleBackToTopics}>
               Back to topics
-            </GameButton>
+            </PlaqueButton>
           </div>
         </div>
       )}
@@ -266,9 +277,9 @@ export function PlayFlow({
             }}>
               Play again
             </GameButton>
-            <GameButton variant="primary" onClick={handleBackToTopics}>
+            <PlaqueButton onClick={handleBackToTopics}>
               Back to topics
-            </GameButton>
+            </PlaqueButton>
           </div>
         </div>
       )}

@@ -39,12 +39,42 @@ export const TreasureClueSchema = z.object({
 });
 export type TreasureClue = z.infer<typeof TreasureClueSchema>;
 
-export const TreasureHuntSchema = z.object({
-  prompt: z.string().optional(),
-  scene: TreasureSceneSchema,
-  clues: z.array(TreasureClueSchema).min(3).max(8),
-  mode: z.enum(["sequential", "free"]),
-});
+export const TreasureHuntSchema = z
+  .object({
+    prompt: z.string().min(1).optional(),
+    scene: TreasureSceneSchema,
+    clues: z.array(TreasureClueSchema).min(3).max(8),
+    mode: z.enum(["sequential", "free"]),
+  })
+  .superRefine((val, ctx) => {
+    if (val.mode === "sequential") {
+      const orders = val.clues.map((c) => c.order);
+      if (orders.some((o) => o === undefined)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["clues"],
+          message: 'Every clue must have `order` set when mode is "sequential".',
+        });
+        return;
+      }
+      const sorted = [...(orders as number[])].sort((a, b) => a - b);
+      const isPermutation = sorted.every((o, i) => o === i + 1);
+      if (!isPermutation) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["clues"],
+          message:
+            'In "sequential" mode, `order` values must be exactly 1..clues.length with no gaps or duplicates.',
+        });
+      }
+    } else if (val.clues.some((c) => c.order !== undefined)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["clues"],
+        message: '`order` must be omitted on every clue when mode is "free".',
+      });
+    }
+  });
 export type TreasureHunt = z.infer<typeof TreasureHuntSchema>;
 
 /** Raw result the client submits (never a score) — server re-validates. */

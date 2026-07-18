@@ -24,6 +24,8 @@ interface GameShellProps {
   onReset?: () => void
   /** Engine slug — enables the info (How to Play) button. */
   engine?: Engine
+  /** Optional extra action button rendered between Reset and Submit (e.g. PathConnect's "Check"). */
+  secondaryAction?: { label: string; onClick: () => void; disabled?: boolean }
 }
 
 /**
@@ -37,6 +39,7 @@ export function GameShell({
   canSubmit = true,
   onReset,
   engine,
+  secondaryAction,
 }: GameShellProps) {
   const [infoOpen, setInfoOpen] = useState(false)
 
@@ -65,6 +68,15 @@ export function GameShell({
         {onReset && (
           <GameButton variant="secondary" onClick={onReset}>
             Reset
+          </GameButton>
+        )}
+        {secondaryAction && (
+          <GameButton
+            variant="secondary"
+            onClick={secondaryAction.onClick}
+            disabled={secondaryAction.disabled}
+          >
+            {secondaryAction.label}
           </GameButton>
         )}
         <GameButton variant="primary" onClick={onSubmit} disabled={!canSubmit}>

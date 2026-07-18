@@ -32,7 +32,7 @@ export interface MonkeyConfig {
 export const DEFAULT_MONKEY_CONFIG: MonkeyConfig = {
   enabled: true,
   minIntervalMs: 30_000,
-  maxIntervalMs: 75_000,
+  maxIntervalMs: 40_000,
   minPeekMs: 1200,
   maxPeekMs: 2200,
   minObserveMs: 1500,

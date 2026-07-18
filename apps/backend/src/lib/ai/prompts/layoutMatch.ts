@@ -25,4 +25,11 @@ Rules:
 - Every prop in "solution" must appear in "allowedProps", and each of its "values"
   must include the correct value plus a few plausible distractors.
 - Use 2-3 editable props for a balanced challenge.
+
+Vary the puzzle each time — do NOT default to the "safest" example:
+- Mix "flexDirection" between "row" and "column" across puzzles instead of always leaving it row.
+- Do NOT always pick "justifyContent: center" + "alignItems: center" as the target — only use
+  centering when it genuinely fits the topic/labels. Rotate through other combos too
+  (e.g. "space-between", "space-around", "flex-start", "flex-end", "stretch", "wrap").
+- Vary the box count across the 2-4 range instead of always using the minimum.
 `;

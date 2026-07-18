@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTopics } from '../api/useTopics'
 import { resolveTopic } from '../api/useTopicResolve'
-import { TopicMap, GameButton, Modal, type TopicMapNode } from '../components/ui-game'
+import { TopicMap, Modal, PlaqueButton, WoodFrameButton, type TopicMapNode } from '../components/ui-game'
 
 const TOPIC_ICONS = [
   '🌿', '🌳', '🌴', '🍃', '🌺',
@@ -127,13 +127,9 @@ export function TopicSelect() {
 
         {!detailOpen && (
           <div className="mt-4 shrink-0 text-center">
-            <button
-              type="button"
-              onClick={() => setCustomOpen(true)}
-              className="font-display rounded-full border-2 border-wood-border bg-gradient-to-b from-wood-light to-wood px-6 py-2 text-sm font-bold uppercase tracking-wide text-cream shadow-[inset_0_2px_0_rgb(255,255,255/0.25),inset_0_-2px_0_rgb(0,0,0/0.2)] transition-all hover:brightness-110"
-            >
+            <PlaqueButton onClick={() => setCustomOpen(true)}>
               Play a custom topic
-            </button>
+            </PlaqueButton>
           </div>
         )}
       </div>
@@ -199,15 +195,14 @@ export function TopicSelect() {
             </p>
           )}
 
-          <GameButton
-            type="submit"
-            variant="primary"
-            silent
-            disabled={!hasCustomNames || resolving}
-            className="w-full"
-          >
-            {resolving ? 'Loading…' : 'Play'}
-          </GameButton>
+          <div className="flex justify-center">
+            <WoodFrameButton
+              type="submit"
+              label={resolving ? '…' : 'Play'}
+              disabled={!hasCustomNames || resolving}
+              className={!hasCustomNames || resolving ? 'opacity-50' : undefined}
+            />
+          </div>
         </form>
       </Modal>
     </div>

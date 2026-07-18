@@ -1,4 +1,6 @@
 export { GameButton } from './GameButton'
+export { PlaqueButton } from './PlaqueButton'
+export { default as WoodFrameButton } from './WoodFrameButton'
 export { GlassPanel } from './GlassPanel'
 export { GameCard } from './GameCard'
 export { XPBar } from './XPBar'

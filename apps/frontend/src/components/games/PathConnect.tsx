@@ -53,7 +53,8 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
   const energyLeft = Math.max(0, energyBudget - movesUsed)
 
   const lastNodeId = path[path.length - 1]
-  const canSubmit = path.length === content.correctPath.length && !gameLocked
+  const canCheck = path.length === content.correctPath.length && !gameLocked
+  const canSubmit = path.length >= 1 && !gameLocked
 
   const isCorrectPath = useCallback(
     (playerPath: string[]): boolean =>
@@ -144,7 +145,7 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
     handleReset()
   }
 
-  const handleSubmit = () => {
+  const handleCheck = () => {
     if (isCorrectPath(path)) {
       play('match-success')
       onComplete({ path } satisfies PathConnectResult)
@@ -164,6 +165,10 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
     } else {
       setShowWrongOverlay(true)
     }
+  }
+
+  const handleSubmit = () => {
+    onComplete({ path } satisfies PathConnectResult)
   }
 
   /** Greedy word-wrap so long node labels don't overrun into neighboring nodes. */
@@ -244,7 +249,7 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
 
   const isStuck =
     !outOfEnergy &&
-    !canSubmit &&
+    !canCheck &&
     !gameLocked &&
     path.length > 0 &&
     !content.nodes.some((n) => isTappable(n.id))
@@ -259,18 +264,19 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
         ? 'Dead end — reset and try again'
         : path.length === 0
           ? `Start at "${nodeById.get(content.startNodeId)?.label}"`
-          : canSubmit
-            ? 'Path complete — submit or reset'
+          : canCheck
+            ? 'Path complete — check or submit'
             : 'Tap an adjacent node to continue'
 
   const attemptsLeft = MAX_WRONG_ATTEMPTS - wrongAttempts
 
   return (
     <GameShell
-      title={content.prompt ?? 'Explore the fog and trace the correct path'}
+      title={content.prompt || 'Explore the fog and trace the correct path'}
       onSubmit={handleSubmit}
       onReset={handleReset}
       canSubmit={canSubmit}
+      secondaryAction={{ label: 'Check', onClick: handleCheck, disabled: !canCheck }}
       engine="path-connect"
     >
       <GameHeader

@@ -5,11 +5,11 @@ import { shuffle } from '../lib/shuffle'
 
 /** Build a shuffled deck from the content pairs. */
 function buildDeck(pairs: MemoryMatch['pairs']): Card[] {
-  const unshuffled = pairs.flatMap((p, i) => [
-    { cardId: `${p.id}:a`, pairId: p.id, face: p.a, position: i * 2 },
-    { cardId: `${p.id}:b`, pairId: p.id, face: p.b, position: i * 2 + 1 },
+  const unshuffled = pairs.flatMap((p) => [
+    { cardId: `${p.id}:a`, pairId: p.id, face: p.a },
+    { cardId: `${p.id}:b`, pairId: p.id, face: p.b },
   ])
-  return shuffle(unshuffled)
+  return shuffle(unshuffled).map((card, i) => ({ ...card, position: i }))
 }
 
 function createInitialState(cards: Card[]): GameState {

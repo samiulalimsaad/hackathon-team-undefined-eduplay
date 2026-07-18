@@ -18,6 +18,14 @@ export type GamePhase =
 
 interface GameState {
   subtopicId: string | null
+  /**
+   * Subtopic a generate() call has been issued for (set on startGenerating,
+   * cleared on reset). Lives here — not in a component ref — so it survives an
+   * unintended remount of PlayFlow (e.g. an ancestor layout swap) and prevents
+   * a second /api/play/start call from silently restarting the game with new
+   * content.
+   */
+  startedFor: string | null
   /** The persisted GameSession id for this play — sent back with the score. */
   playId: string | null
   engine: Engine | null
@@ -41,8 +49,8 @@ interface GameState {
   setScoreResponse: (scoreResponse: ScoreResponse | null) => void
   /** Begin a play: reset state and enter the selecting (category picker) step. */
   beginPlay: (subtopicId: string) => void
-  /** Kick off generation (loading state). */
-  startGenerating: () => void
+  /** Kick off generation (loading state); marks subtopicId as started. */
+  startGenerating: (subtopicId: string) => void
   /** Generation succeeded — hand over questions and enter the play phase. */
   setPlay: (play: { playId: string; engine: Engine; questions: PlayQuestion[] }) => void
   /** Generation failed — show error/retry. */
@@ -56,6 +64,7 @@ interface GameState {
 
 const initial = {
   subtopicId: null as string | null,
+  startedFor: null as string | null,
   playId: null as string | null,
   engine: null as Engine | null,
   contentJson: undefined as unknown,
@@ -75,7 +84,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   setScoreResponse: (scoreResponse) => set({ scoreResponse }),
   beginPlay: (subtopicId) =>
     set({ ...initial, subtopicId, phase: 'selecting' }),
-  startGenerating: () => set({ phase: 'generating', error: null }),
+  startGenerating: (subtopicId) => set({ phase: 'generating', error: null, startedFor: subtopicId }),
   setPlay: ({ playId, engine, questions }) =>
     set({
       playId,

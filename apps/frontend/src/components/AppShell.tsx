@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Link,
   Navigate,
@@ -34,8 +34,19 @@ export function AppShell() {
   const isGuest = session?.user?.isAnonymous === true
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
+  const prevPathname = useRef(location.pathname)
   useEffect(() => {
     setMobileNavOpen(false)
+    if (import.meta.env.DEV && prevPathname.current.startsWith('/play/') && prevPathname.current !== location.pathname) {
+      // Outlet is keyed on pathname (AnimatePresence below), so any pathname
+      // change here unmounts/remounts PlayFlow. Diagnostic only — see
+      // gameStore.startedFor for the fix to the "game restarts mid-play" bug.
+      console.debug('[AppShell] pathname changed away from a play route', {
+        from: prevPathname.current,
+        to: location.pathname,
+      })
+    }
+    prevPathname.current = location.pathname
   }, [location.pathname])
 
   useEffect(() => {
@@ -54,6 +65,12 @@ export function AppShell() {
   // onboarding route (but never redirect away from onboarding itself).
   const onOnboarding = location.pathname === '/onboarding'
   if (!prefsLoading && prefs && !prefs.onboarded && !onOnboarding) {
+    if (import.meta.env.DEV && location.pathname.startsWith('/play/')) {
+      // Diagnostic only — see gameStore.startedFor for the fix to the "game
+      // restarts mid-play" bug. A stale/false `prefs.onboarded` mid-game would
+      // bounce away from the play route here and remount PlayFlow on return.
+      console.debug('[AppShell] onboarding redirect fired mid-play', { from: location.pathname })
+    }
     return <Navigate to="/onboarding" replace />
   }
 

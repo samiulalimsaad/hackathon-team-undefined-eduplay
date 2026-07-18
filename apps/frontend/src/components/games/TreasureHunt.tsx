@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type {
   TreasureHunt as TreasureHuntContent,
   TreasureHuntResult,
@@ -43,21 +43,8 @@ export function TreasureHunt({ content, onComplete }: GameProps<TreasureHuntCont
   const [activeHint, setActiveHint] = useState<{ id: string; text: string } | null>(null)
   const [revealText, setRevealText] = useState<string | null>(null)
   const [mismatch, setMismatch] = useState(false)
-  const [showStarterTip, setShowStarterTip] = useState(true)
   const { play } = useSoundEffects()
   const startedAtRef = useRef(Date.now())
-
-  // Auto-dismiss the starter tooltip after 5s …
-  useEffect(() => {
-    if (!showStarterTip) return
-    const t = setTimeout(() => setShowStarterTip(false), 5000)
-    return () => clearTimeout(t)
-  }, [showStarterTip])
-
-  // … or as soon as the player finds their first clue.
-  useEffect(() => {
-    if (foundOrder.length > 0) setShowStarterTip(false)
-  }, [foundOrder.length])
 
   const foundIds = useMemo(() => new Set(foundOrder), [foundOrder])
 
@@ -77,6 +64,7 @@ export function TreasureHunt({ content, onComplete }: GameProps<TreasureHuntCont
   const isTappable = (id: string) => {
     if (foundIds.has(id)) return false
     if (content.mode === 'free') return true
+    if (nextExpectedId === undefined) return true
     return id === nextExpectedId
   }
 
@@ -100,7 +88,7 @@ export function TreasureHunt({ content, onComplete }: GameProps<TreasureHuntCont
   const handleHint = () => {
     const targetId =
       content.mode === 'sequential'
-        ? nextExpectedId
+        ? (nextExpectedId ?? content.clues.find((c) => !foundIds.has(c.id))?.id)
         : content.clues.find((c) => !foundIds.has(c.id))?.id
     const clue = content.clues.find((c) => c.id === targetId)
     if (!clue) return
@@ -114,7 +102,6 @@ export function TreasureHunt({ content, onComplete }: GameProps<TreasureHuntCont
     setHintsUsed(0)
     setActiveHint(null)
     setRevealText(null)
-    setShowStarterTip(true)
     startedAtRef.current = Date.now()
   }
 
@@ -133,9 +120,23 @@ export function TreasureHunt({ content, onComplete }: GameProps<TreasureHuntCont
     y: c.hotspot.y,
     width: 10,
     height: 10,
-    muted: content.mode === 'sequential' && c.id !== nextExpectedId && !foundIds.has(c.id),
+    muted:
+      content.mode === 'sequential' &&
+      nextExpectedId !== undefined &&
+      c.id !== nextExpectedId &&
+      !foundIds.has(c.id),
     tappable: isTappable(c.id),
   }))
+
+  const statusText = allFound
+    ? 'All clues found — check your recap below and submit'
+    : activeHint
+      ? activeHint.text
+      : content.mode === 'sequential'
+        ? foundOrder.length === 0
+          ? 'Tap the glowing spot to find the first clue'
+          : `Find clue ${foundOrder.length + 1} of ${content.clues.length}`
+        : `Tap any glowing spot to find a clue — ${foundOrder.length} of ${content.clues.length} found`
 
   const recapClues = useMemo(() => {
     if (content.mode === 'sequential') {
@@ -150,7 +151,7 @@ export function TreasureHunt({ content, onComplete }: GameProps<TreasureHuntCont
 
   return (
     <GameShell
-      title={content.prompt ?? 'Find every clue hidden in the scene'}
+      title={content.prompt || 'Find every clue hidden in the scene'}
       onSubmit={handleSubmit}
       onReset={handleReset}
       canSubmit={allFound}
@@ -167,14 +168,9 @@ export function TreasureHunt({ content, onComplete }: GameProps<TreasureHuntCont
       <div
         className={`relative transition-colors duration-200 ${mismatch ? 'ring-2 ring-neon-magenta/60' : ''}`}
       >
-        {showStarterTip && (
-          <p
-            role="status"
-            className="mb-2 text-center text-xs font-medium text-cream/80"
-          >
-            ✨ Tap a glowing dot to find a clue
-          </p>
-        )}
+        <p role="status" className="mb-2 text-center text-xs font-medium text-cream/80">
+          {statusText}
+        </p>
         <SceneCanvas
           background={content.scene.background}
           hotspots={hotspots}
@@ -200,7 +196,6 @@ export function TreasureHunt({ content, onComplete }: GameProps<TreasureHuntCont
         >
           Need a hint? (-points)
         </button>
-        {activeHint && <p className="flex-1 text-xs text-cream/70">{activeHint.text}</p>}
       </div>
 
       {allFound && (

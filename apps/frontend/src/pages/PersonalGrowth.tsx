@@ -4,7 +4,7 @@ import { useSelfEvaluation } from '../api/useSelfEvaluation'
 import { BackLink } from '../components/BackLink'
 import { QUESTIONS } from '../components/SelfEvaluationForm'
 import { getScoreLabel } from '../lib/selfEvalLabels'
-import { GameButton, GlassPanel, ProgressRing } from '../components/ui-game'
+import { GlassPanel, PlaqueButton, ProgressRing } from '../components/ui-game'
 
 /** Deeper "know where you are" view: per-axis self-eval breakdown + learning activity stats. */
 export function PersonalGrowth() {
@@ -58,9 +58,11 @@ export function PersonalGrowth() {
           <p className="text-sm text-cream/85">
             Complete a self-evaluation to see your growth breakdown.
           </p>
-          <Link to="/settings">
-            <GameButton variant="primary">Complete self-evaluation</GameButton>
-          </Link>
+          <div className="pt-4">
+            <Link to="/settings">
+              <PlaqueButton>Complete self-evaluation</PlaqueButton>
+            </Link>
+          </div>
         </GlassPanel>
       ) : (
         <>

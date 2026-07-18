@@ -32,6 +32,7 @@ export class MusicManager {
     this.bg.loop = true
 
     this.sting = new Audio()
+    this.sting.loop = true
 
     this.applyVolume()
   }

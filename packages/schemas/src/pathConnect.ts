@@ -24,7 +24,7 @@ export const PathEdgeSchema = z.object({
 export type PathEdge = z.infer<typeof PathEdgeSchema>;
 
 export const PathConnectSchema = z.object({
-  prompt: z.string().optional(),
+  prompt: z.string().min(1).optional(),
   nodes: z.array(PathNodeSchema).min(3).max(12),
   /** All plausible/traceable edges shown to the player (includes decoy branches). */
   edges: z.array(PathEdgeSchema).min(2),

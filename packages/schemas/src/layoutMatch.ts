@@ -35,19 +35,19 @@ export type LayoutBox = z.infer<typeof LayoutBoxSchema>;
 /** A property the player is allowed to change, plus its selectable values. */
 export const AllowedPropSchema = z.object({
   prop: FlexPropSchema,
-  values: z.array(z.string()).min(1),
+  values: z.array(z.string()).min(1).max(4),
 });
 export type AllowedProp = z.infer<typeof AllowedPropSchema>;
 
 export const LayoutMatchSchema = z.object({
   prompt: z.string().optional(),
-  boxes: z.array(LayoutBoxSchema).min(1),
+  boxes: z.array(LayoutBoxSchema).min(1).max(4),
   /** The goal layout: the flex style that produces the target visual. */
   target: z.object({
     style: LayoutStyleSchema,
   }),
   /** Which props the player may set, and the values offered for each. */
-  allowedProps: z.array(AllowedPropSchema).min(1),
+  allowedProps: z.array(AllowedPropSchema).min(1).max(3),
   /** Correct prop->value map the player's choice must match to win. */
   solution: LayoutStyleSchema,
 });

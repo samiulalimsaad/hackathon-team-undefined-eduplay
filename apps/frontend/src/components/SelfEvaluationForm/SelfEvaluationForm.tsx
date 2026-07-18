@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { SelfEvaluation } from '@eduplay/schemas'
-import { GameButton, GlassPanel } from '../ui-game'
+import { GlassPanel, PlaqueButton, WoodFrameButton } from '../ui-game'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 import { QuestStepper } from './QuestStepper'
 import { QuestionHeader } from './QuestionHeader'
@@ -115,23 +115,19 @@ export function SelfEvaluationForm({
 
       {/* Navigation */}
       <div className="flex justify-between">
-        <GameButton
+        <WoodFrameButton
           type="button"
-          variant="ghost"
+          label="← Back"
           onClick={goBack}
           disabled={step === 0}
-          silent
-        >
-          ← Back
-        </GameButton>
+          className={step === 0 ? 'opacity-50' : undefined}
+        />
         {isLastStep ? (
-          <GameButton type="submit" variant="primary" disabled={submitting}>
+          <PlaqueButton type="submit" disabled={submitting}>
             {submitting ? 'Saving…' : '🏆 Complete Check-in'}
-          </GameButton>
+          </PlaqueButton>
         ) : (
-          <GameButton type="button" variant="primary" onClick={goNext} silent>
-            Next →
-          </GameButton>
+          <WoodFrameButton type="button" label="Next →" onClick={goNext} />
         )}
       </div>
     </form>

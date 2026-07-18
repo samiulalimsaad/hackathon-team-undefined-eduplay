@@ -5,7 +5,7 @@ import { useProfile } from '../api/useProfile'
 import { useSelfEvaluation } from '../api/useSelfEvaluation'
 import { QUESTIONS } from '../components/SelfEvaluationForm'
 import { getScoreLabel } from '../lib/selfEvalLabels'
-import { GameButton, GlassPanel, XPBar } from '../components/ui-game'
+import { GameButton, GlassPanel, PlaqueButton, XPBar } from '../components/ui-game'
 import { SkillBucket } from '../components/skill-bucket'
 
 const HUB_LINKS = [
@@ -177,9 +177,11 @@ export function Profile() {
           <p className="text-sm text-cream/85">
             You haven't completed a self-evaluation yet.
           </p>
-          <Link to="/settings">
-            <GameButton variant="primary">Complete self-evaluation</GameButton>
-          </Link>
+          <div className="pt-4">
+            <Link to="/settings">
+              <PlaqueButton>Complete self-evaluation</PlaqueButton>
+            </Link>
+          </div>
         </GlassPanel>
       ) : (
         <>

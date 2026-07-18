@@ -1,13 +1,12 @@
 import { motion } from 'framer-motion'
 import { useLeaderboard } from '../api/useLeaderboard'
 import { useProfile } from '../api/useProfile'
-import { GlassPanel } from '../components/ui-game'
 import { staggerContainer, staggerItem } from '../lib/motion/variants'
 
 const PODIUM_STYLES = [
-  { medal: '🥇', className: 'border-gold/50 bg-gold/10 shadow-glow-gold' },
-  { medal: '🥈', className: 'border-neon-cyan/40 bg-neon-cyan/10 shadow-glow-accent' },
-  { medal: '🥉', className: 'border-neon-violet/40 bg-neon-violet/10 shadow-glow-sm' },
+  { medal: '🥇', ring: 'border-gold/70 shadow-glow-gold' },
+  { medal: '🥈', ring: 'border-neon-cyan/60 shadow-glow-accent' },
+  { medal: '🥉', ring: 'border-neon-violet/60 shadow-glow-sm' },
 ] as const
 
 /** Global leaderboard: ranked list of players by XP, with a podium for the top 3. */
@@ -53,9 +52,9 @@ export function Leaderboard() {
 
             return (
               <motion.li key={row.userId} variants={staggerItem}>
-                <GlassPanel
-                  className={`flex items-center justify-between gap-4 px-5 py-3 ${
-                    podium ? podium.className : ''
+                <div
+                  className={`flex items-center justify-between gap-4 rounded-2xl border-2 px-5 py-3 bg-gradient-to-b from-[rgb(var(--wood-light))] via-[rgb(var(--wood))] to-[rgb(var(--wood-dark))] shadow-[inset_0_2px_0_rgb(var(--cream)_/_0.28),0_4px_0_0_rgb(var(--wood-border))] ${
+                    podium ? podium.ring : 'border-wood-border'
                   } ${isCurrentUser ? 'ring-2 ring-neon-cyan' : ''}`}
                 >
                   <span className="flex items-center gap-3 text-cream">
@@ -80,7 +79,7 @@ export function Leaderboard() {
                       {row.score}
                     </span>
                   </span>
-                </GlassPanel>
+                </div>
               </motion.li>
             )
           })}

@@ -13,6 +13,7 @@ const GAME_SHELLS = [
     description: "Set CSS flex properties to match a target layout",
     icon: "📐",
     categories: ["puzzle", "logic"],
+    active: true,
   },
   {
     engineId: "code-assembler",
@@ -20,6 +21,7 @@ const GAME_SHELLS = [
     description: "Drag and drop shuffled code lines into the correct order",
     icon: "🧩",
     categories: ["puzzle", "logic"],
+    active: true,
   },
   {
     engineId: "bug-hunter",
@@ -27,6 +29,7 @@ const GAME_SHELLS = [
     description: "Find and click the broken line of code",
     icon: "🐛",
     categories: ["logic", "action"],
+    active: true,
   },
   {
     engineId: "memory-match",
@@ -34,6 +37,7 @@ const GAME_SHELLS = [
     description: "Flip cards to find matching concept pairs",
     icon: "🧠",
     categories: ["memory", "card"],
+    active: true,
   },
   {
     engineId: "match-connect",
@@ -41,6 +45,7 @@ const GAME_SHELLS = [
     description: "Link items between two columns by clicking pairs",
     icon: "🔗",
     categories: ["puzzle", "logic"],
+    active: true,
   },
   {
     engineId: "sequence-builder",
@@ -48,6 +53,7 @@ const GAME_SHELLS = [
     description: "Reorder shuffled steps to match how the code actually runs",
     icon: "🔢",
     categories: ["logic", "puzzle"],
+    active: true,
   },
   {
     engineId: "sort-categorize",
@@ -55,6 +61,7 @@ const GAME_SHELLS = [
     description: "Drag items into the correct category bucket",
     icon: "🗂️",
     categories: ["puzzle", "logic"],
+    active: true,
   },
   {
     engineId: "sequence-sort",
@@ -62,6 +69,7 @@ const GAME_SHELLS = [
     description: "Drag shuffled steps into order on the conveyor belt",
     icon: "🎢",
     categories: ["puzzle", "logic"],
+    active: true,
   },
   {
     engineId: "swap-pairs",
@@ -69,6 +77,7 @@ const GAME_SHELLS = [
     description: "Click two tiles to swap them until the grid is solved",
     icon: "🔀",
     categories: ["puzzle", "logic"],
+    active: true,
   },
   {
     engineId: "fill-the-blank",
@@ -76,6 +85,7 @@ const GAME_SHELLS = [
     description: "Drag the correct word or code token into each blank",
     icon: "📝",
     categories: ["puzzle", "logic"],
+    active: true,
   },
   {
     engineId: "jigsaw-assembly",
@@ -83,6 +93,7 @@ const GAME_SHELLS = [
     description: "Drag each piece from the tray onto its matching slot",
     icon: "🧷",
     categories: ["puzzle", "logic"],
+    active: true,
   },
   {
     engineId: "path-connect",
@@ -90,6 +101,7 @@ const GAME_SHELLS = [
     description: "Tap nodes in sequence to trace the correct path",
     icon: "🕸️",
     categories: ["puzzle", "logic"],
+    active: true,
   },
   {
     engineId: "treasure-hunt",
@@ -97,6 +109,7 @@ const GAME_SHELLS = [
     description: "Tap hidden clues around the scene and solve the mystery",
     icon: "🗺️",
     categories: ["puzzle", "logic", "action"],
+    active: true,
   },
   {
     engineId: "maze-explorer",
@@ -104,6 +117,7 @@ const GAME_SHELLS = [
     description: "Walk the maze from start to exit, dodging traps and grabbing bonus items",
     icon: "🧭",
     categories: ["action", "logic", "puzzle"],
+    active: true,
   },
   {
     engineId: "hidden-object-challenge",
@@ -111,6 +125,7 @@ const GAME_SHELLS = [
     description: "Spot every target object hidden among the decoys in the scene",
     icon: "🔍",
     categories: ["puzzle", "memory", "action"],
+    active: true,
   },
 ];
 

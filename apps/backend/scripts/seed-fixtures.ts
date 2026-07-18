@@ -133,17 +133,24 @@ const TREASURE_HUNT_CSS_SELECTORS = {
 };
 
 const MAZE_JS_EVENT_LOOP = {
-  prompt: "Walk the call stack from Start to the Event Loop exit, grabbing the microtask star if you can.",
+  prompt: "Walk the JS Event Loop from Sync Code to Render, grabbing the Microtask star if you can.",
   grid: [
-    ["path", "path", "wall", "path", "path"],
-    ["wall", "path", "wall", "path", "wall"],
-    ["path", "path", "collectible", "path", "path"],
-    ["path", "wall", "wall", "wall", "path"],
-    ["path", "path", "path", "path", "path"],
+    ["path", "path", "wall", "wall", "wall"],
+    ["wall", "path", "collectible", "wall", "wall"],
+    ["wall", "trap", "path", "path", "wall"],
+    ["wall", "wall", "wall", "path", "wall"],
+    ["wall", "wall", "wall", "path", "path"],
   ] as const,
+  cellLabels: [
+    ["Sync", "Web API", "", "", ""],
+    ["", "Promise", "Microtask", "", ""],
+    ["", "Blocking I/O", "Microtask", "Callback Queue", ""],
+    ["", "", "", "Event Loop", ""],
+    ["", "", "", "Event Loop", "Render"],
+  ],
   start: { x: 0, y: 0 },
   end: { x: 4, y: 4 },
-  collectibles: [{ x: 2, y: 2 }],
+  collectibles: [{ x: 2, y: 1 }],
   moveLimit: 12,
 };
 

@@ -18,7 +18,13 @@ directly (e.g. "linear-gradient(135deg, #1e293b, #334155)"). Return ONLY JSON
 with this shape:
 {
   "prompt": string,                                    // one-line instruction
-  "scene": { "background": string, "theme": string },  // theme is a short flavor label, e.g. "study room"
+  "scene": {
+    "background": string,                              // CSS gradient the frontend renders directly
+    "theme": "corkboard" | "desk" | "workshop" | "shelf" | "chalkboard"
+                                                      // MUST be one of these five values — the
+                                                      // frontend uses it to pick a texture overlay
+                                                      // and a themed frame for the scene
+  },
   "clues": [
     {
       "id": string,
@@ -44,4 +50,7 @@ Rules:
   itself (e.g. "Check near the top-right corner", not the answer).
 - Choose "mode": "sequential" when the clues build on each other conceptually
   (e.g. steps of a process); choose "free" when they're independent facts.
+- Pick "scene.theme" from the five allowed values to match the topic's
+  setting (e.g. "chalkboard" for a classroom lesson, "workshop" for a
+  science topic, "library" should map to "corkboard" or "shelf").
 `;

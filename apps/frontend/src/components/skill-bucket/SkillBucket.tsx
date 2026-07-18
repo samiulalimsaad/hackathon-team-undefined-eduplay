@@ -2,22 +2,12 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { staggerContainer } from '../../lib/motion/variants'
 import { useSkillBucket } from '../../api/useSkillBucket'
-import type { UserSkillResponse, SkillStatus } from '@eduplay/schemas'
+import type { UserSkillResponse } from '@eduplay/schemas'
 import { SkillCard } from './SkillCard'
 import { SkillCardLocked } from './SkillCardLocked'
 import { SkillStats } from './SkillStats'
 import { SkillFilters, type SortOption } from './SkillFilters'
 import { SkillUnlockCelebration } from './SkillUnlockCelebration'
-
-const STATUS_ORDER: Record<SkillStatus, number> = {
-  master: 6,
-  expert: 5,
-  advanced: 4,
-  proficient: 3,
-  practicing: 2,
-  learning: 1,
-  locked: 0,
-}
 
 export function SkillBucket() {
   const { data, isLoading, error, toggleFavorite } = useSkillBucket()

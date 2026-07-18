@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   Link,
   Navigate,
@@ -9,7 +10,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useSession } from '../api/client'
 import { useProfile } from '../api/useProfile'
 import { usePreferences } from '../api/usePreferences'
-import { pageTransition } from '../lib/motion/variants'
+import { pageTransition, panelUnlock } from '../lib/motion/variants'
 import { cn } from './ui-game/cn'
 import {
   CurrencyPill,
@@ -31,6 +32,20 @@ export function AppShell() {
   const { data: profile } = useProfile()
   const { data: prefs, isLoading: prefsLoading } = usePreferences()
   const isGuest = session?.user?.isAnonymous === true
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+
+  useEffect(() => {
+    setMobileNavOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!mobileNavOpen) return
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileNavOpen(false)
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [mobileNavOpen])
 
   const level = profile?.user.level
   const xp = profile?.user.xp
@@ -55,7 +70,7 @@ export function AppShell() {
   return (
     <div className="flex h-dvh flex-col overflow-hidden text-foreground">
       <header className="sticky top-0 z-30 border-b-4 border-wood-border bg-gradient-to-b from-wood-dark to-wood shadow-[0_3px_8px_rgb(0,0,0/0.25)]">
-        <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-6 py-4">
+        <div className="relative mx-auto flex w-full max-w-5xl items-center gap-4 px-6 py-4">
           <Link
             to="/"
             className="font-display text-2xl font-black tracking-wider text-foreground"
@@ -64,7 +79,9 @@ export function AppShell() {
               EduPlay
             </span>
           </Link>
-          <nav className="flex items-center gap-1">
+
+          {/* Desktop/tablet chrome (>= md): unchanged from before the responsive pass */}
+          <nav className="hidden items-center gap-1 md:flex">
             <Link
               to="/"
               activeOptions={{ exact: true }}
@@ -81,7 +98,7 @@ export function AppShell() {
               Leaderboard
             </Link>
           </nav>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto hidden items-center gap-3 md:flex">
             {profile && (
               <>
                 <XPBar xp={xp ?? 0} level={level ?? 1} compact />
@@ -121,6 +138,98 @@ export function AppShell() {
               )
             )}
           </div>
+
+          {/* Mobile chrome (< md): avatar + hamburger only, rest lives in the drawer */}
+          <div className="ml-auto flex items-center gap-2 md:hidden">
+            {profile && !isGuest && (
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-gold to-glow-gold font-display text-base font-black text-wood-dark shadow-[inset_0_1px_0_rgb(255,255,255/0.45),0_0_8px_rgb(var(--glow-gold)/0.45)] ring-1 ring-wood-border"
+              >
+                {avatarInitial}
+              </span>
+            )}
+            <button
+              type="button"
+              aria-label={mobileNavOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileNavOpen}
+              aria-controls="mobile-nav-drawer"
+              onClick={() => setMobileNavOpen((v) => !v)}
+              className="flex h-9 w-9 flex-col items-center justify-center gap-1 rounded-full border-2 border-wood-border bg-gradient-to-b from-wood-light to-wood shadow-[inset_0_1px_0_rgb(255,255,255/0.3),0_2px_0_0_rgb(var(--wood-border))]"
+            >
+              <span className="h-0.5 w-4 rounded bg-cream" />
+              <span className="h-0.5 w-4 rounded bg-cream" />
+              <span className="h-0.5 w-4 rounded bg-cream" />
+            </button>
+          </div>
+
+          <AnimatePresence>
+            {mobileNavOpen && (
+              <>
+                <motion.div
+                  key="mobile-nav-backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 z-40 bg-black/60 md:hidden"
+                  onClick={() => setMobileNavOpen(false)}
+                />
+                <motion.div
+                  key="mobile-nav-drawer"
+                  id="mobile-nav-drawer"
+                  variants={panelUnlock}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  className="absolute inset-x-0 top-full z-50 border-b-4 border-wood-border bg-gradient-to-b from-wood-dark to-wood p-4 shadow-[0_3px_8px_rgb(0,0,0/0.25)] md:hidden"
+                >
+                  <nav className="flex flex-col gap-1">
+                    <Link
+                      to="/"
+                      activeOptions={{ exact: true }}
+                      className={cn(navBase, 'text-center')}
+                      activeProps={{ className: cn(navActive, 'text-center') }}
+                    >
+                      Topics
+                    </Link>
+                    <Link
+                      to="/leaderboard"
+                      className={cn(navBase, 'text-center')}
+                      activeProps={{ className: cn(navActive, 'text-center') }}
+                    >
+                      Leaderboard
+                    </Link>
+                  </nav>
+                  {profile && (
+                    <div className="mt-4 flex items-center justify-between gap-3">
+                      <XPBar xp={xp ?? 0} level={level ?? 1} />
+                      <CurrencyPill xp={xp ?? 0} />
+                    </div>
+                  )}
+                  <div className="mt-4">
+                    {isGuest ? (
+                      <GameButton
+                        variant="secondary"
+                        className="w-full"
+                        onClick={() => navigate({ to: '/login' })}
+                      >
+                        Sign up to save progress
+                      </GameButton>
+                    ) : (
+                      profile && (
+                        <Link
+                          to="/profile"
+                          className="flex items-center justify-center gap-2 rounded-full border-2 border-wood-border bg-gradient-to-b from-wood-light to-wood px-3 py-2 font-display text-sm font-bold text-cream"
+                        >
+                          {displayName} · Lv {level ?? 1} · Profile
+                        </Link>
+                      )
+                    )}
+                  </div>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>
         </div>
       </header>
 

@@ -22,6 +22,7 @@ import {
 } from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 import { MarkdownText } from '../ui-game/MarkdownText'
+import { useViewportTier } from '../../hooks/useViewportTier'
 
 /**
  * Jigsaw Assembly — drag pieces from a tray onto labeled grid slots (REAL,
@@ -36,11 +37,20 @@ export function JigsawAssembly({
 }: GameProps<JigsawAssemblyContent>) {
   const [placements, setPlacements] = useState<Record<string, string>>({})
   const { play } = useSoundEffects()
+  const viewportTier = useViewportTier()
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor),
   )
+
+  const requestedColumns = content.columns ?? 3
+  const columns =
+    viewportTier === 'mobile'
+      ? Math.min(requestedColumns, 2)
+      : viewportTier === 'tablet'
+        ? Math.min(requestedColumns, 3)
+        : requestedColumns
 
   const pieceById = useMemo(
     () => new Map(content.pieces.map((p) => [p.id, p])),
@@ -97,7 +107,7 @@ export function JigsawAssembly({
         <div
           className="mb-4 grid gap-3"
           style={{
-            gridTemplateColumns: `repeat(${content.columns ?? 3}, minmax(0, 1fr))`,
+            gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
           }}
         >
           {content.slots.map((slot) => {

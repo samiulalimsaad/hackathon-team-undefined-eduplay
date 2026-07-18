@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { panelUnlock } from '../../lib/motion/variants'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { useViewportTier, type ViewportTier } from '../../hooks/useViewportTier'
 
 import mapCardBg from '../../assets/image/map-card-bg.webp'
 import { type TreeNode } from './Tree'
@@ -33,15 +34,46 @@ interface TopicMapProps {
   onExpandedChange?: (expanded: boolean) => void
 }
 
-const TOPIC_COLUMN = 176
+const TOPIC_COLUMN_BY_TIER: Record<ViewportTier, number> = {
+  mobile: 128,
+  tablet: 152,
+  desktop: 176,
+}
 const TOPIC_MAP_HEIGHT = 100
 const TOPIC_LANES = [28, 64, 38, 72]
-const MIN_TOPIC_COLUMNS = 4
+const MIN_TOPIC_COLUMNS_BY_TIER: Record<ViewportTier, number> = {
+  mobile: 2,
+  tablet: 3,
+  desktop: 4,
+}
 
-const DETAIL_COLUMN = 340
+const DETAIL_COLUMN_BY_TIER: Record<ViewportTier, number> = {
+  mobile: 260,
+  tablet: 300,
+  desktop: 340,
+}
 const DETAIL_MAP_HEIGHT = 112
 const DETAIL_LANES = [42, 58, 46, 62]
-const MIN_DETAIL_COLUMNS = 3
+const MIN_DETAIL_COLUMNS_BY_TIER: Record<ViewportTier, number> = {
+  mobile: 1,
+  tablet: 2,
+  desktop: 3,
+}
+const NODE_SIZE_CLASS_BY_TIER: Record<ViewportTier, string> = {
+  mobile: 'h-16 w-16',
+  tablet: 'h-20 w-20',
+  desktop: 'h-24 w-24',
+}
+const LABEL_WIDTH_CLASS_BY_TIER: Record<ViewportTier, string> = {
+  mobile: 'w-24',
+  tablet: 'w-32',
+  desktop: 'w-36',
+}
+const PLAQUE_WIDTH_CLASS_BY_TIER: Record<ViewportTier, string> = {
+  mobile: 'w-[13rem]',
+  tablet: 'w-[15rem]',
+  desktop: 'w-[17rem]',
+}
 const TOPIC_SCENE_HEIGHT = 'clamp(18rem, 45vh, 22.5rem)'
 const DETAIL_SCENE_HEIGHT = 'clamp(22rem, 56vh, 29rem)'
 const TOPIC_PANEL_MIN_HEIGHT = `calc(${TOPIC_SCENE_HEIGHT} + 4rem)`
@@ -281,7 +313,15 @@ function DetailMissionPlaque({ node, index }: DetailMissionPlaqueProps) {
 export function TopicMap({ topics, onLeafSelect, onExpandedChange }: TopicMapProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const reducedMotion = useReducedMotion()
+  const viewportTier = useViewportTier()
   const { play } = useSoundEffects()
+  const TOPIC_COLUMN = TOPIC_COLUMN_BY_TIER[viewportTier]
+  const MIN_TOPIC_COLUMNS = MIN_TOPIC_COLUMNS_BY_TIER[viewportTier]
+  const DETAIL_COLUMN = DETAIL_COLUMN_BY_TIER[viewportTier]
+  const MIN_DETAIL_COLUMNS = MIN_DETAIL_COLUMNS_BY_TIER[viewportTier]
+  const nodeSizeClass = NODE_SIZE_CLASS_BY_TIER[viewportTier]
+  const labelWidthClass = LABEL_WIDTH_CLASS_BY_TIER[viewportTier]
+  const plaqueWidthClass = PLAQUE_WIDTH_CLASS_BY_TIER[viewportTier]
   const {
     viewportRef: topicViewportRef,
     dragging: topicDragging,
@@ -410,7 +450,8 @@ export function TopicMap({ topics, onLeafSelect, onExpandedChange }: TopicMapPro
                       >
                         <motion.span
                           className={cn(
-                            'relative flex h-24 w-24 items-center justify-center rounded-full border-4 text-4xl',
+                            'relative flex items-center justify-center rounded-full border-4 text-4xl',
+                            nodeSizeClass,
                             topic.locked
                               ? 'cursor-not-allowed border-wood-border/35 bg-black/25 opacity-45'
                               : topic.completed
@@ -437,7 +478,8 @@ export function TopicMap({ topics, onLeafSelect, onExpandedChange }: TopicMapPro
 
                         <div
                           className={cn(
-                          'absolute left-1/2 w-36 -translate-x-1/2 px-2 py-1 text-center',
+                            'absolute left-1/2 -translate-x-1/2 px-2 py-1 text-center',
+                            labelWidthClass,
                             point.y < 50 ? 'top-[105%]' : 'bottom-[105%]',
                           )}
                         >
@@ -556,7 +598,10 @@ export function TopicMap({ topics, onLeafSelect, onExpandedChange }: TopicMapPro
                             play('button-click')
                             onLeafSelect(node)
                           }}
-                          className="absolute w-[17rem] -translate-x-1/2 -translate-y-1/2 text-left"
+                          className={cn(
+                            'absolute -translate-x-1/2 -translate-y-1/2 text-left',
+                            plaqueWidthClass,
+                          )}
                           style={{ left, top }}
                         >
                           <motion.div

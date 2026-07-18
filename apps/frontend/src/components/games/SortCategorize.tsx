@@ -38,7 +38,7 @@ export function SortCategorize({
   const { play } = useSoundEffects()
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor),
   )
 

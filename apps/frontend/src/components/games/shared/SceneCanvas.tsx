@@ -185,7 +185,7 @@ export function SceneCanvas({
                     boxShadow: '0 0 2px rgba(0,0,0,0.1)',
                   }}
                 />
-                <span className="pointer-events-none text-center font-mono text-[0.5rem] font-semibold leading-tight text-stone-700 sm:text-[0.65rem]">
+                <span className="pointer-events-none text-center font-mono text-[0.6rem] font-semibold leading-tight text-stone-700 sm:text-[0.75rem]">
                   {h.label}
                 </span>
               </div>
@@ -203,7 +203,7 @@ export function SceneCanvas({
                     border: '1.5px solid rgba(0,0,0,0.12)',
                   }}
                 >
-                  <span className="pointer-events-none text-center font-mono text-[0.5rem] font-semibold leading-tight text-stone-800 sm:text-[0.65rem]">
+                  <span className="pointer-events-none text-center font-mono text-[0.6rem] font-semibold leading-tight text-stone-800 sm:text-[0.75rem]">
                     {h.label}
                   </span>
                 </div>
@@ -228,7 +228,7 @@ export function SceneCanvas({
                   border: '1.5px solid rgba(255,255,255,0.3)',
                 }}
               >
-                <span className="pointer-events-none text-center font-mono text-[0.5rem] font-bold leading-tight text-white sm:text-[0.65rem]">
+                <span className="pointer-events-none text-center font-mono text-[0.6rem] font-bold leading-tight text-white sm:text-[0.75rem]">
                   {h.label}
                 </span>
               </div>
@@ -244,7 +244,7 @@ export function SceneCanvas({
                   border: '2px solid rgba(189,195,199,0.4)',
                 }}
               >
-                <span className="pointer-events-none text-center font-mono text-[0.5rem] font-bold leading-tight text-white sm:text-[0.65rem]">
+                <span className="pointer-events-none text-center font-mono text-[0.6rem] font-bold leading-tight text-white sm:text-[0.75rem]">
                   {h.label}
                 </span>
               </div>
@@ -260,7 +260,7 @@ export function SceneCanvas({
                   border: '1.5px solid rgba(255,255,255,0.15)',
                 }}
               >
-                <span className="pointer-events-none text-center font-mono text-[0.5rem] font-bold leading-tight text-white sm:text-[0.65rem]">
+                <span className="pointer-events-none text-center font-mono text-[0.6rem] font-bold leading-tight text-white sm:text-[0.75rem]">
                   {h.label}
                 </span>
               </div>

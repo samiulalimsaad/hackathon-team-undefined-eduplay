@@ -38,7 +38,7 @@ export function MatchConnect({
   const { play } = useSoundEffects()
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor),
   )
 
@@ -99,7 +99,7 @@ export function MatchConnect({
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
       >
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
           {/* Left column — drop targets */}
           <ul className="flex flex-col gap-2">
             {content.left.map((item) => {

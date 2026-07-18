@@ -37,7 +37,7 @@ export function CodeAssembler({
   const [lines, setLines] = useState(content.shuffledLines)
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 

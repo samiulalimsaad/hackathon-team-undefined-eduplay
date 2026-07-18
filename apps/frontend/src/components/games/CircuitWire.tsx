@@ -38,7 +38,7 @@ export function CircuitWire({
   const { play } = useSoundEffects()
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor),
   )
 
@@ -97,7 +97,7 @@ export function CircuitWire({
         ]}
       />
 
-      <div className="mb-3 flex items-center justify-between rounded-md border border-neon-cyan/30 bg-neon-cyan/5 px-3 py-1.5 font-display text-[10px] uppercase tracking-widest text-neon-cyan">
+      <div className="mb-3 hidden items-center justify-between rounded-md border border-neon-cyan/30 bg-neon-cyan/5 px-3 py-1.5 font-display text-[10px] uppercase tracking-widest text-neon-cyan md:flex">
         <span>⚡ Components</span>
         <span>Outputs</span>
       </div>
@@ -107,7 +107,7 @@ export function CircuitWire({
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
       >
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
           <ul className="flex flex-col gap-2">
             {content.left.map((item) => {
               const linkedTo = links[item.id]

@@ -1,15 +1,18 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import buttonBg from '../../assets/image/button-bg.webp'
 import { buttonTap } from '../../lib/motion/variants'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 import { cn } from './cn'
 
-interface PlaqueButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
+interface PlaqueButtonProps {
   onClick?: () => void
   /** Set false to skip the button-click sound. */
   silent?: boolean
   children?: ReactNode
+  disabled?: boolean
+  type?: 'button' | 'submit' | 'reset'
+  className?: string
 }
 
 /**
@@ -25,7 +28,6 @@ export function PlaqueButton({
   children,
   disabled,
   type = 'button',
-  ...rest
 }: PlaqueButtonProps) {
   const { play } = useSoundEffects()
 
@@ -52,7 +54,6 @@ export function PlaqueButton({
         borderImageSlice: '32% 22% 34% 22%',
         borderImageRepeat: 'stretch',
       }}
-      {...rest}
     >
       <span
         className={cn(

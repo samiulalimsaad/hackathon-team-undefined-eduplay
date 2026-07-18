@@ -121,6 +121,17 @@ const BOX_MODEL_CONNECT = {
   ],
 };
 
+const TREASURE_HUNT_CSS_SELECTORS = {
+  prompt: "Find the CSS selector types hidden in the room, in the order they win specificity.",
+  scene: { background: "linear-gradient(135deg, #1e293b, #334155)", theme: "study room" },
+  mode: "sequential" as const,
+  clues: [
+    { id: "clue-tag", clueText: "The simplest selector — just an element name like `div`.", hotspot: { x: 20, y: 30 }, order: 1, hintText: "Look near the bookshelf for something plain and generic." },
+    { id: "clue-class", clueText: "Written with a dot, like `.card` — reusable across many elements.", hotspot: { x: 55, y: 60 }, order: 2, hintText: "Check the desk drawer for something marked with a dot." },
+    { id: "clue-id", clueText: "Written with a hash, like `#header` — unique to one element.", hotspot: { x: 80, y: 25 }, order: 3, hintText: "Look up high, near the lamp, for something one-of-a-kind." },
+  ],
+};
+
 // ---- Fixture definitions ---------------------------------------------------
 
 const SUBTOPICS: Array<{
@@ -135,6 +146,7 @@ const SUBTOPICS: Array<{
   { name: "Build an HTML List", order: 2, engine: "code-assembler", difficulty: "easy", content: BUILD_HTML_LIST },
   { name: "HTML Tag Match", order: 3, engine: "memory-match", difficulty: "easy", content: HTML_TAG_MEMORY },
   { name: "The CSS Box Model", order: 4, engine: "match-connect", difficulty: "easy", content: BOX_MODEL_CONNECT },
+  { name: "CSS Selector Types", order: 5, engine: "treasure-hunt", difficulty: "medium", content: TREASURE_HUNT_CSS_SELECTORS },
 ];
 
 const LEARN_CARDS = [
@@ -213,6 +225,16 @@ Every element is a box made of nested layers, from the inside out:
   margin: 24px;           /* gap to neighbours */
 }
 \`\`\``,
+  `## CSS selector specificity
+
+Selectors win in this order, weakest to strongest:
+
+1. **type selectors** — \`div\`, \`p\` — match by tag name.
+2. **class selectors** — \`.card\` — match by class attribute, reusable.
+3. **id selectors** — \`#header\` — match one unique element.
+
+When two rules conflict, the more specific selector wins, regardless of
+where it appears in the stylesheet.`,
 ];
 
 const QUIZ_QUESTIONS: Array<{
@@ -344,6 +366,21 @@ const QUIZ_QUESTIONS: Array<{
       ],
       correctIndex: 0,
       explanation: "Content sits inside padding, wrapped by the border, with margin outside it all.",
+    },
+  ],
+  // CSS Selector Types
+  [
+    {
+      question: "Which selector type has the highest specificity?",
+      options: ["Type selector (div)", "Class selector (.card)", "Id selector (#header)", "They're all equal"],
+      correctIndex: 2,
+      explanation: "Id selectors are the most specific of the three, matching exactly one element.",
+    },
+    {
+      question: "Which selector would you use to style every <p> on the page the same way?",
+      options: ["#header", ".card", "p", "*"],
+      correctIndex: 2,
+      explanation: "A bare type selector like `p` matches every element with that tag name.",
     },
   ],
 ];

@@ -12,6 +12,7 @@ import { SwapPairs } from './SwapPairs'
 import { FillTheBlank } from './FillTheBlank'
 import { JigsawAssembly } from './JigsawAssembly'
 import { PathConnect } from './PathConnect'
+import { TreasureHunt } from './TreasureHunt'
 
 interface EngineRendererProps {
   engine: Engine
@@ -119,6 +120,13 @@ export function EngineRenderer({
       return (
         <PathConnect
           content={parseContent('path-connect', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'treasure-hunt':
+      return (
+        <TreasureHunt
+          content={parseContent('treasure-hunt', raw)}
           onComplete={onComplete}
         />
       )

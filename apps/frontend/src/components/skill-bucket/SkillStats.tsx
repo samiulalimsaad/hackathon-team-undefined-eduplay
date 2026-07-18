@@ -5,12 +5,21 @@ interface SkillStatsProps {
   stats: SkillBucketResponse['stats']
 }
 
-const STAT_ITEMS = [
+type StatItemKey = keyof SkillBucketResponse['stats']
+
+interface StatItem {
+  key: StatItemKey
+  label: string
+  icon: string
+  suffix?: string
+}
+
+const STAT_ITEMS: StatItem[] = [
   { key: 'unlockedCount', label: 'Skills Unlocked', icon: '🔓' },
   { key: 'masterCount', label: 'Mastered', icon: '👑' },
   { key: 'averageMastery', label: 'Avg Mastery', icon: '📊', suffix: '%' },
   { key: 'totalXpFromSkills', label: 'Skill XP', icon: '⚡' },
-] as const
+]
 
 export function SkillStats({ stats }: SkillStatsProps) {
   return (

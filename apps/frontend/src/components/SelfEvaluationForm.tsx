@@ -47,6 +47,10 @@ interface SelfEvaluationFormProps {
   mode: 'onboarding' | 'settings'
   initial?: SelfEvaluation
   submitting?: boolean
+  /** Hide the form's own submit button so the page can provide a custom one. */
+  hideSubmit?: boolean
+  /** DOM id applied to the <form>; lets an external submit button target it. */
+  formId?: string
   onSubmit: (scores: SelfEvaluation) => void
 }
 

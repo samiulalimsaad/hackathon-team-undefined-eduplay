@@ -134,6 +134,80 @@ function MonkeyRenderer({ state, zIndex }: MonkeyRendererProps) {
   const peakX = axisX(side, character, 'peak')
   const peakY = axisY(side, character, 'peak')
 
+  // Shake: a rapid jitter perpendicular to the peek direction (Y for
+  // left/right edges, X for top/bottom). Compressed into a short
+  // SHAKE_WINDOW_MS window at the very start of the observe phase
+  // so it reads as a quick vibration rather than a slow wobble.
+  // An extra "hold at peak" keyframe keeps the monkey still between
+  // the shake and the exit so the keyframes interpolate correctly.
+  const SHAKE_AMPLITUDE = 4
+  const SHAKE_WINDOW_MS = 300
+  const isHorizontalPeek = side === 'left' || side === 'right'
+  const shakeEndMs = enterMs + SHAKE_WINDOW_MS
+  const shakeTimes: [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ] = reducedMotion
+    ? [0, 1, 1, 1, 1, 1, 1, 1]
+    : [
+        0,
+        enterMs / totalMs,
+        (enterMs + SHAKE_WINDOW_MS * 0.2) / totalMs,
+        (enterMs + SHAKE_WINDOW_MS * 0.4) / totalMs,
+        (enterMs + SHAKE_WINDOW_MS * 0.6) / totalMs,
+        shakeEndMs / totalMs,
+        (enterMs + observeMs) / totalMs,
+        1,
+      ]
+  const xShakeKeyframes: [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ] = reducedMotion
+    ? [offX, peakX, peakX, peakX, peakX, peakX, peakX, offX]
+    : [
+        offX,
+        peakX,
+        peakX + SHAKE_AMPLITUDE,
+        peakX - SHAKE_AMPLITUDE * 0.7,
+        peakX + SHAKE_AMPLITUDE * 0.4,
+        peakX,
+        peakX,
+        offX,
+      ]
+  const yShakeKeyframes: [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ] = reducedMotion
+    ? [offY, peakY, peakY, peakY, peakY, peakY, peakY, offY]
+    : [
+        offY,
+        peakY,
+        peakY + SHAKE_AMPLITUDE,
+        peakY - SHAKE_AMPLITUDE * 0.7,
+        peakY + SHAKE_AMPLITUDE * 0.4,
+        peakY,
+        peakY,
+        offY,
+      ]
+
   // Subtle "look around" rotation while at peak. -1 / +1 mean away /
   // toward; 0 means neutral. ±4deg, easing back to 0 on exit.
   const lookDir = state.lookDir
@@ -147,6 +221,13 @@ function MonkeyRenderer({ state, zIndex }: MonkeyRendererProps) {
     ? [0, 1, 1, 0]
     : [1, 1, 1, 1]
 
+  // Per-edge static flip: top spawns hang upside down, right spawns are
+  // mirrored so the face reads correctly when peeking from the right.
+  // Left and bottom are the sprite's natural orientation.
+  const flipX: 1 | -1 = side === 'right' ? -1 : 1
+  const flipY: 1 | -1 = side === 'top' ? -1 : 1
+
+  const clipPath = computeClipPath(character)
   const anchorStyle = buildAnchorStyle(side, character, vertical)
 
   // Blink overlay: thin dark ellipse over the eye area, briefly
@@ -171,20 +252,38 @@ function MonkeyRenderer({ state, zIndex }: MonkeyRendererProps) {
             ...anchorStyle,
             width: character.size.width,
             height: character.size.height,
+            clipPath,
             '--monkey-z': zIndex,
             willChange: 'transform',
           } as React.CSSProperties
         }
-        initial={{ x: offX, y: offY, rotate: 0, opacity: reducedMotion ? 0 : 1 }}
+        initial={{
+          x: offX,
+          y: offY,
+          rotate: 0,
+          scaleX: flipX,
+          scaleY: flipY,
+          opacity: reducedMotion ? 0 : 1,
+        }}
         animate={{
-          x: [offX, peakX, peakX, offX],
-          y: [offY, peakY, peakY, offY],
+          x: isHorizontalPeek ? xShakeKeyframes : [offX, peakX, peakX, offX],
+          y: isHorizontalPeek ? [offY, peakY, peakY, offY] : yShakeKeyframes,
           rotate: rotateKeyframes,
+          scaleX: flipX,
+          scaleY: flipY,
           opacity: opacityKeyframes,
         }}
         transition={{
-          x: { duration: totalMs / 1000, times, ease: 'easeInOut' },
-          y: { duration: totalMs / 1000, times, ease: 'easeInOut' },
+          x: {
+            duration: totalMs / 1000,
+            times: isHorizontalPeek ? shakeTimes : times,
+            ease: 'easeInOut',
+          },
+          y: {
+            duration: totalMs / 1000,
+            times: isHorizontalPeek ? times : shakeTimes,
+            ease: 'easeInOut',
+          },
           rotate: { duration: totalMs / 1000, times, ease: 'easeInOut' },
           opacity: { duration: 0.18, ease: 'easeOut' },
         }}
@@ -220,34 +319,78 @@ function MonkeyRenderer({ state, zIndex }: MonkeyRendererProps) {
 // Positioning helpers
 // ---------------------------------------------------------------------------
 
+/** Sprite-local rectangle that should be visible at peak. */
+type Viewport = { x: number; y: number; width: number; height: number }
+
+function getViewport(character: {
+  size: { width: number; height: number }
+  viewport?: Viewport
+}): Viewport {
+  return (
+    character.viewport ?? {
+      x: 0,
+      y: 0,
+      width: character.size.width,
+      height: character.size.height,
+    }
+  )
+}
+
+/**
+ * `clip-path: inset(top right bottom left)` that crops the sprite to
+ * the viewport region. The body never renders — only the head.
+ */
+function computeClipPath(character: {
+  size: { width: number; height: number }
+  viewport?: Viewport
+}): string {
+  const vp = getViewport(character)
+  const { width: w, height: h } = character.size
+  const top = Math.max(0, vp.y)
+  const right = Math.max(0, w - (vp.x + vp.width))
+  const bottom = Math.max(0, h - (vp.y + vp.height))
+  const left = Math.max(0, vp.x)
+  return `inset(${top}px ${right}px ${bottom}px ${left}px)`
+}
+
+/**
+ * Anchor the image so the viewport (head) is flush with the chosen
+ * edge at peak. Top/bottom edges need different math than left/right:
+ * the head sits at the top of the sprite, so for a top-edge peek the
+ * image's top goes to y=0 (head visible at screen top), and for a
+ * bottom-edge peek the image is offset so the head lands at screen
+ * bottom.
+ */
 function buildAnchorStyle(
   side: Side,
-  character: { size: { width: number; height: number }; peekAmount?: number },
+  character: {
+    size: { width: number; height: number }
+    viewport?: Viewport
+  },
   vertical: number,
 ): React.CSSProperties {
-  const peek =
-    character.peekAmount ??
-    Math.round(Math.max(character.size.width, character.size.height) * 0.35)
+  const vp = getViewport(character)
+  const { width: w, height: h } = character.size
   switch (side) {
     case 'left':
       return {
-        left: -character.size.width + peek,
-        top: anchorTop(vertical, character.size.height),
+        left: -w + vp.width,
+        top: anchorTop(vertical, vp.height),
       }
     case 'right':
       return {
-        right: -character.size.width + peek,
-        top: anchorTop(vertical, character.size.height),
+        right: -w + vp.width,
+        top: anchorTop(vertical, vp.height),
       }
     case 'top':
       return {
-        top: -character.size.height + peek,
-        left: anchorLeft(vertical, character.size.width),
+        top: 0,
+        left: anchorLeft(vertical, vp.width),
       }
     case 'bottom':
       return {
-        bottom: -character.size.height + peek,
-        left: anchorLeft(vertical, character.size.width),
+        bottom: vp.height - h,
+        left: anchorLeft(vertical, vp.width),
       }
   }
 }
@@ -274,14 +417,14 @@ function axisY(
   return side === 'top' ? -full : full
 }
 
-/** For left/right edges, place along Y, clamped to keep on screen. */
+/** For left/right edges, place the head along Y, clamped to keep on screen. */
 function anchorTop(vertical: number, height: number): number {
   if (typeof window === 'undefined') return 0
   const max = Math.max(0, window.innerHeight - height)
   return Math.min(max, Math.max(0, vertical * max))
 }
 
-/** For top/bottom edges, place along X, clamped. */
+/** For top/bottom edges, place the head along X, clamped. */
 function anchorLeft(vertical: number, width: number): number {
   if (typeof window === 'undefined') return 0
   const max = Math.max(0, window.innerWidth - width)
@@ -289,48 +432,59 @@ function anchorLeft(vertical: number, width: number): number {
 }
 
 /**
- * Position the blink overlay near the eye area. Sized as a fraction of
- * the character so it tracks scale. We don't know the exact sprite
- * layout, so 30% from the leading edge horizontally / 30% from the top
- * is a reasonable proxy for most "head + face" sprites.
+ * Position the blink overlay near the eye area of the head region.
+ * Sized as a fraction of the viewport so it tracks head scale; placed
+ * ~40% from the leading edge and ~40% from the top — a reasonable
+ * proxy for most "head + face" sprites.
+ *
+ * When the image is flipped (top edge = scaleY(-1), right edge =
+ * scaleX(-1)), the blink's offset is mirrored around the head's
+ * center so the overlay stays on the eyes.
  */
 function blinkAnchorStyle(
   side: Side,
-  character: { size: { width: number; height: number }; peekAmount?: number },
+  character: {
+    size: { width: number; height: number }
+    viewport?: Viewport
+  },
   vertical: number,
 ): React.CSSProperties {
-  const peek =
-    character.peekAmount ??
-    Math.round(Math.max(character.size.width, character.size.height) * 0.35)
-  const w = Math.max(4, character.size.width * 0.12)
-  const h = Math.max(2, character.size.height * 0.06)
-  const inset = Math.max(0, peek - w / 2 - 4)
+  const vp = getViewport(character)
+  const w = Math.max(4, vp.width * 0.08)
+  const h = Math.max(2, vp.height * 0.08)
+  // Base offsets from the leading edge (left for X, top for Y).
+  const offsetX = vp.width * 0.4
+  const offsetY = vp.height * 0.4
+  // Mirrored offsets: on a flipped image the "leading edge" is the
+  // opposite side, so the offset is measured from that edge instead.
+  const mirroredX = vp.width - offsetX - w
+  const mirroredY = vp.height - offsetY - h
   switch (side) {
     case 'left':
       return {
-        left: -character.size.width + inset,
-        top: anchorTop(vertical, character.size.height) + character.size.height * 0.3,
+        left: offsetX,
+        top: anchorTop(vertical, vp.height) + offsetY,
         width: w,
         height: h,
       }
     case 'right':
       return {
-        right: -character.size.width + inset,
-        top: anchorTop(vertical, character.size.height) + character.size.height * 0.3,
+        right: mirroredX,
+        top: anchorTop(vertical, vp.height) + offsetY,
         width: w,
         height: h,
       }
     case 'top':
       return {
-        top: -character.size.height + inset,
-        left: anchorLeft(vertical, character.size.width) + character.size.width * 0.4,
+        top: mirroredY,
+        left: anchorLeft(vertical, vp.width) + offsetX,
         width: w,
         height: h,
       }
     case 'bottom':
       return {
-        bottom: -character.size.height + inset,
-        left: anchorLeft(vertical, character.size.width) + character.size.width * 0.4,
+        bottom: vp.height - offsetY - h,
+        left: anchorLeft(vertical, vp.width) + offsetX,
         width: w,
         height: h,
       }

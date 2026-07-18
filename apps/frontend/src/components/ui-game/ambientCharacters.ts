@@ -21,18 +21,28 @@ export interface AmbientCharacter {
   peekAmount?: number
   /** Edges this character is allowed to spawn from. Defaults to all four. */
   allowedSides?: ReadonlyArray<Side>
+  /**
+   * The portion of the sprite that should be visible at peak peek, in
+   * image-local coordinates. Use this to show only the head region of
+   * a larger sprite — the renderer clips the image to this rectangle
+   * via `clip-path: inset(...)` so the body is never visible.
+   *
+   * If omitted, the full image is shown.
+   */
+  viewport?: { x: number; y: number; width: number; height: number }
 }
 
 /**
  * The default monkey companion. Uses the dedicated 217×240 ambient
- * asset (transparent background) for the peek. To use a different
- * image, just change `src` and adjust `size` + `peekAmount`.
+ * asset (transparent background), rendered at ~60% scale (130×144)
+ * so the peek reads as a subtle accent rather than dominating the
+ * screen. No `viewport` is set, so the full body is shown at peak.
  */
 export const monkeyCharacter: AmbientCharacter = {
   id: 'monkey',
   src: monkeyAmbient,
-  size: { width: 217, height: 240 },
-  peekAmount: 84,
+  size: { width: 130, height: 144 },
+  peekAmount: 50,
   allowedSides: ['left', 'right', 'top', 'bottom'],
 }
 

@@ -152,7 +152,12 @@ export function createMonkeyEngine(config: MonkeyConfig): MonkeyEngine {
     const sides: ReadonlyArray<Side> =
       character.allowedSides ?? ['left', 'right', 'top', 'bottom']
     const side = pickOne(sides)
-    const vertical = Math.random() // 0–1 along the side
+    // Bias the position to the outer 25% of each edge (near the corners)
+    // so the monkey never appears in the middle of an edge. Splits the
+    // uniform [0,1] draw into two halves and remaps each to a corner band.
+    const verticalRaw = Math.random()
+    const vertical =
+      verticalRaw < 0.5 ? verticalRaw * 0.5 : 0.75 + (verticalRaw - 0.5) * 0.5
     const lookDir = (pickOne([-1, 0, 0, 1]) ?? 0) as -1 | 0 | 1
     const willBlink = Math.random() < 0.6
 

@@ -26,7 +26,7 @@ export function History() {
   const attempts = data?.attempts ?? []
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pt-4 pb-16">
       <BackLink to="/profile" label="Back to Profile" />
       <div className="space-y-1">
         <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">

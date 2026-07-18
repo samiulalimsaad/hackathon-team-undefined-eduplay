@@ -79,7 +79,7 @@ export function QuickPlay() {
   const showCursor = !reducedMotion
 
   return (
-    <div className="relative mx-auto max-w-4xl space-y-6">
+    <div className="relative mx-auto max-w-4xl space-y-6 pt-4 pb-16">
       <MissionGrid />
       {showCursor && <MissionCursor />}
 

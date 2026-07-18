@@ -17,5 +17,6 @@ export * from "./fillTheBlank.js";
 export * from "./jigsawAssembly.js";
 export * from "./pathConnect.js";
 export * from "./treasureHunt.js";
+export * from "./mazeExplorer.js";
 export * from "./selfEvaluation.js";
 export * from "./skills.js";

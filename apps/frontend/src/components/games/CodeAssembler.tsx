@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   DndContext,
+  DragOverlay,
   closestCenter,
   KeyboardSensor,
   PointerSensor,
@@ -20,7 +21,7 @@ import type {
   CodeAssemblerResult,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
-import { SortableItem } from './shared'
+import { SortableItem, useDragOverlayState } from './shared'
 import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
@@ -50,6 +51,10 @@ export function CodeAssembler({
     })
   }
 
+  const { activeId, onDragStart, onDragEnd } = useDragOverlayState(handleDragEnd)
+
+  const activeLine = activeId ? lines.find((l) => l.id === activeId) : null
+
   const handleSubmit = () => {
     const result: CodeAssemblerResult = { order: lines.map((l) => l.id) }
     onComplete(result)
@@ -69,7 +74,8 @@ export function CodeAssembler({
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
-        onDragEnd={handleDragEnd}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
       >
         <SortableContext
           items={lines.map((l) => l.id)}
@@ -88,6 +94,13 @@ export function CodeAssembler({
             ))}
           </ul>
         </SortableContext>
+        <DragOverlay>
+          {activeLine ? (
+            <div className="rounded-md border border-neon-cyan/60 bg-black/20 px-3 py-2 font-mono text-sm text-cream shadow-glow-sm">
+              <MarkdownText content={activeLine.code} />
+            </div>
+          ) : null}
+        </DragOverlay>
       </DndContext>
     </GameShell>
   )

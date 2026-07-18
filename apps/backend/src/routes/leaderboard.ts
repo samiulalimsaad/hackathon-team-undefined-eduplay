@@ -23,13 +23,19 @@ leaderboardRouter.get("/", async (_req, res) => {
     const db = await getRawDb();
     const users = await db
       .collection("user")
-      .find({ id: { $in: userIds } }, { projection: { id: 1, name: 1 } })
+      .find(
+        { id: { $in: userIds } },
+        { projection: { id: 1, name: 1, isAnonymous: 1 } },
+      )
       .toArray();
     const nameByUser = new Map<string, string>(
       users.map((u: any) => [
         u.id as string,
         (u.name as string)?.trim() || `Player${(u.id as string).slice(0, 4)}`,
       ]),
+    );
+    const isGuestByUser = new Map<string, boolean>(
+      users.map((u: any) => [u.id as string, Boolean(u.isAnonymous)]),
     );
 
     return res.json({
@@ -38,6 +44,7 @@ leaderboardRouter.get("/", async (_req, res) => {
         displayName: nameByUser.get(t.userId) ?? "Player",
         score: t.score,
         level: levelByUser.get(t.userId) ?? 1,
+        isGuest: isGuestByUser.get(t.userId) ?? false,
       })),
     });
   } catch (error) {

@@ -62,11 +62,19 @@ scoreRouter.post("/score", async (req, res) => {
     );
 
     // Store this question's result in the session
-    const questionResults = (contentData.questionResults as Array<{ correct: boolean; score: number; engine: string }>) || [];
+    const questionResults = (contentData.questionResults as Array<{
+      correct: boolean;
+      score: number;
+      engine: string;
+      userAnswer: string;
+      correctAnswer: string;
+    }>) || [];
     questionResults[questionIndex] = {
       correct: outcome.correct,
       score: outcome.score,
       engine: question.engine,
+      userAnswer: outcome.userAnswer,
+      correctAnswer: outcome.correctAnswer,
     };
 
     await GameSessionModel.updateOne(

@@ -6,7 +6,7 @@ import {
   useNavigate,
 } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { authClient } from '../api/client'
+import { authClient, useSession } from '../api/client'
 import { useProfile } from '../api/useProfile'
 import { usePreferences } from '../api/usePreferences'
 import { pageTransition } from '../lib/motion/variants'
@@ -25,8 +25,10 @@ import {
 export function AppShell() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { data: session } = useSession()
   const { data: profile } = useProfile()
   const { data: prefs, isLoading: prefsLoading } = usePreferences()
+  const isGuest = session?.user?.isAnonymous === true
 
   const level = profile?.user.level
   const xp = profile?.user.xp
@@ -98,9 +100,18 @@ export function AppShell() {
                 <CurrencyPill xp={xp ?? 0} />
               </>
             )}
-            <GameButton variant="secondary" onClick={handleSignOut}>
-              Sign out
-            </GameButton>
+            {isGuest ? (
+              <GameButton
+                variant="secondary"
+                onClick={() => navigate({ to: '/login' })}
+              >
+                Sign up to save progress
+              </GameButton>
+            ) : (
+              <GameButton variant="secondary" onClick={handleSignOut}>
+                Sign out
+              </GameButton>
+            )}
           </div>
         </div>
       </header>

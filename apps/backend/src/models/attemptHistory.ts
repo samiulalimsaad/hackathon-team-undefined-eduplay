@@ -27,6 +27,8 @@ const attemptHistorySchema = new Schema(
           correct: { type: Boolean, required: true },
           score: { type: Number, required: true },
           engine: { type: String, required: true },
+          userAnswer: { type: String },
+          correctAnswer: { type: String },
         },
       ],
       required: true,

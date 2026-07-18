@@ -23,7 +23,7 @@ export function SortableItem({ id, children, className = '' }: SortableItemProps
       {...attributes}
       {...listeners}
       className={`cursor-grab select-none active:cursor-grabbing ${className} ${
-        isDragging ? 'opacity-70 shadow-glow-sm z-50' : ''
+        isDragging ? 'opacity-0 shadow-glow-sm z-50' : ''
       }`}
     >
       {children}

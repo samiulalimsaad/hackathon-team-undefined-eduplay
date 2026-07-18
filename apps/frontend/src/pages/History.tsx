@@ -1,12 +1,15 @@
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useAttemptHistory } from '../api/useAttemptHistory'
 import { BackLink } from '../components/BackLink'
 import { GlassPanel } from '../components/ui-game'
+import { QuestionBreakdownList } from '../components/games/shared'
 import { staggerContainer, staggerItem } from '../lib/motion/variants'
 
-/** Past attempts: date, subtopic/topic, score — newest first. */
+/** Past attempts: date, subtopic/topic, score — newest first. Click a row to review answers. */
 export function History() {
   const { data, error, isLoading } = useAttemptHistory()
+  const [openId, setOpenId] = useState<string | null>(null)
 
   if (isLoading) {
     return <p className="animate-pulse text-sm text-muted">Loading history…</p>
@@ -43,26 +46,41 @@ export function History() {
           animate="visible"
           className="space-y-2"
         >
-          {attempts.map((attempt) => (
-            <motion.li key={attempt.id} variants={staggerItem}>
-              <GlassPanel className="flex items-center justify-between gap-4 px-5 py-3">
-                <span className="flex flex-col text-cream">
-                  <span className="font-medium">{attempt.subtopicName}</span>
-                  <span className="text-xs text-cream/70">
-                    {attempt.topicName} · {new Date(attempt.createdAt).toLocaleDateString()}
-                  </span>
-                </span>
-                <span className="flex items-center gap-4">
-                  <span className="text-xs text-cream/70">
-                    {attempt.engines.join(', ')}
-                  </span>
-                  <span className="font-display tabular-nums text-neon-cyan">
-                    {attempt.aggregateScore}%
-                  </span>
-                </span>
-              </GlassPanel>
-            </motion.li>
-          ))}
+          {attempts.map((attempt) => {
+            const isOpen = openId === attempt.id
+            return (
+              <motion.li key={attempt.id} variants={staggerItem}>
+                <GlassPanel className="px-5 py-3">
+                  <button
+                    type="button"
+                    onClick={() => setOpenId(isOpen ? null : attempt.id)}
+                    className="flex w-full items-center justify-between gap-4 text-left"
+                    aria-expanded={isOpen}
+                  >
+                    <span className="flex flex-col text-cream">
+                      <span className="font-medium">{attempt.subtopicName}</span>
+                      <span className="text-xs text-cream/70">
+                        {attempt.topicName} · {new Date(attempt.createdAt).toLocaleDateString()}
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-4">
+                      <span className="text-xs text-cream/70">
+                        {attempt.engines.join(', ')}
+                      </span>
+                      <span className="font-display tabular-nums text-neon-cyan">
+                        {attempt.aggregateScore}%
+                      </span>
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="mt-3 border-t border-wood-border/40 pt-3">
+                      <QuestionBreakdownList perQuestion={attempt.questionResults ?? []} />
+                    </div>
+                  )}
+                </GlassPanel>
+              </motion.li>
+            )
+          })}
         </motion.ul>
       )}
     </div>

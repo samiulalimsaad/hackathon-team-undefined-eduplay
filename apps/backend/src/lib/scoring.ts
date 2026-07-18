@@ -33,6 +33,10 @@ export interface ScoreOutcome {
   valid: boolean;
   correct: boolean;
   score: number;
+  /** Human-readable rendering of what the player submitted. */
+  userAnswer: string;
+  /** Human-readable rendering of the correct answer. */
+  correctAnswer: string;
 }
 
 /**
@@ -77,7 +81,17 @@ export function scoreResult(
       const correct = Object.entries(c.solution).every(
         ([k, v]) => result.chosen[k as keyof typeof result.chosen] === v,
       );
-      return { valid: true, correct, score: correct ? 100 : 0 };
+      const stylePairs = (style: Record<string, unknown>) =>
+        Object.entries(style)
+          .map(([k, v]) => `${k}: ${v}`)
+          .join(", ");
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: stylePairs(result.chosen) || "(no changes)",
+        correctAnswer: stylePairs(c.solution),
+      };
     }
     case "code-assembler": {
       const c = content as CodeAssembler;
@@ -85,13 +99,29 @@ export function scoreResult(
       const correct =
         result.order.length === c.correctOrder.length &&
         result.order.every((id, i) => id === c.correctOrder[i]);
-      return { valid: true, correct, score: correct ? 100 : 0 };
+      const lineById = new Map(c.shuffledLines.map((l) => [l.id, l.code]));
+      const toText = (order: string[]) =>
+        order.map((id) => lineById.get(id) ?? id).join(" → ");
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: toText(result.order),
+        correctAnswer: toText(c.correctOrder),
+      };
     }
     case "bug-hunter": {
       const c = content as BugHunter;
       const result = BugHunterResultSchema.parse(rawResult);
       const correct = result.pickedLineId === c.buggyLineId;
-      return { valid: true, correct, score: correct ? 100 : 0 };
+      const lineById = new Map(c.lines.map((l) => [l.id, l.code]));
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: lineById.get(result.pickedLineId) ?? result.pickedLineId,
+        correctAnswer: lineById.get(c.buggyLineId) ?? c.buggyLineId,
+      };
     }
     case "memory-match": {
       const c = content as MemoryMatch;
@@ -137,7 +167,13 @@ export function scoreResult(
         ),
       );
 
-      return { valid: true, correct, score };
+      return {
+        valid: true,
+        correct,
+        score,
+        userAnswer: `Matched ${result.matchedPairIds.length}/${c.pairs.length} pairs`,
+        correctAnswer: `All ${c.pairs.length} pairs matched`,
+      };
     }
     case "match-connect": {
       const c = content as MatchConnect;
@@ -149,7 +185,19 @@ export function scoreResult(
       const got = new Set(result.connections.map(key));
       const correct =
         got.size === need.size && [...need].every((k) => got.has(k));
-      return { valid: true, correct, score: correct ? 100 : 0 };
+      const leftLabel = new Map(c.left.map((n) => [n.id, n.label]));
+      const rightLabel = new Map(c.right.map((n) => [n.id, n.label]));
+      const toText = (conns: { leftId: string; rightId: string }[]) =>
+        conns
+          .map((cn) => `${leftLabel.get(cn.leftId) ?? cn.leftId} → ${rightLabel.get(cn.rightId) ?? cn.rightId}`)
+          .join("; ");
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: toText(result.connections) || "(no connections)",
+        correctAnswer: toText(c.solution),
+      };
     }
     case "sequence-builder": {
       const c = content as SequenceBuilder;
@@ -157,7 +205,16 @@ export function scoreResult(
       const correct =
         result.order.length === c.correctOrder.length &&
         result.order.every((id, i) => id === c.correctOrder[i]);
-      return { valid: true, correct, score: correct ? 100 : 0 };
+      const stepText = new Map(c.steps.map((s) => [s.id, s.text]));
+      const toText = (order: string[]) =>
+        order.map((id) => stepText.get(id) ?? id).join(" → ");
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: toText(result.order),
+        correctAnswer: toText(c.correctOrder),
+      };
     }
     case "sort-categorize": {
       const c = content as SortCategorize;
@@ -166,7 +223,19 @@ export function scoreResult(
       const correct =
         result.placements.length === c.items.length &&
         result.placements.every((p) => key.get(p.itemId) === p.categoryId);
-      return { valid: true, correct, score: correct ? 100 : 0 };
+      const itemLabel = new Map(c.items.map((it) => [it.id, it.label]));
+      const categoryLabel = new Map(c.categories.map((cat) => [cat.id, cat.label]));
+      const toText = (placements: { itemId: string; categoryId: string }[]) =>
+        placements
+          .map((p) => `${itemLabel.get(p.itemId) ?? p.itemId}: ${categoryLabel.get(p.categoryId) ?? p.categoryId}`)
+          .join("; ");
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: toText(result.placements) || "(no placements)",
+        correctAnswer: toText(c.items.map((it) => ({ itemId: it.id, categoryId: it.categoryId }))),
+      };
     }
     case "sequence-sort": {
       const c = content as SequenceSort;
@@ -174,7 +243,16 @@ export function scoreResult(
       const correct =
         result.order.length === c.correctOrder.length &&
         result.order.every((id, i) => id === c.correctOrder[i]);
-      return { valid: true, correct, score: correct ? 100 : 0 };
+      const stepLabel = new Map(c.steps.map((s) => [s.id, s.label]));
+      const toText = (order: string[]) =>
+        order.map((id) => stepLabel.get(id) ?? id).join(" → ");
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: toText(result.order),
+        correctAnswer: toText(c.correctOrder),
+      };
     }
     case "swap-pairs": {
       const c = content as SwapPairs;
@@ -182,7 +260,16 @@ export function scoreResult(
       const correct =
         result.finalOrder.length === c.correctOrder.length &&
         result.finalOrder.every((id, i) => id === c.correctOrder[i]);
-      return { valid: true, correct, score: correct ? 100 : 0 };
+      const tileContent = new Map(c.tiles.map((t) => [t.id, t.content]));
+      const toText = (order: string[]) =>
+        order.map((id) => tileContent.get(id) ?? id).join(" → ");
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: toText(result.finalOrder),
+        correctAnswer: toText(c.correctOrder),
+      };
     }
     case "fill-the-blank": {
       const c = content as FillTheBlank;
@@ -190,7 +277,18 @@ export function scoreResult(
       const correct = Object.entries(c.solution).every(
         ([blankId, tokenId]) => result.filled[blankId] === tokenId,
       );
-      return { valid: true, correct, score: correct ? 100 : 0 };
+      const tokenText = new Map(c.tokenBank.map((t) => [t.id, t.text]));
+      const toText = (filled: Record<string, string>) =>
+        c.blankIds
+          .map((blankId) => tokenText.get(filled[blankId]) ?? filled[blankId] ?? "(blank)")
+          .join("; ");
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: toText(result.filled),
+        correctAnswer: toText(c.solution),
+      };
     }
     case "jigsaw-assembly": {
       const c = content as JigsawAssembly;
@@ -198,7 +296,19 @@ export function scoreResult(
       const correct = c.slots.every(
         (slot) => result.placements[slot.id] === slot.acceptsPieceId,
       );
-      return { valid: true, correct, score: correct ? 100 : 0 };
+      const pieceLabel = new Map(c.pieces.map((p) => [p.id, p.label]));
+      const toText = (placements: Record<string, string>) =>
+        c.slots
+          .map((slot) => `${slot.label ?? slot.id}: ${pieceLabel.get(placements[slot.id]) ?? placements[slot.id] ?? "(empty)"}`)
+          .join("; ");
+      const solutionPlacements = Object.fromEntries(c.slots.map((s) => [s.id, s.acceptsPieceId]));
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: toText(result.placements),
+        correctAnswer: toText(solutionPlacements),
+      };
     }
     case "path-connect": {
       const c = content as PathConnect;
@@ -206,7 +316,16 @@ export function scoreResult(
       const correct =
         result.path.length === c.correctPath.length &&
         result.path.every((id, i) => id === c.correctPath[i]);
-      return { valid: true, correct, score: correct ? 100 : 0 };
+      const nodeLabel = new Map(c.nodes.map((n) => [n.id, n.label]));
+      const toText = (path: string[]) =>
+        path.map((id) => nodeLabel.get(id) ?? id).join(" → ");
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: toText(result.path),
+        correctAnswer: toText(c.correctPath),
+      };
     }
     default: {
       // Exhaustiveness guard.

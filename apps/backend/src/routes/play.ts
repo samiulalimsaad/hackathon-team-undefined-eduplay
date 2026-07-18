@@ -72,7 +72,22 @@ function shuffleContent(engine: string, content: Record<string, unknown>): Recor
       if (Array.isArray(c.boxes)) c.boxes = shuffleArray(c.boxes)
       break
     case "path-connect":
-      if (Array.isArray(c.nodes)) c.nodes = shuffleArray(c.nodes)
+      // Shuffling the nodes array order has no visual effect (the renderer
+      // positions/looks up nodes by id, not array index). Mirror the layout
+      // instead so the correct path isn't always drawn in the same
+      // direction, regardless of how the AI laid it out.
+      if (Array.isArray(c.nodes)) {
+        const flipX = Math.random() < 0.5
+        const flipY = Math.random() < 0.5
+        c.nodes = c.nodes.map((n) => {
+          const node = n as { x: number; y: number; [k: string]: unknown }
+          return {
+            ...node,
+            x: flipX ? 1 - node.x : node.x,
+            y: flipY ? 1 - node.y : node.y,
+          }
+        })
+      }
       break
     // memory-match: frontend already shuffles the deck
   }

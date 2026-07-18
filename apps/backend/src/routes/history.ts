@@ -53,6 +53,7 @@ historyRouter.get("/", async (req, res) => {
         subtopicName: subtopicNameById.get(String(a.subtopicId)) ?? "Unknown",
         topicName: topicNameById.get(String(a.topicId)) ?? "Unknown",
         engines: a.engines,
+        questionResults: a.questionResults,
         aggregateScore: a.aggregateScore,
         aggregateCorrect: a.aggregateCorrect,
         xpAwarded: a.xpAwarded,

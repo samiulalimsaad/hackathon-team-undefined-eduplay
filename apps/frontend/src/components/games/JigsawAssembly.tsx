@@ -1,12 +1,25 @@
 import { useMemo, useState } from 'react'
-import { DndContext, type DragEndEvent } from '@dnd-kit/core'
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
 import { motion } from 'framer-motion'
 import type {
   JigsawAssembly as JigsawAssemblyContent,
   JigsawAssemblyResult,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
-import { GameHeader, DraggableItem, DroppableZone } from './shared'
+import {
+  GameHeader,
+  DraggableItem,
+  DroppableZone,
+  useDragOverlayState,
+} from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 import { MarkdownText } from '../ui-game/MarkdownText'
 
@@ -24,6 +37,11 @@ export function JigsawAssembly({
   const [placements, setPlacements] = useState<Record<string, string>>({})
   const { play } = useSoundEffects()
 
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor),
+  )
+
   const pieceById = useMemo(
     () => new Map(content.pieces.map((p) => [p.id, p])),
     [content.pieces],
@@ -40,6 +58,12 @@ export function JigsawAssembly({
     play('match-success')
     setPlacements((prev) => ({ ...prev, [slotId]: pieceId }))
   }
+
+  const { activeId, onDragStart, onDragEnd } = useDragOverlayState(handleDragEnd)
+
+  const activePiece = activeId
+    ? pieceById.get(activeId.replace('piece:', ''))
+    : null
 
   const handleSubmit = () => {
     const result: JigsawAssemblyResult = { placements }
@@ -64,7 +88,11 @@ export function JigsawAssembly({
         progress={content.slots.length ? placedCount / content.slots.length : 0}
       />
 
-      <DndContext onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+      >
         <div
           className="mb-4 grid gap-3"
           style={{
@@ -116,6 +144,13 @@ export function JigsawAssembly({
             <p className="text-xs text-cream/80">All pieces placed.</p>
           )}
         </div>
+        <DragOverlay>
+          {activePiece ? (
+            <div className="rounded-md border border-neon-cyan/60 bg-black/20 px-3 py-2 text-sm text-cream shadow-glow-sm">
+              <MarkdownText content={activePiece.label} />
+            </div>
+          ) : null}
+        </DragOverlay>
       </DndContext>
     </GameShell>
   )

@@ -1,12 +1,25 @@
 import { useMemo, useState } from 'react'
-import { DndContext, type DragEndEvent } from '@dnd-kit/core'
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
 import { motion } from 'framer-motion'
 import type {
   MatchConnect as MatchConnectContent,
   MatchConnectResult,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
-import { GameHeader, DraggableItem, DroppableZone } from './shared'
+import {
+  GameHeader,
+  DraggableItem,
+  DroppableZone,
+  useDragOverlayState,
+} from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 import { MarkdownText } from '../ui-game/MarkdownText'
 
@@ -23,6 +36,11 @@ export function MatchConnect({
   // One right per left (leftId -> rightId).
   const [links, setLinks] = useState<Record<string, string>>({})
   const { play } = useSoundEffects()
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor),
+  )
 
   const rightById = useMemo(
     () => new Map(content.right.map((r) => [r.id, r])),
@@ -42,6 +60,12 @@ export function MatchConnect({
     play('match-success')
     setLinks((prev) => ({ ...prev, [leftId]: rightId }))
   }
+
+  const { activeId, onDragStart, onDragEnd } = useDragOverlayState(handleDragEnd)
+
+  const activeRight = activeId
+    ? rightById.get(activeId.replace('right:', ''))
+    : null
 
   const handleSubmit = () => {
     const result: MatchConnectResult = {
@@ -70,7 +94,11 @@ export function MatchConnect({
         progress={content.left.length ? Object.keys(links).length / content.left.length : 0}
       />
 
-      <DndContext onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+      >
         <div className="grid grid-cols-2 gap-6">
           {/* Left column — drop targets */}
           <ul className="flex flex-col gap-2">
@@ -119,6 +147,13 @@ export function MatchConnect({
             )}
           </ul>
         </div>
+        <DragOverlay>
+          {activeRight ? (
+            <div className="w-full rounded-lg border border-neon-cyan/60 bg-black/20 px-3 py-2 text-left text-sm text-cream shadow-glow-sm">
+              <MarkdownText content={activeRight.label} />
+            </div>
+          ) : null}
+        </DragOverlay>
       </DndContext>
 
       <p className="mt-4 text-center text-xs text-cream/85">

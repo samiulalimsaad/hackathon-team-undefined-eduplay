@@ -1,12 +1,25 @@
 import { useState } from 'react'
-import { DndContext, type DragEndEvent } from '@dnd-kit/core'
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
 import { motion } from 'framer-motion'
 import type {
   SortCategorize as SortCategorizeContent,
   SortCategorizeResult,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
-import { GameHeader, DraggableItem, DroppableZone } from './shared'
+import {
+  GameHeader,
+  DraggableItem,
+  DroppableZone,
+  useDragOverlayState,
+} from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 import { MarkdownText } from '../ui-game/MarkdownText'
 
@@ -24,6 +37,11 @@ export function SortCategorize({
   const [placements, setPlacements] = useState<Record<string, string>>({})
   const { play } = useSoundEffects()
 
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor),
+  )
+
   const unplacedItems = content.items.filter((item) => !placements[item.id])
   const allPlaced = unplacedItems.length === 0
 
@@ -35,6 +53,12 @@ export function SortCategorize({
     play('match-success')
     setPlacements((prev) => ({ ...prev, [itemId]: categoryId }))
   }
+
+  const { activeId, onDragStart, onDragEnd } = useDragOverlayState(handleDragEnd)
+
+  const activeItem = activeId
+    ? content.items.find((i) => i.id === activeId.replace('item:', ''))
+    : null
 
   const handleSubmit = () => {
     const result: SortCategorizeResult = {
@@ -67,7 +91,11 @@ export function SortCategorize({
         }
       />
 
-      <DndContext onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+      >
         {/* Category buckets */}
         <div
           className="mb-4 grid gap-4"
@@ -120,6 +148,13 @@ export function SortCategorize({
             <p className="text-xs text-cream/80">All items placed.</p>
           )}
         </div>
+        <DragOverlay>
+          {activeItem ? (
+            <div className="rounded-lg border border-neon-cyan/60 bg-black/20 px-3 py-1.5 text-sm text-cream shadow-glow-sm">
+              <MarkdownText content={activeItem.label} />
+            </div>
+          ) : null}
+        </DragOverlay>
       </DndContext>
 
       <p className="mt-4 text-center text-xs text-cream/70">

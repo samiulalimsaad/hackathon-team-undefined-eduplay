@@ -11,6 +11,7 @@ import { pageTransition } from '../lib/motion/variants'
 import { cn } from './ui-game/cn'
 import {
   CurrencyPill,
+  ScrollHint,
   XPBar,
 } from './ui-game'
 
@@ -113,7 +114,7 @@ export function AppShell() {
 
       <main
         className={cn(
-          'game-scrollbar mx-auto flex w-full flex-1 flex-col',
+          'hide-scrollbar mx-auto flex w-full flex-1 flex-col',
           onTopicHome
             ? 'max-w-none overflow-hidden px-0'
             : 'max-w-5xl overflow-y-auto px-6 py-8',
@@ -132,6 +133,7 @@ export function AppShell() {
           </motion.div>
         </AnimatePresence>
       </main>
+      <ScrollHint />
     </div>
   )
 }

@@ -59,7 +59,7 @@ export function Profile() {
   const avatarInitial = (user?.name?.trim()?.[0] ?? 'A').toUpperCase()
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-2xl space-y-6 pb-16">
       <div className="space-y-1">
         <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
           Profile

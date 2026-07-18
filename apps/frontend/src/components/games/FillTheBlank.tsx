@@ -1,12 +1,25 @@
 import { useMemo, useState } from 'react'
-import { DndContext, type DragEndEvent } from '@dnd-kit/core'
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
 import { motion } from 'framer-motion'
 import type {
   FillTheBlank as FillTheBlankContent,
   FillTheBlankResult,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
-import { GameHeader, DraggableItem, DroppableZone } from './shared'
+import {
+  GameHeader,
+  DraggableItem,
+  DroppableZone,
+  useDragOverlayState,
+} from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 import { MarkdownText } from '../ui-game/MarkdownText'
 
@@ -44,6 +57,11 @@ export function FillTheBlank({
   const [filled, setFilled] = useState<Record<string, string>>({})
   const { play } = useSoundEffects()
 
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor),
+  )
+
   const segments = useMemo(() => splitTemplate(content.template), [content.template])
 
   const tokenById = useMemo(
@@ -62,6 +80,12 @@ export function FillTheBlank({
     play('match-success')
     setFilled((prev) => ({ ...prev, [blankId]: tokenId }))
   }
+
+  const { activeId, onDragStart, onDragEnd } = useDragOverlayState(handleDragEnd)
+
+  const activeToken = activeId
+    ? tokenById.get(activeId.replace('token:', ''))
+    : null
 
   const handleSubmit = () => {
     const result: FillTheBlankResult = { filled }
@@ -86,7 +110,11 @@ export function FillTheBlank({
         progress={content.blankIds.length ? filledCount / content.blankIds.length : 0}
       />
 
-      <DndContext onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+      >
         <p className="mb-6 rounded-lg border border-wood-border/30 bg-black/10 p-4 leading-8 text-cream">
           {segments.map((seg, i) => {
             if (seg.type === 'text') return <span key={i}>{seg.value}</span>
@@ -128,6 +156,13 @@ export function FillTheBlank({
             <p className="text-xs text-cream/80">All tokens placed.</p>
           )}
         </div>
+        <DragOverlay>
+          {activeToken ? (
+            <div className="rounded-md border border-neon-cyan/60 bg-black/20 px-3 py-1.5 font-mono text-sm text-cream shadow-glow-sm">
+              <MarkdownText content={activeToken.text} />
+            </div>
+          ) : null}
+        </DragOverlay>
       </DndContext>
     </GameShell>
   )

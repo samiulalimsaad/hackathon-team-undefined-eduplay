@@ -6,6 +6,7 @@ export interface LeaderboardEntry {
   displayName: string
   score: number
   level: number
+  isGuest: boolean
 }
 
 export interface LeaderboardResponse {

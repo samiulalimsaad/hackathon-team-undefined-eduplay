@@ -44,7 +44,7 @@ export function DraggableItem({
         typeof className === 'function'
           ? ''
           : isDragging
-            ? 'opacity-70 shadow-glow-sm z-50'
+            ? 'opacity-0 shadow-glow-sm z-50'
             : ''
       }`}
     >

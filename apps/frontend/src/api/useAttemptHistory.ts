@@ -1,5 +1,6 @@
 import useSWR from 'swr'
 import { fetcher } from './client'
+import type { QuestionResult } from './useScore'
 
 export interface Attempt {
   id: string
@@ -7,6 +8,7 @@ export interface Attempt {
   subtopicName: string
   topicName: string
   engines: string[]
+  questionResults?: QuestionResult[]
   aggregateScore: number
   aggregateCorrect: boolean
   xpAwarded: number

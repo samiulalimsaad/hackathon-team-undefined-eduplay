@@ -1,11 +1,24 @@
 import { useState } from 'react'
-import { DndContext, type DragEndEvent } from '@dnd-kit/core'
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
 import type {
   SwapPairs as SwapPairsContent,
   SwapPairsResult,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
-import { GameHeader, DraggableItem, DroppableZone } from './shared'
+import {
+  GameHeader,
+  DraggableItem,
+  DroppableZone,
+  useDragOverlayState,
+} from './shared'
 import { useSoundEffects } from '../../lib/sound/useSoundEffects'
 import { MarkdownText } from '../ui-game/MarkdownText'
 
@@ -22,7 +35,10 @@ export function SwapPairs({ content, onComplete }: GameProps<SwapPairsContent>) 
   const [swapCount, setSwapCount] = useState(0)
   const { play } = useSoundEffects()
 
-  const columns = Math.min(4, Math.ceil(Math.sqrt(tiles.length)))
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor),
+  )
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
@@ -41,6 +57,14 @@ export function SwapPairs({ content, onComplete }: GameProps<SwapPairsContent>) 
     })
     setSwapCount((c) => c + 1)
   }
+
+  const { activeId, onDragStart, onDragEnd } = useDragOverlayState(handleDragEnd)
+
+  const columns = Math.min(4, Math.ceil(Math.sqrt(tiles.length)))
+
+  const activeTile = activeId
+    ? tiles.find((t) => t.id === activeId.replace('tile:', ''))
+    : null
 
   const handleSubmit = () => {
     const result: SwapPairsResult = { finalOrder: tiles.map((t) => t.id) }
@@ -62,7 +86,11 @@ export function SwapPairs({ content, onComplete }: GameProps<SwapPairsContent>) 
     >
       <GameHeader stats={[{ label: 'swaps', value: swapCount }]} />
 
-      <DndContext onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+      >
         <div
           className="grid gap-3"
           style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
@@ -83,6 +111,13 @@ export function SwapPairs({ content, onComplete }: GameProps<SwapPairsContent>) 
             </DroppableZone>
           ))}
         </div>
+        <DragOverlay>
+          {activeTile ? (
+            <div className="flex aspect-square items-center justify-center rounded-lg border border-neon-cyan/60 bg-black/20 p-2 text-center font-mono text-sm text-cream shadow-glow-sm">
+              <MarkdownText content={activeTile.content} />
+            </div>
+          ) : null}
+        </DragOverlay>
       </DndContext>
 
       <p className="mt-4 text-center text-xs text-cream/85">

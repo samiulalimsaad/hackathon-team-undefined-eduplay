@@ -64,6 +64,9 @@ export function Leaderboard() {
                     </span>
                     <span className="truncate">
                       {row.displayName}
+                      {row.isGuest && (
+                        <span className="ml-2 text-xs text-muted">(guest)</span>
+                      )}
                       {isCurrentUser && (
                         <span className="ml-2 text-xs text-neon-cyan">(you)</span>
                       )}

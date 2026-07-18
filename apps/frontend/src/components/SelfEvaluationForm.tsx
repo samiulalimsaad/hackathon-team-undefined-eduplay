@@ -7,10 +7,11 @@ import { fadeUp } from '../lib/motion/variants'
 import { useSoundEffects } from '../lib/sound/useSoundEffects'
 import { getScoreLabel } from '../lib/selfEvalLabels'
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const QUESTIONS = [
   {
     key: 'learningProblems' as const,
-    question: 'Have Student learning problems?',
+    question: 'Do you face any learning difficulties?',
     levels: [
       { score: 1, description: 'I face significant learning problems. I struggle to understand the materials and need immediate help or a different approach to catch up.' },
       { score: 2, description: 'I have frequent learning difficulties, but I am slowly figuring things out. I need some guidance to overcome these hurdles.' },
@@ -32,7 +33,7 @@ export const QUESTIONS = [
   },
   {
     key: 'consistency' as const,
-    question: 'Is the student consistent in learning?',
+    question: 'Are you consistent with your learning?',
     levels: [
       { score: 1, description: 'I am very inconsistent with my studies. I struggle to stick to a routine, frequently procrastinate, and often leave things to the last minute. I need to seriously focus on building a daily habit.' },
       { score: 2, description: 'I try to maintain a study schedule, but I frequently break it. I am working on being more disciplined, but I still have periods where I lose focus and fall behind.' },
@@ -56,7 +57,7 @@ interface SelfEvaluationFormProps {
 
 /**
  * Self-assessment stepper for onboarding and settings.
- * Students rate themselves on 3 questions using a 1-5 scale, one question per step.
+ * Learners rate themselves on 3 questions using a 1-5 scale, one question per step.
  */
 export function SelfEvaluationForm({
   mode,

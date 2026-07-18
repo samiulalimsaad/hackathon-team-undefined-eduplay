@@ -146,11 +146,11 @@ export const ENGINE_META: Record<Engine, { name: string; description: string; ic
   },
   "path-connect": {
     name: "Path Connect",
-    description: "Tap nodes in sequence to trace the correct path",
+    description: "Explore the fog and tap your way to the end before your energy runs out",
     icon: "🕸️",
     howToPlay: {
-      en: "You'll see a graph with nodes connected by lines. Tap the nodes in the correct order to trace the right path from start to finish. Think about which direction to go at each node. Connect all nodes in the right sequence!",
-      bn: "একটা Graph দেখবেন, যেখানে Node গুলো লাইন দিয়ে যুক্ত। শুরু থেকে শেষ পর্যন্ত সঠিক পথ তৈরি করতে Node গুলোতে ঠিক Order-এ Tap করুন। প্রতিটা Node-এ কোন দিকে যাবেন, ভাবুন। সব Node সঠিক Order-এ Connect করুন!",
+      en: "You start at one node and can only see the nodes right next to you — the rest is hidden in fog. Read each node's label and tap the one that continues the correct path. Each tap costs energy, so a wrong turn burns your limited budget. If you run out of energy before reaching the end, reset and try again with what you learned.",
+      bn: "আপনি একটা Node থেকে শুরু করবেন, শুধু পাশের Node গুলো দেখতে পাবেন — বাকিটা কুয়াশায় ঢাকা। প্রতিটা Node-এর Label পড়ে সঠিক পথের পরের Node-এ Tap করুন। প্রতিটা Tap-এ Energy খরচ হয়, তাই ভুল পথে গেলে Energy কমে যাবে। শেষে পৌঁছানোর আগে Energy শেষ হয়ে গেলে Reset করে আবার চেষ্টা করুন।",
     },
   },
 };

@@ -1,13 +1,14 @@
-import { createFileRoute, Navigate } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useSession } from '../api/client'
+import { useEffect, useRef } from 'react'
+import { authClient, useSession } from '../api/client'
 import { AppShell } from '../components/AppShell'
 
 /**
- * Pathless layout route that gates every child route behind an authenticated
- * session. While the session resolves, show a loader; if unauthenticated,
- * redirect to /login; otherwise render the app chrome (which renders the child
- * route via <Outlet/>). Session is read client-side via better-auth's useSession.
+ * Pathless layout route that gates every child route behind a session —
+ * a real login or a silent guest (anonymous) session — so nobody has to see
+ * a login form before trying a game. Session is read client-side via
+ * better-auth's useSession.
  */
 export const Route = createFileRoute('/_authed')({
   component: AuthedLayout,
@@ -15,14 +16,20 @@ export const Route = createFileRoute('/_authed')({
 
 function AuthedLayout() {
   const { data: session, isPending } = useSession()
+  const signingInAsGuest = useRef(false)
 
-  if (!isPending && !session) {
-    return <Navigate to="/login" replace />
-  }
+  useEffect(() => {
+    if (!isPending && !session && !signingInAsGuest.current) {
+      signingInAsGuest.current = true
+      authClient.signIn.anonymous().finally(() => {
+        signingInAsGuest.current = false
+      })
+    }
+  }, [isPending, session])
 
   return (
     <AnimatePresence mode="wait" initial={false}>
-      {isPending ? (
+      {isPending || !session ? (
         <motion.div
           key="session-loading"
           initial={{ opacity: 0 }}

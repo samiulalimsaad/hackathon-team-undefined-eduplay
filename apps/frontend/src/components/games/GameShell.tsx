@@ -41,7 +41,7 @@ export function GameShell({
   const [infoOpen, setInfoOpen] = useState(false)
 
   return (
-    <GlassPanel glow="primary" className="p-6">
+    <GlassPanel glow="primary" className="p-4 sm:p-6">
       {title && (
         <div className="mb-4 flex items-center gap-2">
           <h2 className="font-display text-lg font-bold text-cream">

@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
-import { ENGINE_META } from '@eduplay/schemas'
 import { Modal, GameButton, AchievementCard, ParticleBurst, useCountUp } from '../../ui-game'
 import { useSoundEffects } from '../../../lib/sound/useSoundEffects'
+import { QuestionBreakdownList } from './QuestionBreakdownList'
 import {
   buildEngineVictoryResults,
   buildFlowRewardResults,
@@ -42,7 +42,7 @@ export function ResultsScreen(props: ResultsScreenProps) {
   }, [open])
 
   return (
-    <Modal open={open} labelledBy="results-screen-title" onClose={onClose} className="relative overflow-hidden p-6 max-h-[90vh] overflow-y-auto">
+    <Modal open={open} labelledBy="results-screen-title" onClose={onClose} className="relative max-w-md p-6 sm:max-w-lg">
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {open &&
           `${data.title}. Score: ${data.totalScore}.${
@@ -83,40 +83,7 @@ export function ResultsScreen(props: ResultsScreenProps) {
           <p className="mb-3 text-xs font-medium uppercase tracking-wide text-cream/85">
             Question Breakdown
           </p>
-          <div className="space-y-2">
-            {data.perQuestion.map((q, i) => {
-              const meta = ENGINE_META[q.engine as keyof typeof ENGINE_META]
-              return (
-                <div
-                  key={i}
-                  className="flex items-center justify-between rounded-lg border border-wood-border/30 bg-black/10 px-3 py-2"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${
-                      q.correct
-                        ? 'bg-success/20 text-success'
-                        : 'bg-red-500/20 text-red-400'
-                    }`}>
-                      {q.correct ? '✓' : '✗'}
-                    </span>
-                    <span className="text-xs text-cream/85">
-                      Q{i + 1}
-                    </span>
-                    {meta && (
-                      <span className="text-xs text-cream/60">
-                        {meta.icon} {meta.name}
-                      </span>
-                    )}
-                  </div>
-                  <span className={`text-xs font-medium ${
-                    q.correct ? 'text-success' : 'text-red-400'
-                  }`}>
-                    {q.score} pts
-                  </span>
-                </div>
-              )
-            })}
-          </div>
+          <QuestionBreakdownList perQuestion={data.perQuestion} />
         </div>
       )}
 

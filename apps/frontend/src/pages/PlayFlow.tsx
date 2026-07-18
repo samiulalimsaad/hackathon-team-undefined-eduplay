@@ -2,13 +2,16 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useSWRConfig } from 'swr'
 import { ENGINE_META } from '@eduplay/schemas'
+import type { SelfEvaluation } from '@eduplay/schemas'
 import { startPlay } from '../api/usePlay'
 import { submitScore } from '../api/useScore'
+import { saveSelfEvaluation, useSelfEvaluation } from '../api/useSelfEvaluation'
 import { useGameStore } from '../store/gameStore'
 import { EngineRenderer } from '../components/games/EngineRenderer'
 import { LearnCard } from '../components/LearnCard'
-import { GameButton } from '../components/ui-game'
-import { ResultsScreen } from '../components/games/shared'
+import { SelfEvaluationForm } from '../components/SelfEvaluationForm'
+import { GameButton, GlassPanel } from '../components/ui-game'
+import { ResultsScreen, QuestionBreakdownList } from '../components/games/shared'
 import { useMusicManager } from '../lib/sound/musicContext'
 
 /**
@@ -48,6 +51,22 @@ export function PlayFlow({
   const reset = useGameStore((s) => s.reset)
 
   const [submitting, setSubmitting] = useState(false)
+
+  const { data: selfEvalData } = useSelfEvaluation()
+  const [selfEvalSubmitting, setSelfEvalSubmitting] = useState(false)
+  const [selfEvalSaved, setSelfEvalSaved] = useState(false)
+
+  const handleSelfEvaluationSubmit = async (scores: SelfEvaluation) => {
+    setSelfEvalSubmitting(true)
+    setSelfEvalSaved(false)
+    try {
+      await saveSelfEvaluation(scores)
+      await mutate('/api/self-evaluation')
+      setSelfEvalSaved(true)
+    } finally {
+      setSelfEvalSubmitting(false)
+    }
+  }
 
   const begunFor = useRef<string | null>(null)
 
@@ -214,6 +233,36 @@ export function PlayFlow({
       {phase === 'learn' && scoreResponse && (
         <div className="space-y-6">
           <LearnCard markdown={scoreResponse.learnCard} />
+
+          {scoreResponse.perQuestion && scoreResponse.perQuestion.length > 0 && (
+            <GlassPanel className="p-6 sm:p-8">
+              <p className="mb-4 text-xs font-medium uppercase tracking-wide text-gold">
+                Your answers
+              </p>
+              <QuestionBreakdownList perQuestion={scoreResponse.perQuestion} />
+            </GlassPanel>
+          )}
+
+          <GlassPanel className="p-6 sm:p-8">
+            <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gold">
+              How did that feel?
+            </p>
+            <p className="mb-4 text-xs text-cream/70">
+              Rate yourself — this helps us personalize your next games.
+            </p>
+            {selfEvalSaved && (
+              <p className="mb-4 rounded-lg border border-green-900/60 bg-green-950/30 px-4 py-2.5 text-sm text-green-300">
+                Self-evaluation saved.
+              </p>
+            )}
+            <SelfEvaluationForm
+              mode="settings"
+              initial={selfEvalData?.selfEvaluation ?? undefined}
+              submitting={selfEvalSubmitting}
+              onSubmit={(scores) => void handleSelfEvaluationSubmit(scores)}
+            />
+          </GlassPanel>
+
           <div className="flex justify-end gap-3">
             <GameButton variant="secondary" onClick={() => {
               reset()

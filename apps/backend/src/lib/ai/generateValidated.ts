@@ -13,6 +13,27 @@ export function isTransient(err: unknown): boolean {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
+ * Shared JSON-output contract appended to every prompt, regardless of engine
+ * or AI_PROVIDER. Prompt builders describe the desired shape; this trailer
+ * forces strict, provider-agnostic compliance so switching providers doesn't
+ * change output reliability (e.g. the OpenRouter path has no API-level
+ * structured-output forcing and relied on this text alone).
+ */
+function withJsonContract(prompt: string): string {
+  return `${prompt}
+
+OUTPUT FORMAT — follow exactly, no exceptions:
+- Respond with ONLY a single valid JSON object. No markdown code fences, no
+  backticks, no explanation, no text before or after the JSON.
+- The JSON must be syntactically valid: double-quoted keys/strings, no
+  trailing commas, no comments, no unquoted values.
+- Match the field names and structure described above exactly — do not add,
+  rename, or omit fields.
+- Do not wrap the object in another object or array unless explicitly shown
+  above.`;
+}
+
+/**
  * Call the provider, retrying TRANSIENT failures (503 overloaded, 429 rate limit,
  * network blips) with exponential backoff. This is separate from the Zod
  * self-correction loop below — an overloaded model isn't a bad-shape problem, so
@@ -55,16 +76,41 @@ export async function generateValidated(
   prompt: string,
   quality: "bulk" | "high",
   maxRetries = 2,
+  /**
+   * Optional structural check beyond Zod shape validation (e.g. graph
+   * topology quality). Returns null when content passes, or a reason string
+   * fed back into the re-prompt loop when it doesn't. Unlike a Zod failure,
+   * exhausting retries here falls back to returning the last shape-valid
+   * attempt rather than throwing — this is a quality gate, not a
+   * correctness gate.
+   */
+  postValidate?: (data: unknown) => string | null,
 ): Promise<unknown> {
   const provider = getProvider();
   const schema = ENGINE_SCHEMAS[engine];
   let lastError: unknown;
+  let lastValid: unknown;
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     // Provider call retries transient overload/rate-limit errors internally.
-    const raw = await generateWithBackoff(provider, engine, prompt, quality);
+    const raw = await generateWithBackoff(
+      provider,
+      engine,
+      withJsonContract(prompt),
+      quality,
+    );
     const parsed = schema.safeParse(raw);
-    if (parsed.success) return parsed.data;
+    if (parsed.success) {
+      const issue = postValidate?.(parsed.data);
+      if (!issue) return parsed.data;
+
+      lastValid = parsed.data;
+      process.stderr.write(
+        `Attempt ${attempt}/${maxRetries} failed quality check; retrying. ${issue}\n`,
+      );
+      prompt = `${prompt}\n\n${issue}\nReturn corrected JSON.`;
+      continue;
+    }
 
     lastError = parsed.error;
     process.stderr.write(
@@ -74,6 +120,12 @@ export async function generateValidated(
     prompt = `${prompt}\n\nPrevious attempt was invalid: ${JSON.stringify(
       parsed.error.issues,
     )}\nReturn corrected JSON.`;
+  }
+  if (lastValid !== undefined) {
+    process.stderr.write(
+      `Exhausted retries on quality check for ${engine}; accepting last shape-valid attempt.\n`,
+    );
+    return lastValid;
   }
   throw new Error(
     `Failed to generate valid ${engine} content after ${maxRetries} attempts: ${String(lastError)}`,

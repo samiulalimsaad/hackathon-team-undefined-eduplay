@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   DndContext,
+  DragOverlay,
   closestCenter,
   KeyboardSensor,
   PointerSensor,
@@ -20,7 +21,7 @@ import type {
   SequenceSortResult,
 } from '@eduplay/schemas'
 import { GameShell, type GameProps } from './GameShell'
-import { GameHeader, SortableItem } from './shared'
+import { GameHeader, SortableItem, useDragOverlayState } from './shared'
 import { MarkdownText } from '../ui-game/MarkdownText'
 
 /**
@@ -52,6 +53,11 @@ export function SequenceSort({
     })
   }
 
+  const { activeId, onDragStart, onDragEnd } = useDragOverlayState(handleDragEnd)
+
+  const activeStep = activeId ? steps.find((s) => s.id === activeId) : null
+  const activeIndex = activeStep ? steps.findIndex((s) => s.id === activeId) : -1
+
   const handleSubmit = () => {
     const result: SequenceSortResult = { order: steps.map((s) => s.id) }
     onComplete(result)
@@ -81,7 +87,8 @@ export function SequenceSort({
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
         >
           <SortableContext
             items={steps.map((s) => s.id)}
@@ -103,6 +110,16 @@ export function SequenceSort({
               ))}
             </ul>
           </SortableContext>
+          <DragOverlay>
+            {activeStep ? (
+              <div className="relative flex h-24 w-40 flex-col items-center justify-center rounded-lg border border-neon-cyan/60 bg-black/20 px-3 py-2 text-center font-mono text-sm text-cream shadow-glow-sm">
+                <span className="absolute -top-2 -left-2 flex h-6 w-6 items-center justify-center rounded-full border border-neon-cyan/60 bg-black/60 text-xs font-bold text-neon-cyan">
+                  {activeIndex + 1}
+                </span>
+                <MarkdownText content={activeStep.label} />
+              </div>
+            ) : null}
+          </DragOverlay>
         </DndContext>
       </div>
     </GameShell>

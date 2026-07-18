@@ -30,8 +30,8 @@ export const PathConnectSchema = z.object({
   edges: z.array(PathEdgeSchema).min(2),
   startNodeId: z.string(),
   endNodeId: z.string(),
-  /** The one correct ordered path from start to end. */
-  correctPath: z.array(z.string()).min(2),
+  /** The one correct ordered path from start to end (3+ hops — no trivial 1-2 hop puzzles). */
+  correctPath: z.array(z.string()).min(4),
 });
 export type PathConnect = z.infer<typeof PathConnectSchema>;
 

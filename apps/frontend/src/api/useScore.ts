@@ -10,6 +10,8 @@ export interface QuestionResult {
   correct: boolean
   score: number
   engine: string
+  userAnswer?: string
+  correctAnswer?: string
 }
 
 /** Server's response after scoring a submission (server computes the score). */

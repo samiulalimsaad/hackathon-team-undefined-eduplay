@@ -15,6 +15,10 @@ import { buildPathConnectPrompt } from "./pathConnect.js";
 import { buildTreasureHuntPrompt } from "./treasureHunt.js";
 import { buildMazeExplorerPrompt } from "./mazeExplorer.js";
 import { buildHiddenObjectChallengePrompt } from "./hiddenObjectChallenge.js";
+import { buildPitStopOrderPrompt } from "./pitStopOrder.js";
+import { buildCircuitWirePrompt } from "./circuitWire.js";
+import { buildBananaSplitRacePrompt } from "./bananaSplitRace.js";
+import { buildLaneRacerPrompt } from "./laneRacer.js";
 
 /**
  * Prompt-builder registry — parallels ENGINE_SCHEMAS. This is the backbone of
@@ -38,6 +42,10 @@ export const PROMPT_BUILDERS: Record<Engine, PromptBuilder> = {
   "treasure-hunt": buildTreasureHuntPrompt,
   "maze-explorer": buildMazeExplorerPrompt,
   "hidden-object-challenge": buildHiddenObjectChallengePrompt,
+  "pit-stop-order": buildPitStopOrderPrompt,
+  "circuit-wire": buildCircuitWirePrompt,
+  "banana-split-race": buildBananaSplitRacePrompt,
+  "lane-racer": buildLaneRacerPrompt,
 };
 
 export type { PromptBuilder, PromptContext } from "./types.js";

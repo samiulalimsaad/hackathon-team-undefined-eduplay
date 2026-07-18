@@ -14,6 +14,10 @@ import { MazeExplorerSchema } from "./mazeExplorer.js";
 import { HiddenObjectChallengeSchema } from "./hiddenObjectChallenge.js";
 import { SequenceBuilderSchema } from "./sequenceBuilder.js";
 import { SortCategorizeSchema } from "./sortCategorize.js";
+import { PitStopOrderSchema } from "./pitStopOrder.js";
+import { CircuitWireSchema } from "./circuitWire.js";
+import { BananaSplitRaceSchema } from "./bananaSplitRace.js";
+import { LaneRacerSchema } from "./laneRacer.js";
 
 /**
  * Engine registry — each engine is a fixed frontend template; content is
@@ -45,6 +49,10 @@ export const ENGINES = [
   "treasure-hunt",
   "maze-explorer",
   "hidden-object-challenge",
+  "pit-stop-order",
+  "circuit-wire",
+  "banana-split-race",
+  "lane-racer",
 ] as const;
 export type Engine = (typeof ENGINES)[number];
 export const EngineSchema = z.enum(ENGINES);
@@ -186,6 +194,42 @@ export const ENGINE_META: Record<Engine, { name: string; description: string; ic
       bn: "কোন Object গুলো খুঁজতে হবে তার List পড়ুন। Scene-এ ভালোভাবে খুঁজুন, খুঁজে পেলে Click করুন — পাওয়া Object সবুজ হয়ে জ্বলে উঠবে। ভুল Object বা খালি জায়গায় Click করলে সেটা Misclick হিসেবে গোনা হবে, তাই Click করার আগে ভালো করে দেখুন! সব Target Object খুঁজে পেলে Submit করুন।",
     },
   },
+  "pit-stop-order": {
+    name: "Pit Stop Order",
+    description: "Drag shuffled pit-crew steps into the correct race-day order",
+    icon: "🏎️",
+    howToPlay: {
+      en: "The race car just pulled into the pit! Drag each pit-crew step (jacking up, removing the wheel, putting on the new tire, etc.) into the right order on the conveyor belt. When every step is in the right place, press Submit to send the car back on track!",
+      bn: "Race Car Pit-এ ঢুকেছে! প্রতিটা Pit-Crew Step (Car তোলা, চাকা খোলা, নতুন চাকা লাগানো, ইত্যাদি) Conveyor Belt-এ সঠিক Order-এ Drag করে বসান। সব Step ঠিক জায়গায় বসলে Submit করে Car-টাকে আবার Track-এ পাঠান!",
+    },
+  },
+  "circuit-wire": {
+    name: "Circuit Wire",
+    description: "Wire each component to its matching output on the circuit board",
+    icon: "🔌",
+    howToPlay: {
+      en: "Look at the circuit board. On the left are components (resistors, chips, etc.); on the right are their output values. Drag a right-side output onto the component it belongs to — a green wire lights up. Wire every component correctly, then press Submit!",
+      bn: "Circuit Board-টা দেখুন। বাম পাশে Component (Resistor, Chip, ইত্যাদি); ডান পাশে তাদের Output Value। ডান পাশের Output-টা যে Component-এর, সেখানে Drag করে বসান — সবুজ Wire জ্বলে উঠবে। সব Component সঠিকভাবে Wire করে Submit করুন!",
+    },
+  },
+  "banana-split-race": {
+    name: "Banana Split Race",
+    description: "Answer each question fast to push your monkey down the race track",
+    icon: "🐒",
+    howToPlay: {
+      en: "Your monkey is racing down the jungle track! Read the question, then tap an answer. A correct answer pushes the monkey forward and adds bananas. A wrong answer makes the monkey stumble and lose bananas. Reach the finish line before you run out — the faster you go, the more bananas you collect!",
+      bn: "আপনার বানর Jungle Track-এ Race করছে! Question পড়ুন, তারপর একটা Answer-এ Tap করুন। সঠিক Answer বানরকে সামনে এগিয়ে দেয় এবং Banana যোগ হয়। ভুল Answer-এ বানর হোঁচট খেয়ে Banana হারায়। Finish Line-এ পৌঁছানোর আগে শেষ হয়ে গেলে আর পারবেন না — যত দ্রুত যাবেন, তত বেশি Banana পাবেন!",
+    },
+  },
+  "lane-racer": {
+    name: "Lane Racer",
+    description: "Pick the right lane at every junction to keep the car on the track",
+    icon: "🛣️",
+    howToPlay: {
+      en: "The car is racing down a multi-lane road. A question appears at every junction — read it and tap the lane you think is correct. Pick the right lane and the car speeds forward; pick wrong and it crashes. Survive every junction and finish the race, then press Submit!",
+      bn: "Car Multi-Lane Road-এ Race করছে। প্রতিটা Junction-এ একটা Question আসবে — পড়ুন এবং আপনার মতো সঠিক Lane-এ Tap করুন। সঠিক Lane-এ Car সামনে এগিয়ে যায়; ভুল Lane-এ Car Crash করে। সব Junction পার করে Race শেষ করে Submit করুন!",
+    },
+  },
 };
 
 /** Map engine -> its content Zod schema. Used by the seed script (validate
@@ -206,6 +250,10 @@ export const ENGINE_SCHEMAS = {
   "treasure-hunt": TreasureHuntSchema,
   "maze-explorer": MazeExplorerSchema,
   "hidden-object-challenge": HiddenObjectChallengeSchema,
+  "pit-stop-order": PitStopOrderSchema,
+  "circuit-wire": CircuitWireSchema,
+  "banana-split-race": BananaSplitRaceSchema,
+  "lane-racer": LaneRacerSchema,
 } as const;
 
 /**
@@ -242,6 +290,10 @@ export const ENGINE_CATEGORIES: Record<Engine, readonly Category[]> = {
   "treasure-hunt": ["puzzle", "logic", "action"],
   "maze-explorer": ["action", "logic", "puzzle"],
   "hidden-object-challenge": ["puzzle", "memory", "action"],
+  "pit-stop-order": ["action", "logic"],
+  "circuit-wire": ["action", "logic"],
+  "banana-split-race": ["action", "memory"],
+  "lane-racer": ["action", "logic"],
 } as const;
 
 /** Discriminated union of { engine, content } — the inner core wrapped by the
@@ -262,5 +314,9 @@ export const GameContentSchema = z.discriminatedUnion("engine", [
   z.object({ engine: z.literal("treasure-hunt"), content: TreasureHuntSchema }),
   z.object({ engine: z.literal("maze-explorer"), content: MazeExplorerSchema }),
   z.object({ engine: z.literal("hidden-object-challenge"), content: HiddenObjectChallengeSchema }),
+  z.object({ engine: z.literal("pit-stop-order"), content: PitStopOrderSchema }),
+  z.object({ engine: z.literal("circuit-wire"), content: CircuitWireSchema }),
+  z.object({ engine: z.literal("banana-split-race"), content: BananaSplitRaceSchema }),
+  z.object({ engine: z.literal("lane-racer"), content: LaneRacerSchema }),
 ]);
 export type GameContent = z.infer<typeof GameContentSchema>;

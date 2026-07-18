@@ -15,6 +15,10 @@ import {
   TreasureHuntResultSchema,
   MazeExplorerResultSchema,
   HiddenObjectChallengeResultSchema,
+  PitStopOrderResultSchema,
+  CircuitWireResultSchema,
+  BananaSplitRaceResultSchema,
+  LaneRacerResultSchema,
   envelopeContent,
   type Engine,
   type LayoutMatch,
@@ -31,6 +35,10 @@ import {
   type TreasureHunt,
   type MazeExplorer,
   type HiddenObjectChallenge,
+  type PitStopOrder,
+  type CircuitWire,
+  type BananaSplitRace,
+  type LaneRacer,
   type ScoringConfig,
 } from "@eduplay/schemas";
 import type { BugHunter } from "@eduplay/schemas";
@@ -426,6 +434,113 @@ export function scoreResult(
         score,
         userAnswer: `${toText([...got])} (${result.misclicks} misclicks)`,
         correctAnswer: toText(c.targets),
+      };
+    }
+    case "pit-stop-order": {
+      const c = content as PitStopOrder;
+      const result = PitStopOrderResultSchema.parse(rawResult);
+      const correct =
+        result.order.length === c.correctOrder.length &&
+        result.order.every((id, i) => id === c.correctOrder[i]);
+      const stepLabel = new Map(c.steps.map((s) => [s.id, s.label]));
+      const toText = (order: string[]) =>
+        order.map((id) => stepLabel.get(id) ?? id).join(" → ");
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: toText(result.order),
+        correctAnswer: toText(c.correctOrder),
+      };
+    }
+    case "circuit-wire": {
+      const c = content as CircuitWire;
+      const result = CircuitWireResultSchema.parse(rawResult);
+      // Compare connection SETS (order-independent) via canonical keys.
+      const key = (x: { leftId: string; rightId: string }) =>
+        `${x.leftId}->${x.rightId}`;
+      const need = new Set(c.solution.map(key));
+      const got = new Set(result.connections.map(key));
+      const correct =
+        got.size === need.size && [...need].every((k) => got.has(k));
+      const leftLabel = new Map(c.left.map((n) => [n.id, n.label]));
+      const rightLabel = new Map(c.right.map((n) => [n.id, n.label]));
+      const toText = (conns: { leftId: string; rightId: string }[]) =>
+        conns
+          .map((cn) => `${leftLabel.get(cn.leftId) ?? cn.leftId} → ${rightLabel.get(cn.rightId) ?? cn.rightId}`)
+          .join("; ");
+      return {
+        valid: true,
+        correct,
+        score: correct ? 100 : 0,
+        userAnswer: toText(result.connections) || "(no connections)",
+        correctAnswer: toText(c.solution),
+      };
+    }
+    case "banana-split-race": {
+      const c = content as BananaSplitRace;
+      const result = BananaSplitRaceResultSchema.parse(rawResult);
+      let bananas = 0;
+      let correctCount = 0;
+      const correctByQuestion = new Map(c.questions.map((q) => [q.id, q.correctChoiceId]));
+      const answeredIds = Object.keys(result.answers);
+      for (const qid of answeredIds) {
+        const correctId = correctByQuestion.get(qid);
+        if (!correctId) continue;
+        if (result.answers[qid] === correctId) {
+          bananas += c.bananasPerCorrect;
+          correctCount += 1;
+        } else {
+          bananas -= c.bananasPerWrong;
+        }
+      }
+      const reachedFinish = bananas >= c.finishLine;
+      const totalQuestions = c.questions.length;
+      const correctRatio = totalQuestions > 0 ? correctCount / totalQuestions : 0;
+      // Score = base on reach + accuracy, with a small time bonus.
+      const base = reachedFinish ? 70 : Math.round(correctRatio * 70);
+      const parMs = totalQuestions * 6_000;
+      const timeBonus = result.timeMs > 0 && result.timeMs < parMs
+        ? Math.round(((parMs - result.timeMs) / 1000) * 3)
+        : 0;
+      const score = Math.max(0, Math.min(100, base + timeBonus));
+      const choiceText = new Map<string, string>();
+      for (const q of c.questions) {
+        for (const ch of q.choices) choiceText.set(ch.id, ch.text);
+      }
+      const userAnswer = `${correctCount}/${totalQuestions} correct, ${bananas} bananas`;
+      const correctAnswer = `${c.finishLine} bananas to finish the race`;
+      void choiceText; // reserved for future per-question text
+      return {
+        valid: true,
+        correct: reachedFinish,
+        score,
+        userAnswer,
+        correctAnswer,
+      };
+    }
+    case "lane-racer": {
+      const c = content as LaneRacer;
+      const result = LaneRacerResultSchema.parse(rawResult);
+      const correctBySegment = new Map(c.segments.map((s) => [s.id, s.correctLaneId]));
+      const totalSegments = c.segments.length;
+      let correctCount = 0;
+      const reachedSegments: string[] = [];
+      for (const [segmentId, laneId] of Object.entries(result.choices)) {
+        if (!correctBySegment.has(segmentId)) continue;
+        reachedSegments.push(segmentId);
+        if (correctBySegment.get(segmentId) === laneId) correctCount += 1;
+      }
+      const reachedAll = reachedSegments.length === totalSegments;
+      const correct = reachedAll && correctCount === totalSegments;
+      const correctRatio = totalSegments > 0 ? correctCount / totalSegments : 0;
+      const score = Math.max(0, Math.min(100, Math.round(correctRatio * 100)));
+      return {
+        valid: true,
+        correct,
+        score,
+        userAnswer: `${correctCount}/${totalSegments} correct lane picks`,
+        correctAnswer: `Pick the right lane at all ${totalSegments} junctions`,
       };
     }
     default: {

@@ -19,6 +19,10 @@ interface PreferencesFormProps {
   mode: 'onboarding' | 'settings'
   initial?: Preferences
   submitting?: boolean
+  /** Hide the form's own submit button so the page can provide a custom one. */
+  hideSubmit?: boolean
+  /** DOM id applied to the <form>; lets an external submit button target it. */
+  formId?: string
   onSubmit: (prefs: Preferences) => void
 }
 
@@ -36,6 +40,8 @@ export function PreferencesForm({
   mode,
   initial,
   submitting,
+  hideSubmit,
+  formId,
   onSubmit,
 }: PreferencesFormProps) {
   const base = initial ?? emptyPreferences
@@ -63,7 +69,7 @@ export function PreferencesForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} autoComplete="off" className="space-y-6">
+    <form id={formId} onSubmit={handleSubmit} autoComplete="off" className="space-y-6">
       <fieldset className="space-y-3">
         <legend className="text-sm font-medium text-cream">
           What kinds of games do you enjoy?
@@ -126,11 +132,13 @@ export function PreferencesForm({
         />
       </div>
 
-      <div className="flex justify-end">
-        <GameButton type="submit" variant="primary" disabled={submitting}>
-          {submitting ? 'Saving…' : submitLabel}
-        </GameButton>
-      </div>
+      {!hideSubmit && (
+        <div className="flex justify-end">
+          <GameButton type="submit" variant="primary" disabled={submitting}>
+            {submitting ? 'Saving…' : submitLabel}
+          </GameButton>
+        </div>
+      )}
     </form>
   )
 }

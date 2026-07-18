@@ -3,9 +3,10 @@ import buttonBg from '../../assets/image/button-bg.webp'
 import { cn } from "./cn"
 interface WoodFrameButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string
+  labelClassName?: string
 }
 
-export default function WoodFrameButton({ label, className, type = 'button', ...props }: WoodFrameButtonProps) {
+export default function WoodFrameButton({ label, className, labelClassName, type = 'button', ...props }: WoodFrameButtonProps) {
   return (
     <button
       type={type}
@@ -29,7 +30,10 @@ export default function WoodFrameButton({ label, className, type = 'button', ...
           'transition-transform duration-100 group-active:-translate-y-[10px] group-active:shadow-[0_2px_2px_rgb(var(--wood-border)),inset_0_1px_0_rgb(var(--cream)_/_0.18)]',
         )}
       >
-        <span className="pb-0.5 text-center font-display text-xs font-black uppercase tracking-[0.24em] text-cream [text-shadow:0_1px_0_rgb(var(--wood-border))]">
+        <span className={cn(
+          'pb-0.5 text-center font-display text-xs font-black uppercase tracking-[0.24em] text-cream [text-shadow:0_1px_0_rgb(var(--wood-border))]',
+          labelClassName,
+        )}>
           {label}
         </span>
       </span>

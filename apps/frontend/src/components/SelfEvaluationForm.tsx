@@ -42,6 +42,10 @@ interface SelfEvaluationFormProps {
   mode: 'onboarding' | 'settings'
   initial?: SelfEvaluation
   submitting?: boolean
+  /** Hide the form's own submit button so the page can provide a custom one. */
+  hideSubmit?: boolean
+  /** DOM id applied to the <form>; lets an external submit button target it. */
+  formId?: string
   onSubmit: (scores: SelfEvaluation) => void
 }
 
@@ -53,6 +57,8 @@ export function SelfEvaluationForm({
   mode,
   initial,
   submitting,
+  hideSubmit,
+  formId,
   onSubmit,
 }: SelfEvaluationFormProps) {
   const [scores, setScores] = useState<SelfEvaluation>({
@@ -69,7 +75,7 @@ export function SelfEvaluationForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
+    <form id={formId} onSubmit={handleSubmit} className="space-y-8">
       {QUESTIONS.map((q) => (
         <fieldset key={q.key} className="space-y-3">
           <legend className="text-sm font-medium text-cream">
@@ -115,11 +121,13 @@ export function SelfEvaluationForm({
         </fieldset>
       ))}
 
-      <div className="flex justify-end">
-        <GameButton type="submit" variant="primary" disabled={submitting}>
-          {submitting ? 'Saving…' : submitLabel}
-        </GameButton>
-      </div>
+      {!hideSubmit && (
+        <div className="flex justify-end">
+          <GameButton type="submit" variant="primary" disabled={submitting}>
+            {submitting ? 'Saving…' : submitLabel}
+          </GameButton>
+        </div>
+      )}
     </form>
   )
 }

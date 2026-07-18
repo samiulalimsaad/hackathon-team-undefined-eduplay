@@ -31,5 +31,5 @@ pnpm dev --filter=backend
 
 ## Ports
 
-- Frontend: http://localhost:5173
-- Backend: http://localhost:5000/health
+- Frontend: <http://localhost:5173>
+- Backend: <http://localhost:5050/health>

@@ -62,7 +62,7 @@ export function Profile() {
   return (
     <div className="mx-auto max-w-2xl space-y-6 pb-16">
       <div className="space-y-1">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground mt-4">
           Profile
         </h1>
         <p className="text-sm text-muted">Who you are as a learner, at a glance.</p>

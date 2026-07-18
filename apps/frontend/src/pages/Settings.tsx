@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import { useSWRConfig } from 'swr'
 import type { Preferences, SelfEvaluation } from '@eduplay/schemas'
 import { savePreferences, usePreferences } from '../api/usePreferences'
 import { saveSelfEvaluation, useSelfEvaluation } from '../api/useSelfEvaluation'
 import { BackLink } from '../components/BackLink'
 import { PreferencesForm } from '../components/PreferencesForm'
-import { SelfEvaluationForm } from '../components/SelfEvaluationForm'
+import { SelfEvaluationForm, PowerSummary } from '../components/SelfEvaluationForm'
 import { useClientPrefsStore } from '../store/clientPrefsStore'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { GlassPanel } from '../components/ui-game'
@@ -177,28 +178,41 @@ export function Settings() {
         />
       </GlassPanel>
 
+      {/* Self-Evaluation — Gamified */}
       <div className="space-y-1">
-        <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
-          Self-Evaluation
-        </h2>
+        <div className="flex items-center gap-2">
+          <span className="text-xl" aria-hidden>⚔️</span>
+          <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
+            Player Profile
+          </h2>
+        </div>
         <p className="text-sm text-muted">
           How do you feel about your learning progress? This helps us personalize your experience.
         </p>
       </div>
 
       {selfEvalSaved && (
-        <p className="rounded-lg border border-green-900/60 bg-green-950/30 px-4 py-2.5 text-sm text-green-300">
-          Self-evaluation saved.
-        </p>
+        <motion.p
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center gap-2 rounded-lg border border-green-900/60 bg-green-950/30 px-4 py-2.5 text-sm text-green-300"
+        >
+          <span className="text-base">✅</span>
+          Check-in complete. Your skills will adapt to your level.
+        </motion.p>
       )}
+
       <GlassPanel className="p-6">
         <SelfEvaluationForm
-          mode="settings"
           initial={selfEvalData?.selfEvaluation ?? undefined}
           submitting={submitting}
           onSubmit={(scores) => void handleSelfEvaluationSubmit(scores)}
         />
       </GlassPanel>
+
+      {selfEvalSaved && selfEvalData?.selfEvaluation && (
+        <PowerSummary scores={selfEvalData.selfEvaluation} />
+      )}
     </div>
   )
 }

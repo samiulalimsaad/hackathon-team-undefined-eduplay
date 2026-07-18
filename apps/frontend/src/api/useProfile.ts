@@ -14,9 +14,16 @@ export interface ProfileBadge {
   criteria: string
 }
 
+export interface SkillSummary {
+  totalUnlocked: number
+  masterCount: number
+  averageMastery: number
+}
+
 export interface ProfileResponse {
   user: ProfileUser
   badges: ProfileBadge[]
+  skillSummary: SkillSummary
 }
 
 /**

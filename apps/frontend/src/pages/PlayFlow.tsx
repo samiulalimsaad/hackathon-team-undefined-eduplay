@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { motion } from 'framer-motion'
 import { useSWRConfig } from 'swr'
 import { ENGINE_META } from '@eduplay/schemas'
 import type { SelfEvaluation } from '@eduplay/schemas'
@@ -125,6 +126,7 @@ export function PlayFlow({
     if (phase === 'done') {
       void mutate('/api/leaderboard')
       void mutate('/api/me')
+      void mutate('/api/skills')
     }
   }, [phase, mutate])
 
@@ -251,12 +253,16 @@ export function PlayFlow({
               Rate yourself — this helps us personalize your next games.
             </p>
             {selfEvalSaved && (
-              <p className="mb-4 rounded-lg border border-green-900/60 bg-green-950/30 px-4 py-2.5 text-sm text-green-300">
+              <motion.p
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-4 flex items-center gap-2 rounded-lg border border-green-900/60 bg-green-950/30 px-4 py-2.5 text-sm text-green-300"
+              >
+                <span className="text-base">✅</span>
                 Self-evaluation saved.
-              </p>
+              </motion.p>
             )}
             <SelfEvaluationForm
-              mode="settings"
               initial={selfEvalData?.selfEvaluation ?? undefined}
               submitting={selfEvalSubmitting}
               onSubmit={(scores) => void handleSelfEvaluationSubmit(scores)}

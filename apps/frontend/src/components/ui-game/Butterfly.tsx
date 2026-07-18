@@ -8,10 +8,9 @@ type Palette = 'violet' | 'cyan'
 
 interface Appearance {
   id: number
-  startX: number
-  startY: number
-  endX: number
-  endY: number
+  xPath: number[]
+  yPath: number[]
+  times: number[]
   duration: number
   size: number
   tilt: number
@@ -31,14 +30,15 @@ const COLORS: Record<Palette, { fill: string; glow: string }> = {
   },
 }
 
-const MIN_INTERVAL_MS = 15_000
-const MAX_INTERVAL_MS = 30_000
-const FIRST_MIN_DELAY_MS = 4_000
-const FIRST_MAX_DELAY_MS = 10_000
+const MIN_INTERVAL_MS = 6_000
+const MAX_INTERVAL_MS = 12_000
+const FIRST_MIN_DELAY_MS = 1_500
+const FIRST_MAX_DELAY_MS = 4_000
 const MIN_DURATION_S = 9
 const MAX_DURATION_S = 14
 const MIN_SIZE = 28
 const MAX_SIZE = 44
+const MAX_CONCURRENT = 3
 
 function pickEdge(seed: number): Edge {
   const r = seededRandom(seed)
@@ -52,6 +52,13 @@ function pickPalette(seed: number): Palette {
   return seededRandom(seed) < 0.5 ? 'violet' : 'cyan'
 }
 
+const WAYPOINT_COUNT = 3
+
+/** Randomized in-bounds waypoint for the given axis position along the flight (0=start, 1=end). */
+function waypoint(id: number, seedBase: number, t: number): number {
+  return 10 + seededRandom(id * seedBase + t * 97.7) * 80
+}
+
 function buildAppearance(id: number): Appearance {
   const edge = pickEdge(id * 7.31 + 1)
   const band = 0.15 + seededRandom(id * 13.79 + 2) * 0.7
@@ -62,49 +69,52 @@ function buildAppearance(id: number): Appearance {
   const palette = pickPalette(id * 3.07 + 6)
   const bobAmount = 8 + seededRandom(id * 11.91 + 7) * 6
 
-  if (edge === 'left' || edge === 'right') {
-    const yEnd = 0.15 + seededRandom(id * 17.43 + 8) * 0.7
-    return {
-      id,
-      startX: edge === 'left' ? -12 : 112,
-      startY: band * 100,
-      endX: edge === 'left' ? 112 : -12,
-      endY: yEnd,
-      duration,
-      size,
-      tilt,
-      palette,
-      bobAxis: 'y',
-      bobAmount,
-    }
-  }
+  const isHorizontal = edge === 'left' || edge === 'right'
+  const startX = isHorizontal ? (edge === 'left' ? -12 : 112) : band * 100
+  const startY = isHorizontal ? band * 100 : edge === 'top' ? -12 : 112
+  const endX = isHorizontal ? (edge === 'left' ? 112 : -12) : waypoint(id, 31.91, 1)
+  const endY = isHorizontal ? waypoint(id, 17.43, 1) : edge === 'top' ? 112 : -12
 
-  const xEnd = 0.15 + seededRandom(id * 31.91 + 11) * 0.7
+  // Build a randomized multi-point path between entry and exit edges so
+  // successive flights trace distinct routes rather than a fixed line + bob.
+  const xPath = [startX]
+  const yPath = [startY]
+  const times = [0]
+  for (let i = 1; i <= WAYPOINT_COUNT; i += 1) {
+    const t = i / (WAYPOINT_COUNT + 1)
+    xPath.push(isHorizontal ? startX + (endX - startX) * t : waypoint(id, 41.23 + i * 3.7, t))
+    yPath.push(isHorizontal ? waypoint(id, 53.61 + i * 4.9, t) : startY + (endY - startY) * t)
+    times.push(t)
+  }
+  xPath.push(endX)
+  yPath.push(endY)
+  times.push(1)
+
   return {
     id,
-    startX: band * 100,
-    startY: edge === 'top' ? -12 : 112,
-    endX: xEnd,
-    endY: edge === 'top' ? 112 : -12,
+    xPath,
+    yPath,
+    times,
     duration,
     size,
     tilt,
     palette,
-    bobAxis: 'x',
+    bobAxis: isHorizontal ? 'y' : 'x',
     bobAmount,
   }
 }
 
 /**
- * Ambient butterfly that appears at random intervals (15-30s), enters from
- * a random screen edge, follows a fluttery path with a sine-wave bob, and
- * exits the opposite edge. Inline SVG with a CSS wing-flap keyframe; fully
- * skipped when reduced motion is requested. Mounted once in the root route
- * so it floats over every page.
+ * Ambient butterflies (up to MAX_CONCURRENT at once) that spawn on a
+ * recurring interval, enter from a random screen edge, follow a randomized
+ * multi-waypoint path with a sine-wave bob, and exit near the opposite edge.
+ * Inline SVG with a CSS wing-flap keyframe; fully skipped when reduced
+ * motion is requested. Mounted once in the root route so it floats over
+ * every page. Purely decorative: pointer-events-none, never blocks input.
  */
 export function Butterfly() {
   const reduced = useReducedMotion()
-  const [appearance, setAppearance] = useState<Appearance | null>(null)
+  const [appearances, setAppearances] = useState<Appearance[]>([])
   const nextIdRef = useRef(0)
   const timerRef = useRef<number | null>(null)
 
@@ -119,9 +129,15 @@ export function Butterfly() {
     (delayMs: number) => {
       clearScheduled()
       timerRef.current = window.setTimeout(() => {
-        timerRef.current = null
         nextIdRef.current += 1
-        setAppearance(buildAppearance(nextIdRef.current))
+        setAppearances((prev) =>
+          prev.length >= MAX_CONCURRENT ? prev : [...prev, buildAppearance(nextIdRef.current)],
+        )
+        const nextDelay =
+          MIN_INTERVAL_MS +
+          seededRandom(performance.now() * 0.001 + nextIdRef.current) *
+            (MAX_INTERVAL_MS - MIN_INTERVAL_MS)
+        scheduleNext(nextDelay)
       }, delayMs)
     },
     [clearScheduled],
@@ -137,23 +153,12 @@ export function Butterfly() {
     return clearScheduled
   }, [reduced, scheduleNext, clearScheduled])
 
-  const handleAnimationComplete = () => {
-    if (reduced) return
-    const delay =
-      MIN_INTERVAL_MS +
-      seededRandom(performance.now() * 0.001 + 1) *
-        (MAX_INTERVAL_MS - MIN_INTERVAL_MS)
-    scheduleNext(delay)
+  const handleAnimationComplete = (id: number) => {
+    setAppearances((prev) => prev.filter((a) => a.id !== id))
   }
 
   if (reduced) return null
-  if (!appearance) return null
-
-  const colors = COLORS[appearance.palette]
-  const bobKeyframes =
-    appearance.bobAxis === 'y'
-      ? { y: [-appearance.bobAmount, appearance.bobAmount, -appearance.bobAmount] }
-      : { x: [-appearance.bobAmount, appearance.bobAmount, -appearance.bobAmount] }
+  if (appearances.length === 0) return null
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
@@ -168,74 +173,85 @@ export function Butterfly() {
           animation: butterfly-flap 0.18s ease-in-out infinite;
         }
       `}</style>
-      <motion.div
-        key={appearance.id}
-        initial={{
-          x: `${appearance.startX}vw`,
-          y: `${appearance.startY}vh`,
-          opacity: 0,
-          rotate: appearance.tilt,
-        }}
-        animate={{
-          x: `${appearance.endX}vw`,
-          y: `${appearance.endY}vh`,
-          opacity: [0, 1, 1, 0],
-        }}
-        transition={{
-          duration: appearance.duration,
-          ease: 'easeInOut',
-          opacity: { duration: appearance.duration, times: [0, 0.08, 0.92, 1] },
-        }}
-        onAnimationComplete={handleAnimationComplete}
-        className="absolute left-0 top-0"
-        style={{ width: appearance.size, height: appearance.size * 0.7 }}
-      >
-        <motion.div
-          animate={bobKeyframes}
-          transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
-          className="h-full w-full"
-        >
-          <svg
-            viewBox="0 0 40 28"
-            width={appearance.size}
-            height={appearance.size * 0.7}
-            aria-hidden="true"
-            style={{ overflow: 'visible', filter: `drop-shadow(0 0 6px ${colors.glow})` }}
+      {appearances.map((appearance) => {
+        const colors = COLORS[appearance.palette]
+        const bobKeyframes =
+          appearance.bobAxis === 'y'
+            ? { y: [-appearance.bobAmount, appearance.bobAmount, -appearance.bobAmount] }
+            : { x: [-appearance.bobAmount, appearance.bobAmount, -appearance.bobAmount] }
+
+        return (
+          <motion.div
+            key={appearance.id}
+            initial={{
+              x: `${appearance.xPath[0]}vw`,
+              y: `${appearance.yPath[0]}vh`,
+              opacity: 0,
+              rotate: appearance.tilt,
+            }}
+            animate={{
+              x: appearance.xPath.map((v) => `${v}vw`),
+              y: appearance.yPath.map((v) => `${v}vh`),
+              opacity: [0, 1, 1, 0],
+            }}
+            transition={{
+              duration: appearance.duration,
+              ease: 'easeInOut',
+              times: appearance.times,
+              opacity: { duration: appearance.duration, times: [0, 0.08, 0.92, 1] },
+            }}
+            onAnimationComplete={() => handleAnimationComplete(appearance.id)}
+            className="absolute left-0 top-0"
+            style={{ width: appearance.size, height: appearance.size * 0.7 }}
           >
-            <g className="butterfly-wing">
-              <path
-                d="M18 14 C 14 4, 4 4, 4 12 C 4 18, 12 20, 18 14 Z"
-                fill={colors.fill}
-              />
-            </g>
-            <g className="butterfly-wing">
-              <path
-                d="M22 14 C 26 4, 36 4, 36 12 C 36 18, 28 20, 22 14 Z"
-                fill={colors.fill}
-              />
-            </g>
-            <ellipse cx="20" cy="14" rx="1.4" ry="4" fill="rgba(8,16,12,0.9)" />
-            <line
-              x1="20"
-              y1="10"
-              x2="18"
-              y2="7"
-              stroke="rgba(8,16,12,0.9)"
-              strokeWidth="0.6"
-              strokeLinecap="round"
-            />
-            <line
-              x1="20"
-              y1="10"
-              x2="22"
-              y2="7"
-              stroke="rgba(8,16,12,0.9)"
-              strokeWidth="0.6"
-              strokeLinecap="round"
-            />
-          </svg>
-        </motion.div>
-      </motion.div>
+            <motion.div
+              animate={bobKeyframes}
+              transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
+              className="h-full w-full"
+            >
+              <svg
+                viewBox="0 0 40 28"
+                width={appearance.size}
+                height={appearance.size * 0.7}
+                aria-hidden="true"
+                style={{ overflow: 'visible', filter: `drop-shadow(0 0 6px ${colors.glow})` }}
+              >
+                <g className="butterfly-wing">
+                  <path
+                    d="M18 14 C 14 4, 4 4, 4 12 C 4 18, 12 20, 18 14 Z"
+                    fill={colors.fill}
+                  />
+                </g>
+                <g className="butterfly-wing">
+                  <path
+                    d="M22 14 C 26 4, 36 4, 36 12 C 36 18, 28 20, 22 14 Z"
+                    fill={colors.fill}
+                  />
+                </g>
+                <ellipse cx="20" cy="14" rx="1.4" ry="4" fill="rgba(8,16,12,0.9)" />
+                <line
+                  x1="20"
+                  y1="10"
+                  x2="18"
+                  y2="7"
+                  stroke="rgba(8,16,12,0.9)"
+                  strokeWidth="0.6"
+                  strokeLinecap="round"
+                />
+                <line
+                  x1="20"
+                  y1="10"
+                  x2="22"
+                  y2="7"
+                  stroke="rgba(8,16,12,0.9)"
+                  strokeWidth="0.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </motion.div>
+          </motion.div>
+        )
+      })}
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { ObjectId } from "mongodb";
 import { ProfileModel } from "../models/index.js";
 import { getLeaderboard } from "../lib/leaderboard.js";
 import { getRawDb } from "../lib/db.js";
@@ -21,21 +22,24 @@ leaderboardRouter.get("/", async (_req, res) => {
     );
 
     const db = await getRawDb();
+    const objectIds = userIds
+      .filter((id) => ObjectId.isValid(id))
+      .map((id) => new ObjectId(id));
     const users = await db
       .collection("user")
       .find(
-        { id: { $in: userIds } },
-        { projection: { id: 1, name: 1, isAnonymous: 1 } },
+        { _id: { $in: objectIds } },
+        { projection: { _id: 1, name: 1, isAnonymous: 1 } },
       )
       .toArray();
     const nameByUser = new Map<string, string>(
-      users.map((u: any) => [
-        u.id as string,
-        (u.name as string)?.trim() || `Player${(u.id as string).slice(0, 4)}`,
-      ]),
+      users.map((u: any) => {
+        const id = (u._id as ObjectId).toString();
+        return [id, (u.name as string)?.trim() || `Player${id.slice(0, 4)}`];
+      }),
     );
     const isGuestByUser = new Map<string, boolean>(
-      users.map((u: any) => [u.id as string, Boolean(u.isAnonymous)]),
+      users.map((u: any) => [(u._id as ObjectId).toString(), Boolean(u.isAnonymous)]),
     );
 
     return res.json({

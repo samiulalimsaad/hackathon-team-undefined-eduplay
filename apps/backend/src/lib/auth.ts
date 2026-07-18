@@ -3,6 +3,7 @@ import { anonymous } from "better-auth/plugins";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { getRawDb } from "./db.js";
 import { env } from "./env.js";
+import { getLeaderboard } from "./leaderboard.js";
 import {
   AttemptHistoryModel,
   UserProgressModel,
@@ -50,6 +51,7 @@ export const auth = betterAuth({
           UserProgressModel.updateMany({ userId: from }, { $set: { userId: to } }).catch(() => {}),
           ProfileModel.updateOne({ userId: from }, { $set: { userId: to } }).catch(() => {}),
           UserBadgeModel.updateMany({ userId: from }, { $set: { userId: to } }).catch(() => {}),
+          getLeaderboard().then((lb) => lb.renameUser(from, to)).catch(() => {}),
         ]);
       },
     }),

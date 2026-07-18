@@ -6,6 +6,8 @@ export interface Leaderboard {
   setScore(userId: string, score: number): Promise<void>;
   /** Increment a user's XP by delta and return the new total. */
   addXp(userId: string, delta: number): Promise<number>;
+  /** Re-point a stored score from one userId to another (anonymous → real account link). */
+  renameUser(from: string, to: string): Promise<void>;
 }
 
 const REDIS_KEY = "leaderboard:xp";
@@ -30,6 +32,12 @@ async function createRedisLeaderboard(url: string): Promise<Leaderboard> {
     async addXp(userId, delta) {
       const next = await redis.zincrby(REDIS_KEY, delta, userId);
       return Number(next);
+    },
+    async renameUser(from, to) {
+      const score = await redis.zscore(REDIS_KEY, from);
+      if (score === null) return;
+      await redis.zadd(REDIS_KEY, Number(score), to);
+      await redis.zrem(REDIS_KEY, from);
     },
   };
 }
@@ -62,6 +70,9 @@ function createMongoLeaderboard(): Leaderboard {
       ).lean();
       return ((doc as any)?.xp as number) ?? 0;
     },
+    // No-op: ProfileModel.userId is already migrated by onLinkAccount,
+    // so the Mongo-backed leaderboard already reflects the new id.
+    async renameUser() {},
   };
 }
 

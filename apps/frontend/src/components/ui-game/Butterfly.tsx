@@ -36,8 +36,8 @@ const FIRST_MIN_DELAY_MS = 1_500
 const FIRST_MAX_DELAY_MS = 4_000
 const MIN_DURATION_S = 9
 const MAX_DURATION_S = 14
-const MIN_SIZE = 28
-const MAX_SIZE = 44
+const MIN_SIZE = 44
+const MAX_SIZE = 68
 const MAX_CONCURRENT = 3
 
 function pickEdge(seed: number): Edge {
@@ -117,6 +117,7 @@ export function Butterfly() {
   const [appearances, setAppearances] = useState<Appearance[]>([])
   const nextIdRef = useRef(0)
   const timerRef = useRef<number | null>(null)
+  const scheduleNextRef = useRef<(delayMs: number) => void>(() => {})
 
   const clearScheduled = useCallback(() => {
     if (timerRef.current !== null) {
@@ -137,11 +138,15 @@ export function Butterfly() {
           MIN_INTERVAL_MS +
           seededRandom(performance.now() * 0.001 + nextIdRef.current) *
             (MAX_INTERVAL_MS - MIN_INTERVAL_MS)
-        scheduleNext(nextDelay)
+        scheduleNextRef.current(nextDelay)
       }, delayMs)
     },
     [clearScheduled],
   )
+
+  useEffect(() => {
+    scheduleNextRef.current = scheduleNext
+  }, [scheduleNext])
 
   useEffect(() => {
     if (reduced) return

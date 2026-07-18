@@ -4,10 +4,10 @@ import { ENGINE_CATEGORIES, type Engine, type Category } from "@eduplay/schemas"
  * Pick a concrete engine for a play from the subtopic's valid engines and the
  * user's preferred categories.
  *
- * - Candidates = valid engines whose categories intersect the user's preferences.
- * - No match (user picked none, or none overlap) -> fall back to all valid engines.
- * - Among candidates, prefer higher category-overlap; ties broken by random
- *   selection for variety across plays.
+ * Uses weighted random selection: each engine's weight = (category overlap + 1).
+ * This ensures every engine always has a non-zero chance of being picked, while
+ * still strongly favoring engines that match the user's preferences. Over many
+ * plays all engines will appear, preventing the same subset from dominating.
  *
  * Pure and side-effect free.
  */
@@ -21,15 +21,17 @@ export function selectEngine(
   }
 
   const prefs = new Set(preferredCategories);
-  const overlap = (e: Engine) =>
-    (ENGINE_CATEGORIES[e] ?? []).filter((c) => prefs.has(c)).length;
+  const weight = (e: Engine) =>
+    (ENGINE_CATEGORIES[e] ?? []).filter((c) => prefs.has(c)).length + 1;
 
-  const matched = validEngines.filter((e) => overlap(e) > 0);
-  const pool = matched.length > 0 ? matched : validEngines;
+  const totalWeight = validEngines.reduce((sum, e) => sum + weight(e), 0);
+  let roll = Math.random() * totalWeight;
 
-  const maxOverlap = Math.max(...pool.map(overlap));
-  const best = pool.filter((e) => overlap(e) === maxOverlap);
+  for (const engine of validEngines) {
+    roll -= weight(engine);
+    if (roll <= 0) return engine;
+  }
 
-  // Random selection among candidates for variety
-  return best[Math.floor(Math.random() * best.length)];
+  // Fallback (should never reach here)
+  return validEngines[validEngines.length - 1];
 }

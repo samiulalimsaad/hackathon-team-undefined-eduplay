@@ -84,6 +84,7 @@ export function LayoutMatch({
 <GameShell
   title={content.prompt ?? 'Match the layout'}
   onSubmit={handleSubmit}
+  canSubmit={filledCount === content.allowedProps.length}
   onReset={handleReset}
   engine="layout-match"
 >

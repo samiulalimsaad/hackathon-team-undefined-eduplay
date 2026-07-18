@@ -81,6 +81,7 @@ export function JigsawAssembly({
 <GameShell
   title={content.prompt ?? 'Drag each piece onto its matching slot'}
   onSubmit={handleSubmit}
+  canSubmit={placedCount === content.slots.length}
   onReset={handleReset}
   engine="jigsaw-assembly"
 >

@@ -32,9 +32,15 @@ export const SortCategorizeSchema = z.object({
 export type SortCategorize = z.infer<typeof SortCategorizeSchema>;
 
 /** Raw result the client submits (never a score) — server re-validates. */
-export const SortCategorizeResultSchema = z.object({
-  placements: z.array(
-    z.object({ itemId: z.string(), categoryId: z.string() }),
-  ),
-});
+export const SortCategorizeResultSchema = z
+  .object({
+    placements: z.array(
+      z.object({ itemId: z.string(), categoryId: z.string() }),
+    ),
+  })
+  .refine(
+    (val) =>
+      new Set(val.placements.map((p) => p.itemId)).size === val.placements.length,
+    { message: "Duplicate itemId in placements", path: ["placements"] },
+  );
 export type SortCategorizeResult = z.infer<typeof SortCategorizeResultSchema>;

@@ -79,7 +79,8 @@ export const MemoryMatchResultSchema = z.object({
   moves: z.number().int().nonnegative(),
   /** Total elapsed time in milliseconds. */
   timeMs: z.number().nonnegative(),
-  /** Maximum combo streak achieved. */
-  comboMax: z.number().int().nonnegative(),
+  /** Maximum combo streak achieved. Hard sanity cap; the real bound (≤ pairs.length)
+   *  is enforced in scoring.ts since content shape isn't known at schema-parse time. */
+  comboMax: z.number().int().nonnegative().max(1000),
 });
 export type MemoryMatchResult = z.infer<typeof MemoryMatchResultSchema>;

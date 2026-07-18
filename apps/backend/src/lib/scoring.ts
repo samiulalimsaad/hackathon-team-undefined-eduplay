@@ -158,10 +158,18 @@ export function scoreResult(
       const movePenalty = scoring.movePenalty
       const timeBonus = scoring.timeBonus
 
-      let matchPoints = result.matchedPairIds.length * basePerMatch;
+      // Dedupe against real pair ids and cap at pairs.length so a padded
+      // `matchedPairIds` array can't inflate points independently of `correct`.
+      const matchedCount = Math.min(
+        [...got].filter((id) => need.has(id)).length,
+        c.pairs.length,
+      );
+      const clampedComboMax = Math.min(result.comboMax, c.pairs.length);
+
+      let matchPoints = matchedCount * basePerMatch;
       let comboBonus = 0;
-      if (result.comboMax > 1) {
-        for (let i = 0; i < result.comboMax; i++) {
+      if (clampedComboMax > 1) {
+        for (let i = 0; i < clampedComboMax; i++) {
           comboBonus += basePerMatch * Math.pow(comboMultiplier, i);
         }
         comboBonus -= basePerMatch;
@@ -176,8 +184,11 @@ export function scoreResult(
       const movePenaltyPoints = extraMoves * movePenalty;
       const score = Math.max(
         0,
-        Math.round(
-          matchPoints + comboBonus + timeBonusPoints - movePenaltyPoints,
+        Math.min(
+          100,
+          Math.round(
+            matchPoints + comboBonus + timeBonusPoints - movePenaltyPoints,
+          ),
         ),
       );
 
@@ -185,7 +196,7 @@ export function scoreResult(
         valid: true,
         correct,
         score,
-        userAnswer: `Matched ${result.matchedPairIds.length}/${c.pairs.length} pairs`,
+        userAnswer: `Matched ${matchedCount}/${c.pairs.length} pairs`,
         correctAnswer: `All ${c.pairs.length} pairs matched`,
       };
     }
@@ -384,13 +395,32 @@ export function scoreResult(
     case "maze-explorer": {
       const c = content as MazeExplorer;
       const result = MazeExplorerResultSchema.parse(rawResult);
-      const last = result.path[result.path.length - 1];
-      const reachedEnd = !!last && last.x === c.end.x && last.y === c.end.y;
-      const withinLimit = c.moveLimit === undefined || result.movesUsed <= c.moveLimit;
+      const path = result.path;
+
+      // Re-derive legality from the frozen grid instead of trusting the
+      // client's `movesUsed`/endpoint: every step must be an orthogonal move
+      // onto a non-wall cell, starting exactly at `start`.
+      const legalPath =
+        path.length >= 1 &&
+        path[0].x === c.start.x && path[0].y === c.start.y &&
+        path.every((p, i) => {
+          if (i === 0) return true;
+          const prev = path[i - 1];
+          const manhattan = Math.abs(p.x - prev.x) + Math.abs(p.y - prev.y);
+          return manhattan === 1 && c.grid[p.y]?.[p.x] !== undefined && c.grid[p.y][p.x] !== "wall";
+        });
+
+      const movesUsed = path.length - 1;
+      const last = path[path.length - 1];
+      const reachedEnd = legalPath && !!last && last.x === c.end.x && last.y === c.end.y;
+      const withinLimit = c.moveLimit === undefined || movesUsed <= c.moveLimit;
       const correct = reachedEnd && withinLimit;
 
+      const visitedKeys = new Set(path.map((p) => `${p.x},${p.y}`));
       const totalCollectibles = c.collectibles?.length ?? 0;
-      const collectedCount = result.collectiblesGathered.length;
+      const collectedCount = legalPath
+        ? result.collectiblesGathered.filter((k) => visitedKeys.has(k)).length
+        : 0;
       const COLLECTIBLE_BONUS = 10;
       const base = correct
         ? 70
@@ -403,7 +433,7 @@ export function scoreResult(
         valid: true,
         correct,
         score,
-        userAnswer: `Reached ${pointText(last ?? c.start)} in ${result.movesUsed} moves, ${collectedCount}/${totalCollectibles} collectibles`,
+        userAnswer: `Reached ${pointText(last ?? c.start)} in ${movesUsed} moves, ${collectedCount}/${totalCollectibles} collectibles`,
         correctAnswer: `Reach ${pointText(c.end)}${c.moveLimit ? ` within ${c.moveLimit} moves` : ""}`,
       };
     }

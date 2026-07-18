@@ -55,6 +55,27 @@ scoreRouter.post("/score", async (req, res) => {
       return res.status(400).json({ error: `Invalid questionIndex: ${questionIndex}` });
     }
 
+    // Idempotency guard for the final question: this play was already scored
+    // (e.g. a retried request after the client didn't see the response).
+    // Reconstruct the same response shape without re-running any side effect
+    // (XP increment, attempt-history row, leaderboard write, badge award).
+    if (session.status === "scored" && questionIndex === questions.length - 1) {
+      const storedResults =
+        ((session.contentJson as Record<string, unknown>).questionResults as
+          Array<{ correct: boolean; score: number; engine: string; userAnswer: string; correctAnswer: string }>) ?? [];
+      const totalScore = storedResults.reduce((sum, r) => sum + (r?.score ?? 0), 0);
+      const aggScore = storedResults.length ? Math.round(totalScore / storedResults.length) : 0;
+      const aggCorrect = storedResults.filter((r) => r?.correct).length > storedResults.length / 2;
+      const learnCardDoc = await LearnCardModel.findOne({ subtopicId }).lean();
+      return res.json({
+        score: aggScore,
+        correct: aggCorrect,
+        perQuestion: storedResults,
+        learnCard: learnCardDoc?.markdown ?? null,
+        newBadges: [],
+      });
+    }
+
     const question = questions[questionIndex];
     const outcome = scoreResult(
       question.engine as Engine,

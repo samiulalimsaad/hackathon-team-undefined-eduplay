@@ -53,10 +53,7 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
   const energyLeft = Math.max(0, energyBudget - movesUsed)
 
   const lastNodeId = path[path.length - 1]
-  const progress = content.correctPath.length
-    ? path.length / content.correctPath.length
-    : 0
-  const canSubmit = true
+  const canSubmit = path.length === content.correctPath.length && !gameLocked
 
   const isCorrectPath = useCallback(
     (playerPath: string[]): boolean =>

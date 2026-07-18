@@ -103,6 +103,7 @@ export function FillTheBlank({
 <GameShell
   title={content.prompt ?? 'Drag the correct token into each blank'}
   onSubmit={handleSubmit}
+  canSubmit={filledCount === content.blankIds.length}
   onReset={handleReset}
   engine="fill-the-blank"
 >

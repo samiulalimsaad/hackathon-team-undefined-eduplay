@@ -169,10 +169,17 @@ playRouter.post("/start", async (req, res) => {
       return res.status(503).json({ error: "No game shells available" });
     }
 
-    // Determine valid engines: intersection of subtopic.validEngines and active game shells
-    const activeEngineIds = gameShells.map((s) => s.engineId);
+    // Determine valid engines: intersection of subtopic.validEngines and active game shells.
+    // engineId is a free string at the DB layer (no enum constraint), so filter through
+    // EngineSchema here rather than trusting it — a stale/typo'd DB value would otherwise
+    // crash downstream ENGINE_CATEGORIES lookups in engineSelect.ts.
+    const activeEngineIds = gameShells
+      .map((s) => s.engineId)
+      .filter((e): e is Engine => EngineSchema.safeParse(e).success);
     const validEngineIds = subtopic.validEngines?.length
-      ? subtopic.validEngines.filter((e) => activeEngineIds.includes(e))
+      ? subtopic.validEngines.filter(
+          (e): e is Engine => EngineSchema.safeParse(e).success && activeEngineIds.includes(e as Engine),
+        )
       : activeEngineIds;
 
     if (validEngineIds.length === 0) {
@@ -201,7 +208,7 @@ playRouter.post("/start", async (req, res) => {
       const candidates = validEngineIds.filter((e) => !recentEngineIds.has(e));
       const pool = candidates.length > 0 ? candidates : validEngineIds;
 
-      engineId = selectEngine(pool as Engine[], preferredCategories, Date.now());
+      engineId = selectEngine(pool, preferredCategories, Date.now());
     }
 
     // Fetch learn card for AI context
@@ -219,7 +226,7 @@ playRouter.post("/start", async (req, res) => {
         const recentEngines = questions.slice(-2).map(q => q.engine);
         const available = validEngineIds.filter(e => !recentEngines.includes(e));
         const pool = available.length > 0 ? available : validEngineIds;
-        questionEngine = selectEngine(pool as Engine[], preferredCategories, Date.now() + i);
+        questionEngine = selectEngine(pool, preferredCategories, Date.now() + i);
       }
 
       try {

@@ -22,7 +22,7 @@ export function selectEngine(
 
   const prefs = new Set(preferredCategories);
   const overlap = (e: Engine) =>
-    ENGINE_CATEGORIES[e].filter((c) => prefs.has(c)).length;
+    (ENGINE_CATEGORIES[e] ?? []).filter((c) => prefs.has(c)).length;
 
   const matched = validEngines.filter((e) => overlap(e) > 0);
   const pool = matched.length > 0 ? matched : validEngines;

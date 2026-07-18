@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from '@tanstack/react-router'
-import { authClient } from '../api/client'
+import { Navigate, useNavigate } from '@tanstack/react-router'
+import { authClient, useSession } from '../api/client'
 import { GameButton, GlassPanel } from '../components/ui-game'
 
 type Mode = 'signin' | 'signup'
@@ -8,6 +8,7 @@ type Mode = 'signin' | 'signup'
 /** Email/password auth screen with a toggle between sign in and sign up. */
 export function Login() {
   const navigate = useNavigate()
+  const { data: session, isPending } = useSession()
   const [mode, setMode] = useState<Mode>('signin')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -16,6 +17,10 @@ export function Login() {
   const [submitting, setSubmitting] = useState(false)
 
   const isSignup = mode === 'signup'
+
+  if (!isPending && session) {
+    return <Navigate to="/" replace />
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()

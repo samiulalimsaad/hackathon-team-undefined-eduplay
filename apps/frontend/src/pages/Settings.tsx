@@ -46,6 +46,36 @@ function ToggleRow({
   )
 }
 
+function VolumeRow({
+  volume,
+  disabled,
+  onChange,
+}: {
+  volume: number
+  disabled: boolean
+  onChange: (volume: number) => void
+}) {
+  return (
+    <div className={`flex items-center justify-between gap-4 py-3 ${disabled ? 'opacity-50' : ''}`}>
+      <div>
+        <p className="text-sm font-medium text-cream">Music volume</p>
+        <p className="text-xs text-cream/85">Loudness of background music and stings.</p>
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        step={5}
+        value={Math.round(volume * 100)}
+        disabled={disabled}
+        onChange={(e) => onChange(Number(e.target.value) / 100)}
+        aria-label="Music volume"
+        className="h-1.5 w-32 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed"
+      />
+    </div>
+  )
+}
+
 /** Edit saved preferences plus client-only UI toggles (sound, reduced motion). Changes apply to the next game you start. */
 export function Settings() {
   const { data, isLoading } = usePreferences()
@@ -57,6 +87,10 @@ export function Settings() {
 
   const soundMuted = useClientPrefsStore((s) => s.soundMuted)
   const setSoundMuted = useClientPrefsStore((s) => s.setSoundMuted)
+  const musicMuted = useClientPrefsStore((s) => s.musicMuted)
+  const setMusicMuted = useClientPrefsStore((s) => s.setMusicMuted)
+  const musicVolume = useClientPrefsStore((s) => s.musicVolume)
+  const setMusicVolume = useClientPrefsStore((s) => s.setMusicVolume)
   const reducedMotionOverride = useClientPrefsStore((s) => s.reducedMotionOverride)
   const setReducedMotionOverride = useClientPrefsStore((s) => s.setReducedMotionOverride)
   const effectiveReducedMotion = useReducedMotion()
@@ -108,6 +142,13 @@ export function Settings() {
           checked={!soundMuted}
           onChange={(on) => setSoundMuted(!on)}
         />
+        <ToggleRow
+          label="Background music"
+          description="Looping background music plus game-start and game-finish stings."
+          checked={!musicMuted}
+          onChange={(on) => setMusicMuted(!on)}
+        />
+        <VolumeRow volume={musicVolume} disabled={musicMuted} onChange={setMusicVolume} />
         <ToggleRow
           label="Reduce motion"
           description={

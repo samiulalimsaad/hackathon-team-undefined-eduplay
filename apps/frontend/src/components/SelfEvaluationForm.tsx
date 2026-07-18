@@ -1,6 +1,11 @@
 import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import type { SelfEvaluation } from '@eduplay/schemas'
-import { GameButton } from './ui-game'
+import { GameButton, GlassPanel } from './ui-game'
+import { cn } from './ui-game/cn'
+import { fadeUp } from '../lib/motion/variants'
+import { useSoundEffects } from '../lib/sound/useSoundEffects'
+import { getScoreLabel } from '../lib/selfEvalLabels'
 
 export const QUESTIONS = [
   {
@@ -46,8 +51,8 @@ interface SelfEvaluationFormProps {
 }
 
 /**
- * Self-assessment form for onboarding and settings.
- * Students rate themselves on 3 questions using a 1-5 scale.
+ * Self-assessment stepper for onboarding and settings.
+ * Students rate themselves on 3 questions using a 1-5 scale, one question per step.
  */
 export function SelfEvaluationForm({
   mode,
@@ -55,6 +60,8 @@ export function SelfEvaluationForm({
   submitting,
   onSubmit,
 }: SelfEvaluationFormProps) {
+  const { play } = useSoundEffects()
+  const [step, setStep] = useState(0)
   const [scores, setScores] = useState<SelfEvaluation>({
     learningProblems: initial?.learningProblems ?? 3,
     skills: initial?.skills ?? 3,
@@ -62,17 +69,56 @@ export function SelfEvaluationForm({
   })
 
   const submitLabel = mode === 'onboarding' ? 'Continue' : 'Save self-evaluation'
+  const isLastStep = step === QUESTIONS.length - 1
+  const q = QUESTIONS[step]
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (!isLastStep) return
     onSubmit(scores)
   }
 
+  const goNext = () => {
+    play('card-flip')
+    setStep((s) => Math.min(s + 1, QUESTIONS.length - 1))
+  }
+
+  const goBack = () => {
+    play('card-flip')
+    setStep((s) => Math.max(s - 1, 0))
+  }
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      {QUESTIONS.map((q) => (
-        <fieldset key={q.key} className="space-y-3">
-          <legend className="text-sm font-medium text-cream">
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <GlassPanel glow="primary" className="flex items-center gap-3 px-4 py-3">
+        <span className="font-display shrink-0 text-xs font-bold uppercase tracking-wide text-cream">
+          Step {step + 1} of {QUESTIONS.length}
+        </span>
+        <div className="flex flex-1 gap-2">
+          {QUESTIONS.map((question, i) => (
+            <div
+              key={question.key}
+              className={cn(
+                'h-2 flex-1 rounded-full transition-colors duration-300',
+                i < step && 'bg-gradient-to-r from-neon-violet to-neon-violet/80 shadow-glow-sm',
+                i === step && 'bg-gradient-to-r from-neon-violet to-neon-violet/80 shadow-glow animate-pulse',
+                i > step && 'bg-surface-2',
+              )}
+            />
+          ))}
+        </div>
+      </GlassPanel>
+
+      <AnimatePresence mode="wait">
+        <motion.fieldset
+          key={q.key}
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
+          exit="hidden"
+          className="space-y-3"
+        >
+          <legend className="font-display text-base font-bold text-cream">
             {q.question}
           </legend>
           <p className="text-xs text-cream/60">
@@ -82,43 +128,66 @@ export function SelfEvaluationForm({
             {q.levels.map((level) => {
               const active = scores[q.key] === level.score
               return (
-                <label
+                <motion.label
                   key={level.score}
-                  className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition-colors ${
+                  whileTap={{ scale: 0.98 }}
+                  className={cn(
+                    'flex cursor-pointer gap-3 rounded-xl border p-3 transition-colors',
                     active
-                      ? 'border-primary bg-primary/10'
-                      : 'border-wood-border/30 hover:bg-black/10'
-                  }`}
+                      ? 'border-primary bg-primary/10 shadow-glow-sm'
+                      : 'border-wood-border/30 hover:bg-black/10',
+                  )}
                 >
                   <input
                     type="radio"
                     name={q.key}
                     value={level.score}
                     checked={active}
-                    onChange={() =>
+                    onChange={() => {
+                      play('toggle-switch')
                       setScores((prev) => ({ ...prev, [q.key]: level.score }))
-                    }
+                    }}
                     className="mt-0.5 accent-primary"
                   />
                   <div>
                     <span className="text-xs font-semibold text-cream">
                       Score {level.score}
+                      {active && (
+                        <span className="ml-1 text-gold">
+                          · {getScoreLabel(level.score)}
+                        </span>
+                      )}
                     </span>
                     <p className="mt-0.5 text-xs text-cream/80">
                       {level.description}
                     </p>
                   </div>
-                </label>
+                </motion.label>
               )
             })}
           </div>
-        </fieldset>
-      ))}
+        </motion.fieldset>
+      </AnimatePresence>
 
-      <div className="flex justify-end">
-        <GameButton type="submit" variant="primary" disabled={submitting}>
-          {submitting ? 'Saving…' : submitLabel}
+      <div className="flex justify-between">
+        <GameButton
+          type="button"
+          variant="ghost"
+          onClick={goBack}
+          disabled={step === 0}
+          silent
+        >
+          Back
         </GameButton>
+        {isLastStep ? (
+          <GameButton type="submit" variant="primary" disabled={submitting}>
+            {submitting ? 'Saving…' : submitLabel}
+          </GameButton>
+        ) : (
+          <GameButton type="button" variant="primary" onClick={goNext} silent>
+            Next
+          </GameButton>
+        )}
       </div>
     </form>
   )

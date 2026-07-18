@@ -110,9 +110,3 @@
   );
 }
 
-@media (pointer: fine) {
-  .banana-cursor,
-  .banana-cursor * {
-    cursor: none !important;
-  }
-}

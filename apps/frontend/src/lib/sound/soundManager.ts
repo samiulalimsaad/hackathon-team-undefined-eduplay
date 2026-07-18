@@ -70,6 +70,8 @@ const PRESETS: Record<SoundEventId, BeepStep | BeepStep[]> = {
  */
 export class SoundManager {
   private muted = false
+  /** True for the remainder of the current click's bubble phase after any explicit play(). */
+  private manualPending = false
 
   setMuted(muted: boolean) {
     this.muted = muted
@@ -78,5 +80,20 @@ export class SoundManager {
   play(eventId: SoundEventId) {
     if (this.muted) return
     beep(PRESETS[eventId])
+    this.manualPending = true
+    setTimeout(() => {
+      this.manualPending = false
+    }, 0)
+  }
+
+  /**
+   * Called by the global click fallback (see SoundProvider) to check whether
+   * this click already triggered an explicit play() further down the bubble
+   * — if so, consume the flag and skip the generic click sound.
+   */
+  consumeManualPending(): boolean {
+    const was = this.manualPending
+    this.manualPending = false
+    return was
   }
 }

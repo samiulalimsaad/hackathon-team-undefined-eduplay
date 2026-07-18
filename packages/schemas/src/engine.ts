@@ -178,11 +178,11 @@ export const ENGINE_META: Record<Engine, { name: string; description: string; ic
   },
   "maze-explorer": {
     name: "Maze Explorer",
-    description: "Walk the maze from start to exit, dodging traps and grabbing bonus items",
+    description: "Walk a grid maze whose cells are labeled with the topic's steps — every step you take is a concept",
     icon: "🧭",
     howToPlay: {
-      en: "You start at the S tile. Click a neighboring tile to step onto it — you can only move up, down, left, or right into open cells. Avoid the red trap tiles! Gold star tiles are bonus collectibles — grab them for extra points. Reach the E tile before you run out of moves, then press Submit!",
-      bn: "আপনি S Tile থেকে শুরু করবেন। পাশের একটা Tile-এ Click করলে সেখানে যাবেন — শুধু উপর, নিচ, ডান বা বামে খোলা Cell-এ যেতে পারবেন। লাল Trap Tile এড়িয়ে চলুন! সোনালি তারকা Tile গুলো Bonus Collectible — এগুলো নিলে বাড়তি Point পাবেন। Move শেষ হওয়ার আগে E Tile-এ পৌঁছে Submit করুন!",
+      en: "You start at the S tile. Every walkable cell is labeled with a step or region of the topic you're learning (for example, the JS Event Loop maze is labeled Sync Code → Web API → Microtask Queue → Event Loop → Render). Click a neighboring tile to step onto it — you can only move up, down, left, or right into open cells. Avoid the red trap tiles! Gold star tiles are bonus collectibles — grab them for extra points. Reach the E tile before you run out of moves, then press Submit!",
+      bn: "আপনি S Tile থেকে শুরু করবেন। প্রতিটা খোলা Cell-এ আপনি যে Topic শিখছেন তার একেকটা Step বা Region-এর নাম লেখা থাকবে (যেমন JS Event Loop Maze-এ লেখা থাকবে Sync Code → Web API → Microtask Queue → Event Loop → Render)। পাশের একটা Tile-এ Click করলে সেখানে যাবেন — শুধু উপর, নিচ, ডান বা বামে খোলা Cell-এ যেতে পারবেন। লাল Trap Tile এড়িয়ে চলুন! সোনালি তারকা Tile গুলো Bonus Collectible — এগুলো নিলে বাড়তি Point পাবেন। Move শেষ হওয়ার আগে E Tile-এ পৌঁছে Submit করুন!",
     },
   },
   "hidden-object-challenge": {

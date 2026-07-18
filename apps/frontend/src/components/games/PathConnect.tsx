@@ -56,7 +56,7 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
   const progress = content.correctPath.length
     ? path.length / content.correctPath.length
     : 0
-  const canSubmit = progress > 0.01 && !gameLocked
+  const canSubmit = true
 
   const isCorrectPath = useCallback(
     (playerPath: string[]): boolean =>
@@ -66,7 +66,8 @@ export function PathConnect({ content, onComplete }: GameProps<PathConnectConten
   )
 
   const isTappable = (nodeId: string): boolean => {
-    if (outOfEnergy || canSubmit || gameLocked) return false
+    if (outOfEnergy || gameLocked) return false
+    if (path.length >= content.correctPath.length) return false
     if (path.includes(nodeId)) return false
     if (path.length === 0) return nodeId === content.startNodeId
     return adjacency.get(lastNodeId)?.has(nodeId) ?? false

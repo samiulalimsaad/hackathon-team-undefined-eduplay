@@ -11,6 +11,11 @@ export interface SceneHotspot {
   height?: number
   muted?: boolean
   label?: string
+  /** When true, the hotspot is currently clickable. The canvas renders a
+   *  soft white "breathing" ring on tappable spots so the player can see
+   *  where the interaction is. Required for TreasureHunt-style games
+   *  where hotspots carry no label. */
+  tappable?: boolean
 }
 
 export type SceneTheme = 'corkboard' | 'desk' | 'workshop' | 'shelf' | 'chalkboard'
@@ -24,6 +29,9 @@ interface SceneCanvasProps {
   disabled?: boolean
   className?: string
   sceneTheme?: SceneTheme
+  /** When set, that hotspot is rendered with a pulsing gold ring + sparkle so the
+   *  player can find it. Used by TreasureHunt to visually mark the hinted target. */
+  highlightedHotspotId?: string
 }
 
 const DEFAULT_SIZE = 6
@@ -68,6 +76,7 @@ export function SceneCanvas({
   disabled = false,
   className,
   sceneTheme,
+  highlightedHotspotId,
 }: SceneCanvasProps) {
   const reducedMotion = useReducedMotion()
 
@@ -130,6 +139,7 @@ export function SceneCanvas({
         const w = h.width ?? DEFAULT_SIZE
         const ht = h.height ?? DEFAULT_SIZE
         const hasLabel = !!h.label
+        const tappable = !!h.tappable
         const style = hasLabel ? objectStyles.get(h.id) : undefined
 
         return (
@@ -256,9 +266,72 @@ export function SceneCanvas({
               </div>
             )}
 
-            {/* Invisible hotspot (TreasureHunt — no label) */}
-            {!found && !hasLabel && (
+            {/* Invisible hotspot (TreasureHunt — no label, not tappable) */}
+            {!found && !hasLabel && !tappable && (
               <div className="h-full w-full rounded-full" />
+            )}
+
+            {/* Tappable idle pulse — soft white breathing ring on every
+                clickable spot. Lets the player see that there is something
+                to find and roughly where, without giving away content.
+                Replaced by the gold hint pulse and green ✔️ at higher
+                priority states. */}
+            {!found && tappable && highlightedHotspotId !== h.id && (
+              <motion.div
+                aria-hidden="true"
+                initial={reducedMotion ? false : { scale: 0.9, opacity: 0.3 }}
+                animate={
+                  reducedMotion
+                    ? { scale: 1, opacity: 0.35 }
+                    : { scale: [1, 1.18, 1], opacity: [0.35, 0.6, 0.35] }
+                }
+                transition={
+                  reducedMotion
+                    ? { duration: 0.2 }
+                    : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
+                }
+                className="pointer-events-none absolute inset-0 flex items-center justify-center"
+              >
+                <div
+                  className="h-full w-full rounded-full border-2 border-white/80"
+                  style={{
+                    background: 'radial-gradient(circle, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.05) 60%, transparent 100%)',
+                    boxShadow: '0 0 12px 2px rgba(255,255,255,0.35)',
+                  }}
+                />
+              </motion.div>
+            )}
+
+            {/* Hinted highlight — pulses on the targeted hotspot so the
+                player can find the next click even though the spot is
+                otherwise invisible. Shows for both labeled and unlabeled
+                hotspots; never overrides the found ✔️. */}
+            {!found && highlightedHotspotId === h.id && (
+              <motion.div
+                aria-hidden="true"
+                initial={reducedMotion ? false : { scale: 0.6, opacity: 0 }}
+                animate={
+                  reducedMotion
+                    ? { scale: 1, opacity: 1 }
+                    : { scale: [1, 1.25, 1], opacity: [0.9, 0.55, 0.9] }
+                }
+                transition={
+                  reducedMotion
+                    ? { duration: 0.2 }
+                    : { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }
+                }
+                className="pointer-events-none absolute inset-0 flex items-center justify-center"
+              >
+                <div
+                  className="h-full w-full rounded-full border-2 border-gold"
+                  style={{
+                    boxShadow: '0 0 18px 4px rgba(255, 215, 0, 0.55), inset 0 0 12px rgba(255, 215, 0, 0.35)',
+                  }}
+                />
+                <span className="absolute text-base drop-shadow-[0_0_4px_rgba(0,0,0,0.6)]">
+                  ✨
+                </span>
+              </motion.div>
             )}
 
             {/* Found state */}

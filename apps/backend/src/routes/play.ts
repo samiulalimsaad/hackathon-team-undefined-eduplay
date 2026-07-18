@@ -178,7 +178,10 @@ playRouter.post("/start", async (req, res) => {
       performanceHistory = { recentAvgScore, weakEngines };
     }
 
-    // Fetch all active game shells from DB
+    // Fetch all active game shells from DB. The `active` flag is the single
+    // source of truth for engine enable/disable — when an admin flips it off
+    // (or a seed omits it) that engine is excluded from selection here and
+    // from the public /api/game-shells listing the UI reads.
     const gameShells = await GameShellModel.find({ active: true }).lean();
     if (gameShells.length === 0) {
       return res.status(503).json({ error: "No game shells available" });
@@ -188,7 +191,7 @@ playRouter.post("/start", async (req, res) => {
     // engineId is a free string at the DB layer (no enum constraint), so filter through
     // EngineSchema here rather than trusting it — a stale/typo'd DB value would otherwise
     // crash downstream ENGINE_CATEGORIES lookups in engineSelect.ts.
-    const activeEngineIds = gameShells
+    const activeEngineIds: Engine[] = gameShells
       .map((s) => s.engineId)
       .filter((e): e is Engine => EngineSchema.safeParse(e).success);
     const validEngineIds = subtopic.validEngines?.length
@@ -200,6 +203,11 @@ playRouter.post("/start", async (req, res) => {
     if (validEngineIds.length === 0) {
       return res.status(400).json({ error: "No valid engines for this subtopic" });
     }
+
+    // Hand the active set to selectEngine as a defense-in-depth check. Every
+    // engine in `validEngineIds` is already active, so this is a no-op today;
+    // it keeps a caller from passing a stale/inactive id in the future.
+    const activeEngineIdSet = new Set<Engine>(activeEngineIds);
 
     // Use preferredEngine if provided and valid, otherwise pick deterministically
     let engineId: string;
@@ -223,7 +231,7 @@ playRouter.post("/start", async (req, res) => {
       const candidates = validEngineIds.filter((e) => !recentEngineIds.has(e));
       const pool = candidates.length > 0 ? candidates : validEngineIds;
 
-      engineId = selectEngine(pool, preferredCategories, Date.now());
+      engineId = selectEngine(pool, preferredCategories, Date.now(), activeEngineIdSet);
     }
 
     // Fetch learn card for AI context
@@ -241,7 +249,7 @@ playRouter.post("/start", async (req, res) => {
         const recentEngines = questions.slice(-2).map(q => q.engine);
         const available = validEngineIds.filter(e => !recentEngines.includes(e));
         const pool = available.length > 0 ? available : validEngineIds;
-        questionEngine = selectEngine(pool, preferredCategories, Date.now() + i);
+        questionEngine = selectEngine(pool, preferredCategories, Date.now() + i, activeEngineIdSet);
       }
 
       const questionCtx = {

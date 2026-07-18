@@ -1,11 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { motion } from 'framer-motion'
 import { useTopics } from '../api/useTopics'
 import bgImage from '../assets/image/bg.webp'
 import { TopicMap, type TopicMapNode } from '../components/ui-game'
-import { cn } from '../components/ui-game/cn'
-import { staggerContainer, staggerItem } from '../lib/motion/variants'
 
 const TOPIC_ICONS = [
   '🌿', '🌳', '🌴', '🍃', '🌺',
@@ -15,27 +12,14 @@ const TOPIC_ICONS = [
 export function TopicSelect() {
   const navigate = useNavigate()
   const { data, error, isLoading } = useTopics()
-  const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
 
   const topics = useMemo(() => data?.topics ?? [], [data])
 
-  const allCategories = useMemo(() => {
-    const cats = new Set<string>()
-    for (const topic of topics) {
-      for (const sub of topic.subtopics) {
-        for (const c of sub.categories) cats.add(c)
-      }
-    }
-    return [...cats].sort()
-  }, [topics])
-
   const mapNodes: TopicMapNode[] = useMemo(() => {
     return topics
       .map((topic, i) => {
-        const subtopics = activeCategory
-          ? topic.subtopics.filter((s) => s.categories.includes(activeCategory))
-          : topic.subtopics
+        const subtopics = topic.subtopics
         const completedCount = topic.subtopics.filter((s) => s.completed).length
         const total = topic.subtopics.length
         const progress = total > 0 ? completedCount / total : 0
@@ -62,7 +46,7 @@ export function TopicSelect() {
         }
       })
       .filter((topic) => topic.subtopics.length > 0)
-  }, [topics, activeCategory])
+  }, [topics])
 
   if (isLoading) {
     return (
@@ -103,57 +87,16 @@ export function TopicSelect() {
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
         {!detailOpen && (
-          <>
-            <div className="mb-3 shrink-0 text-center">
-              <h1 className="font-display text-3xl font-black tracking-tight">
-                <span className="bg-gradient-to-b from-gold to-glow-gold bg-clip-text text-transparent [-webkit-text-stroke:1px_rgb(var(--wood-border))]">
-                  Learning Jungle
-                </span>
-              </h1>
-              <p className="mt-1 text-sm text-cream/70">
-                Pick a branch and start your adventure
-              </p>
-            </div>
-
-            {allCategories.length > 0 && (
-              <motion.div
-                variants={staggerContainer}
-                initial="hidden"
-                animate="visible"
-                className="mb-3 shrink-0 flex flex-wrap justify-center gap-2"
-              >
-                <motion.button
-                  variants={staggerItem}
-                  type="button"
-                  onClick={() => setActiveCategory(null)}
-                  className={cn(
-                    'rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wide transition-colors',
-                    activeCategory === null
-                      ? 'border-gold bg-gold/20 text-gold'
-                      : 'border-wood-border/50 text-cream/60 hover:text-cream',
-                  )}
-                >
-                  All
-                </motion.button>
-                {allCategories.map((cat) => (
-                  <motion.button
-                    key={cat}
-                    variants={staggerItem}
-                    type="button"
-                    onClick={() => setActiveCategory(cat)}
-                    className={cn(
-                      'rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wide transition-colors',
-                      activeCategory === cat
-                        ? 'border-neon-cyan bg-neon-cyan/20 text-neon-cyan'
-                        : 'border-wood-border/50 text-cream/60 hover:text-cream',
-                    )}
-                  >
-                    {cat}
-                  </motion.button>
-                ))}
-              </motion.div>
-            )}
-          </>
+          <div className="mb-3 shrink-0 text-center">
+            <h1 className="font-display text-3xl font-black tracking-tight">
+              <span className="bg-gradient-to-b from-gold to-glow-gold bg-clip-text text-transparent [-webkit-text-stroke:1px_rgb(var(--wood-border))]">
+                Learning Jungle
+              </span>
+            </h1>
+            <p className="mt-1 text-sm text-cream/70">
+              Pick a branch and start your adventure
+            </p>
+          </div>
         )}
 
         {mapNodes.length > 0 ? (
@@ -168,7 +111,7 @@ export function TopicSelect() {
           </div>
         ) : (
           <p className="py-10 text-center text-sm text-cream/60">
-            No subtopics match “{activeCategory}” yet.
+            No subtopics available yet.
           </p>
         )}
       </div>

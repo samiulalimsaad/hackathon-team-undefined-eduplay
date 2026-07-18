@@ -11,12 +11,21 @@ const STORAGE_KEY = 'eduplay-client-prefs'
 interface StoredPrefs {
   reducedMotionOverride: boolean | null
   soundMuted: boolean
+  musicMuted: boolean
+  musicVolume: number
+}
+
+const DEFAULT_PREFS: StoredPrefs = {
+  reducedMotionOverride: null,
+  soundMuted: false,
+  musicMuted: false,
+  musicVolume: 0.7,
 }
 
 function readInitial(): StoredPrefs {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { reducedMotionOverride: null, soundMuted: false }
+    if (!raw) return DEFAULT_PREFS
     const parsed = JSON.parse(raw)
     return {
       reducedMotionOverride:
@@ -24,9 +33,14 @@ function readInitial(): StoredPrefs {
           ? parsed.reducedMotionOverride
           : null,
       soundMuted: Boolean(parsed.soundMuted),
+      musicMuted: Boolean(parsed.musicMuted),
+      musicVolume:
+        typeof parsed.musicVolume === 'number' && parsed.musicVolume >= 0 && parsed.musicVolume <= 1
+          ? parsed.musicVolume
+          : DEFAULT_PREFS.musicVolume,
     }
   } catch {
-    return { reducedMotionOverride: null, soundMuted: false }
+    return DEFAULT_PREFS
   }
 }
 
@@ -37,6 +51,8 @@ function persist(prefs: StoredPrefs) {
 interface ClientPrefsState extends StoredPrefs {
   setReducedMotionOverride: (value: boolean | null) => void
   setSoundMuted: (value: boolean) => void
+  setMusicMuted: (value: boolean) => void
+  setMusicVolume: (value: number) => void
 }
 
 export const useClientPrefsStore = create<ClientPrefsState>((set, get) => ({
@@ -50,5 +66,16 @@ export const useClientPrefsStore = create<ClientPrefsState>((set, get) => ({
     const next = { ...get(), soundMuted: value }
     persist(next)
     set({ soundMuted: value })
+  },
+  setMusicMuted: (value) => {
+    const next = { ...get(), musicMuted: value }
+    persist(next)
+    set({ musicMuted: value })
+  },
+  setMusicVolume: (value) => {
+    const clamped = Math.min(1, Math.max(0, value))
+    const next = { ...get(), musicVolume: clamped }
+    persist(next)
+    set({ musicVolume: clamped })
   },
 }))

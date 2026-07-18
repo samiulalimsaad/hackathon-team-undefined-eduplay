@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import {
   Link,
   Navigate,
@@ -10,7 +9,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { authClient } from '../api/client'
 import { useProfile } from '../api/useProfile'
 import { usePreferences } from '../api/usePreferences'
-import bananaCursor from '../assets/image/banana-cursor.png'
 import { pageTransition } from '../lib/motion/variants'
 import { cn } from './ui-game/cn'
 import {
@@ -24,57 +22,6 @@ import {
  * Authenticated app chrome ("Game HUD"): brand + nav + XP bar + gem counter +
  * theme toggle + sign out, with the active route rendered below via <Outlet/>.
  */
-function BananaCursor() {
-  const [enabled, setEnabled] = useState(false)
-  const [visible, setVisible] = useState(false)
-  const [position, setPosition] = useState({ x: 0, y: 0 })
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-
-    const media = window.matchMedia('(pointer: fine)')
-    const syncEnabled = () => setEnabled(media.matches)
-    syncEnabled()
-
-    const handleMove = (event: MouseEvent) => {
-      setVisible(true)
-      setPosition({ x: event.clientX, y: event.clientY })
-    }
-
-    const handleLeave = () => setVisible(false)
-    const handleEnter = () => setVisible(true)
-
-    media.addEventListener('change', syncEnabled)
-    window.addEventListener('mousemove', handleMove)
-    window.addEventListener('mouseout', handleLeave)
-    window.addEventListener('mouseover', handleEnter)
-
-    return () => {
-      media.removeEventListener('change', syncEnabled)
-      window.removeEventListener('mousemove', handleMove)
-      window.removeEventListener('mouseout', handleLeave)
-      window.removeEventListener('mouseover', handleEnter)
-    }
-  }, [])
-
-  if (!enabled) return null
-
-  return (
-    <img
-      src={bananaCursor}
-      alt=""
-      aria-hidden
-      className={cn(
-        'pointer-events-none fixed left-0 top-0 z-[100] w-12 select-none transition-opacity duration-75',
-        visible ? 'opacity-100' : 'opacity-0',
-      )}
-      style={{
-        transform: `translate(${position.x - 10}px, ${position.y - 6}px)`,
-      }}
-    />
-  )
-}
-
 export function AppShell() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -107,8 +54,7 @@ export function AppShell() {
   const onTopicHome = location.pathname === '/'
 
   return (
-    <div className="banana-cursor flex h-dvh flex-col overflow-hidden text-foreground">
-      <BananaCursor />
+    <div className="flex h-dvh flex-col overflow-hidden text-foreground">
       <AnimatedBackground intensity={inGameplay ? 'subtle' : 'full'} />
 
       <header className="sticky top-0 z-30 border-b-4 border-wood-border bg-gradient-to-b from-wood-dark to-wood shadow-[0_3px_8px_rgb(0,0,0/0.25)]">
@@ -129,13 +75,6 @@ export function AppShell() {
               activeProps={{ className: navActive }}
             >
               Topics
-            </Link>
-            <Link
-              to="/quickplay"
-              className={navBase}
-              activeProps={{ className: navActive }}
-            >
-              Quick Play
             </Link>
             <Link
               to="/leaderboard"

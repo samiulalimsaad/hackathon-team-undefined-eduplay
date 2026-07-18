@@ -3,13 +3,13 @@ import { useNavigate } from '@tanstack/react-router'
 import { useSWRConfig } from 'swr'
 import { ENGINE_META } from '@eduplay/schemas'
 import { startPlay } from '../api/usePlay'
-import { useGameShells, getCategoriesFromShells } from '../api/useGameShells'
 import { submitScore } from '../api/useScore'
 import { useGameStore } from '../store/gameStore'
 import { EngineRenderer } from '../components/games/EngineRenderer'
 import { LearnCard } from '../components/LearnCard'
-import { GameButton, GlassPanel } from '../components/ui-game'
+import { GameButton } from '../components/ui-game'
 import { ResultsScreen } from '../components/games/shared'
+import { useMusicManager } from '../lib/sound/musicContext'
 
 /**
  * Orchestrates the personalized play loop for one subtopic:
@@ -28,7 +28,7 @@ export function PlayFlow({
 }) {
   const navigate = useNavigate()
   const { mutate } = useSWRConfig()
-  const { data: shellsData } = useGameShells()
+  const musicManager = useMusicManager()
 
   const phase = useGameStore((s) => s.phase)
   const engine = useGameStore((s) => s.engine)
@@ -40,7 +40,6 @@ export function PlayFlow({
   const currentQuestionIndex = useGameStore((s) => s.currentQuestionIndex)
   const setPhase = useGameStore((s) => s.setPhase)
   const setScoreResponse = useGameStore((s) => s.setScoreResponse)
-  const beginPlay = useGameStore((s) => s.beginPlay)
   const startGenerating = useGameStore((s) => s.startGenerating)
   const setPlay = useGameStore((s) => s.setPlay)
   const setError = useGameStore((s) => s.setError)
@@ -49,7 +48,6 @@ export function PlayFlow({
   const reset = useGameStore((s) => s.reset)
 
   const [submitting, setSubmitting] = useState(false)
-  const [selectedCategory, setSelectedCategory] = useState<string>('any')
 
   const begunFor = useRef<string | null>(null)
 
@@ -74,18 +72,14 @@ export function PlayFlow({
     [subtopicId, startGenerating, setPlay, setError],
   )
 
-  // Enter the selecting step once per subtopic.
+  // Auto-generate once per subtopic — the AI always picks the game from the
+  // learner's profile; initialCategory/initialEngine only carry an explicit
+  // override from Quick Play.
   useEffect(() => {
     if (!subtopicId || begunFor.current === subtopicId) return
     begunFor.current = subtopicId
-
-    // If initial values provided, skip selecting and auto-generate
-    if (initialCategory || initialEngine) {
-      void generate(initialCategory, initialEngine)
-    } else {
-      beginPlay(subtopicId)
-    }
-  }, [subtopicId, beginPlay, generate, initialCategory, initialEngine])
+    void generate(initialCategory, initialEngine)
+  }, [subtopicId, generate, initialCategory, initialEngine])
 
   const handlePlayComplete = async (result: unknown) => {
     if (!playId) return
@@ -115,15 +109,38 @@ export function PlayFlow({
     }
   }, [phase, mutate])
 
+  // Duck background music for a game-start sting; the game-finish sting then
+  // covers the results popup and learn card, and background music only
+  // resumes once the learner leaves that screen (Play again / Back to topics).
+  const prevPhase = useRef(phase)
+  useEffect(() => {
+    if (phase === 'play' && prevPhase.current !== 'play') {
+      musicManager.playGameStart()
+    }
+    if (phase === 'done' && prevPhase.current !== 'done') {
+      musicManager.playGameFinish()
+    }
+    if (phase !== 'learn' && prevPhase.current === 'learn') {
+      musicManager.resumeBackground()
+    }
+    prevPhase.current = phase
+  }, [phase, musicManager])
+
+  // Resume background music if the learner navigates away while still on the
+  // results popup / learn card (e.g. closing the tab, going back).
+  useEffect(() => {
+    return () => {
+      if (prevPhase.current === 'done' || prevPhase.current === 'learn') {
+        musicManager.resumeBackground()
+      }
+    }
+  }, [musicManager])
+
   const handleBackToTopics = () => {
     reset()
     begunFor.current = null
     navigate({ to: '/' })
   }
-
-  const categories = shellsData?.gameShells
-    ? getCategoriesFromShells(shellsData.gameShells)
-    : []
 
   const totalQuestions = questions.length
   const progressText = totalQuestions > 1
@@ -132,66 +149,6 @@ export function PlayFlow({
 
   return (
     <div className="mx-auto max-w-3xl">
-      {phase === 'selecting' && (
-        <GlassPanel className="space-y-6 p-6">
-          <div className="space-y-1">
-            <h2 className="font-display text-xl font-bold tracking-tight text-cream">
-              Choose your game style
-            </h2>
-            <p className="text-sm text-cream/85">
-              Pick a category or let AI choose the best game for you.
-            </p>
-          </div>
-
-          <fieldset className="space-y-3">
-            <legend className="text-sm font-medium text-cream">
-              Game category
-            </legend>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setSelectedCategory('any')}
-                aria-pressed={selectedCategory === 'any'}
-                className={`rounded-full border px-4 py-1.5 text-sm capitalize transition-colors ${
-                  selectedCategory === 'any'
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-wood-border/50 text-cream/80 hover:bg-black/10'
-                }`}
-              >
-                Any (AI decides)
-              </button>
-              {categories.map((c) => {
-                const active = selectedCategory === c
-                return (
-                  <button
-                    type="button"
-                    key={c}
-                    onClick={() => setSelectedCategory(c)}
-                    aria-pressed={active}
-                    className={`rounded-full border px-4 py-1.5 text-sm capitalize transition-colors ${
-                      active
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-wood-border/50 text-cream/80 hover:bg-black/10'
-                    }`}
-                  >
-                    {c}
-                  </button>
-                )
-              })}
-            </div>
-          </fieldset>
-
-          <div className="flex justify-end">
-            <GameButton
-              variant="primary"
-              onClick={() => void generate(selectedCategory)}
-            >
-              Start game
-            </GameButton>
-          </div>
-        </GlassPanel>
-      )}
-
       {phase === 'generating' && (
         <div className="flex flex-col items-center gap-4 py-16 text-center cursor-wait">
           <div className="relative h-12 w-12">
@@ -261,11 +218,7 @@ export function PlayFlow({
             <GameButton variant="secondary" onClick={() => {
               reset()
               begunFor.current = null
-              if (initialCategory || initialEngine) {
-                void generate(initialCategory, initialEngine)
-              } else {
-                beginPlay(subtopicId)
-              }
+              void generate(initialCategory, initialEngine)
             }}>
               Play again
             </GameButton>

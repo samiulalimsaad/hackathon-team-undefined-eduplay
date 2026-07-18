@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import monkeyImg from '../../assets/image/monkey.png'
+import bananaImg from '../../assets/image/banana-cursor.png'
 
 const MONKEY_OFFSET_Y = 22
 
@@ -88,20 +90,22 @@ export function BananaMonkeyCursor() {
 
   return (
     <>
-      <motion.span
+      <motion.img
+        src={monkeyImg}
+        alt=""
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[100] -translate-x-1/2 -translate-y-1/2 text-2xl"
+        draggable={false}
+        className="pointer-events-none fixed left-0 top-0 z-[100] h-8 w-8 -translate-x-1/2 -translate-y-1/2 select-none object-contain"
         style={{ x: monkeyX, y: monkeyY, opacity }}
-      >
-        🐒
-      </motion.span>
-      <motion.span
+      />
+      <motion.img
+        src={bananaImg}
+        alt=""
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[101] -translate-x-1/2 -translate-y-1/2 text-2xl"
+        draggable={false}
+        className="pointer-events-none fixed left-0 top-0 z-[101] h-6 w-6 -translate-x-1/2 -translate-y-1/2 select-none object-contain"
         style={{ x, y, opacity }}
-      >
-        🍌
-      </motion.span>
+      />
     </>
   )
 }

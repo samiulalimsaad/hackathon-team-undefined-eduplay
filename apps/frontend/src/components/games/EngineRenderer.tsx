@@ -15,6 +15,10 @@ import { PathConnect } from './PathConnect'
 import { TreasureHunt } from './TreasureHunt'
 import { MazeExplorer } from './MazeExplorer'
 import { HiddenObjectChallenge } from './HiddenObjectChallenge'
+import { PitStopOrder } from './PitStopOrder'
+import { CircuitWire } from './CircuitWire'
+import { BananaSplitRace } from './BananaSplitRace'
+import { LaneRacer } from './LaneRacer'
 
 interface EngineRendererProps {
   engine: Engine
@@ -143,6 +147,34 @@ export function EngineRenderer({
       return (
         <HiddenObjectChallenge
           content={parseContent('hidden-object-challenge', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'pit-stop-order':
+      return (
+        <PitStopOrder
+          content={parseContent('pit-stop-order', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'circuit-wire':
+      return (
+        <CircuitWire
+          content={parseContent('circuit-wire', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'banana-split-race':
+      return (
+        <BananaSplitRace
+          content={parseContent('banana-split-race', raw)}
+          onComplete={onComplete}
+        />
+      )
+    case 'lane-racer':
+      return (
+        <LaneRacer
+          content={parseContent('lane-racer', raw)}
           onComplete={onComplete}
         />
       )

@@ -1,159 +1,80 @@
 // ============================================================================
-// GAME SHELLS SEED — Inserts all 15 game engine definitions into the GameShell
-// collection. Run with `pnpm db:seed:game-shells` or call seedGameShells().
+// GAME SHELLS SEED — Mirrors the engine registry (ENGINE_META +
+// ENGINE_CATEGORIES from @eduplay/schemas) into the GameShell Mongo collection.
+// Run with `pnpm db:seed:game-shells` or call seedGameShells().
+//
+// Source of truth: `packages/schemas/src/engine.ts` (ENGINE_META, ENGINE_CATEGORIES).
+// The DB record is a thin "discovery" projection used by the AI selector and
+// the UI — never duplicate engine logic here, just project what the UI/AI need.
+//
+// Adding a new engine = add to @eduplay/schemas + re-run this seed. No code in
+// this file needs to change.
 // ============================================================================
 import "dotenv/config";
 import { connectDb } from "../src/lib/db.js";
 import { GameShellModel } from "../src/models/index.js";
+import {
+    ENGINES,
+    ENGINE_META,
+    ENGINE_CATEGORIES,
+    type Engine,
+} from "@eduplay/schemas";
 
-const GAME_SHELLS = [
-  {
-    engineId: "layout-match",
-    name: "Layout Match",
-    description: "Set CSS flex properties to match a target layout",
-    icon: "📐",
-    categories: ["puzzle", "logic"],
-    active: true,
-  },
-  {
-    engineId: "code-assembler",
-    name: "Code Assembler",
-    description: "Drag and drop shuffled code lines into the correct order",
-    icon: "🧩",
-    categories: ["puzzle", "logic"],
-    active: true,
-  },
-  {
-    engineId: "bug-hunter",
-    name: "Bug Hunter",
-    description: "Find and click the broken line of code",
-    icon: "🐛",
-    categories: ["logic", "action"],
-    active: true,
-  },
-  {
-    engineId: "memory-match",
-    name: "Memory Match",
-    description: "Flip cards to find matching concept pairs",
-    icon: "🧠",
-    categories: ["memory", "card"],
-    active: true,
-  },
-  {
-    engineId: "match-connect",
-    name: "Match Connect",
-    description: "Link items between two columns by clicking pairs",
-    icon: "🔗",
-    categories: ["puzzle", "logic"],
-    active: true,
-  },
-  {
-    engineId: "sequence-builder",
-    name: "Sequence Builder",
-    description: "Reorder shuffled steps to match how the code actually runs",
-    icon: "🔢",
-    categories: ["logic", "puzzle"],
-    active: true,
-  },
-  {
-    engineId: "sort-categorize",
-    name: "Sort & Categorize",
-    description: "Drag items into the correct category bucket",
-    icon: "🗂️",
-    categories: ["puzzle", "logic"],
-    active: true,
-  },
-  {
-    engineId: "sequence-sort",
-    name: "Sequence Sort",
-    description: "Drag shuffled steps into order on the conveyor belt",
-    icon: "🎢",
-    categories: ["puzzle", "logic"],
-    active: true,
-  },
-  {
-    engineId: "swap-pairs",
-    name: "Swap Pairs",
-    description: "Click two tiles to swap them until the grid is solved",
-    icon: "🔀",
-    categories: ["puzzle", "logic"],
-    active: true,
-  },
-  {
-    engineId: "fill-the-blank",
-    name: "Fill the Blank",
-    description: "Drag the correct word or code token into each blank",
-    icon: "📝",
-    categories: ["puzzle", "logic"],
-    active: true,
-  },
-  {
-    engineId: "jigsaw-assembly",
-    name: "Jigsaw Assembly",
-    description: "Drag each piece from the tray onto its matching slot",
-    icon: "🧷",
-    categories: ["puzzle", "logic"],
-    active: true,
-  },
-  {
-    engineId: "path-connect",
-    name: "Path Connect",
-    description: "Tap nodes in sequence to trace the correct path",
-    icon: "🕸️",
-    categories: ["puzzle", "logic"],
-    active: true,
-  },
-  {
-    engineId: "treasure-hunt",
-    name: "Treasure Hunt",
-    description: "Tap hidden clues around the scene and solve the mystery",
-    icon: "🗺️",
-    categories: ["puzzle", "logic", "action"],
-    active: true,
-  },
-  {
-    engineId: "maze-explorer",
-    name: "Maze Explorer",
-    description: "Walk the maze from start to exit, dodging traps and grabbing bonus items",
-    icon: "🧭",
-    categories: ["action", "logic", "puzzle"],
-    active: true,
-  },
-  {
-    engineId: "hidden-object-challenge",
-    name: "Hidden Object Challenge",
-    description: "Spot every target object hidden among the decoys in the scene",
-    icon: "🔍",
-    categories: ["puzzle", "memory", "action"],
-    active: true,
-  },
-];
+/** Build a GameShell row from the schema's metadata. */
+function shellFor(engine: Engine) {
+    const meta = ENGINE_META[engine];
+    return {
+        engineId: engine,
+        name: meta.name,
+        description: meta.description,
+        icon: meta.icon,
+        categories: [...ENGINE_CATEGORIES[engine]],
+    };
+}
+
+const GAME_SHELLS = ENGINES.map(shellFor);
 
 export async function seedGameShells(): Promise<void> {
-  await connectDb();
+    await connectDb();
 
-  for (const shell of GAME_SHELLS) {
-    await GameShellModel.findOneAndUpdate(
-      { engineId: shell.engineId },
-      { $set: shell },
-      { upsert: true, new: true },
+    let upserted = 0;
+    for (const shell of GAME_SHELLS) {
+        await GameShellModel.findOneAndUpdate(
+            { engineId: shell.engineId },
+            { $set: shell },
+            { upsert: true, new: true },
+        );
+        console.log(`  ✓ ${shell.engineId}`);
+        upserted += 1;
+    }
+
+    // Soft-deactivate any GameShell rows for engines that no longer exist in
+    // the registry (e.g. after renaming or retiring an engine). The row stays
+    // for analytics but won't be offered to users / AI selectors.
+    const activeEngineIds = new Set(GAME_SHELLS.map((s) => s.engineId));
+    const stale = await GameShellModel.updateMany(
+        { engineId: { $nin: [...activeEngineIds] } },
+        { $set: { active: false } },
     );
-    console.log(`  ✓ ${shell.engineId}`);
-  }
+    if (stale.modifiedCount > 0) {
+        console.log(
+            `\n  · Deactivated ${stale.modifiedCount} stale shell(s) no longer in the registry.`,
+        );
+    }
 
-  console.log(`\nSeeded ${GAME_SHELLS.length} game shells.`);
+    console.log(`\nSeeded ${upserted} game shells.`);
 }
 
 // Run directly: `tsx scripts/seed-game-shells.ts`
 const isMain =
-  process.argv[1]?.includes("seed-game-shells") ||
-  process.argv[1]?.endsWith(".ts");
+    process.argv[1]?.includes("seed-game-shells") ||
+    process.argv[1]?.endsWith(".ts");
 
 if (isMain) {
-  seedGameShells()
-    .then(() => process.exit(0))
-    .catch((err) => {
-      console.error(err);
-      process.exit(1);
-    });
+    seedGameShells()
+        .then(() => process.exit(0))
+        .catch((err) => {
+            console.error(err);
+            process.exit(1);
+        });
 }

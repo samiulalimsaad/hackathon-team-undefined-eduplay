@@ -15,6 +15,10 @@ import { PathConnectSchema } from "./pathConnect.js";
 import { TreasureHuntSchema } from "./treasureHunt.js";
 import { MazeExplorerSchema } from "./mazeExplorer.js";
 import { HiddenObjectChallengeSchema } from "./hiddenObjectChallenge.js";
+import { PitStopOrderSchema } from "./pitStopOrder.js";
+import { CircuitWireSchema } from "./circuitWire.js";
+import { BananaSplitRaceSchema } from "./bananaSplitRace.js";
+import { LaneRacerSchema } from "./laneRacer.js";
 
 /**
  * UNIVERSAL GAME ENVELOPE
@@ -158,6 +162,10 @@ export const GameEnvelopeSchema = z.discriminatedUnion("engine", [
   envelopeVariant("treasure-hunt", TreasureHuntSchema),
   envelopeVariant("maze-explorer", MazeExplorerSchema),
   envelopeVariant("hidden-object-challenge", HiddenObjectChallengeSchema),
+  envelopeVariant("pit-stop-order", PitStopOrderSchema),
+  envelopeVariant("circuit-wire", CircuitWireSchema),
+  envelopeVariant("banana-split-race", BananaSplitRaceSchema),
+  envelopeVariant("lane-racer", LaneRacerSchema),
 ]);
 export type GameEnvelope = z.infer<typeof GameEnvelopeSchema>;
 

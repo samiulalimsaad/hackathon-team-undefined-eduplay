@@ -1,9 +1,14 @@
-import { createRootRoute, Outlet } from '@tanstack/react-router'
+import {
+  createRootRoute,
+  Outlet,
+  type ErrorComponentProps,
+} from '@tanstack/react-router'
 import { AnimatedBackground } from '../components/ui-game/AnimatedBackground'
 import { BananaMonkeyCursor } from '../components/ui-game/BananaMonkeyCursor'
 import { Butterfly } from '../components/ui-game/Butterfly'
 import { CuriousMonkey } from '../components/ui-game/CuriousMonkey'
 import { SoundControlButton } from '../components/ui-game/SoundControlButton'
+import { GlobalErrorPage } from '../components/GlobalErrorPage'
 
 /**
  * Root route — renders the matched child route, plus app-wide overlays:
@@ -13,6 +18,7 @@ import { SoundControlButton } from '../components/ui-game/SoundControlButton'
  * button.
  */
 export const Route = createRootRoute({
+  errorComponent: RootErrorComponent,
   component: () => (
     <>
       <AnimatedBackground />
@@ -24,3 +30,14 @@ export const Route = createRootRoute({
     </>
   ),
 })
+
+function RootErrorComponent({ error, reset }: ErrorComponentProps) {
+  return (
+    <GlobalErrorPage
+      error={error}
+      onRetry={reset}
+      title="This screen crashed"
+      description="We couldn't finish loading this page. Try rendering it again, reload the app, or head back home."
+    />
+  )
+}

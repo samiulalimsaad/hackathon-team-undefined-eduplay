@@ -13,7 +13,6 @@ import {
   GlassPanel,
 } from '../components/ui-game'
 import WoodFrameButton from '../components/ui-game/WoodFrameButton'
-import bgImage from '../assets/image/bg.webp'
 import {
   fadeUp,
   staggerContainer,
@@ -56,8 +55,9 @@ const PRIMARY_FORM_ID: Record<Step, string> = {
 
 /**
  * One-time onboarding wizard framed as a two-quest jungle adventure.
- * The page wears the same bg.webp + dark overlay as TopicSelect so the
- * learner feels like they're already inside the game world.
+ * The global AnimatedBackground (mounted in the root route) provides the
+ * bg.webp + dark overlay for every page, so this view only renders its
+ * own content on top of it.
  */
 export function Onboarding() {
   const navigate = useNavigate()
@@ -112,20 +112,6 @@ export function Onboarding() {
 
   return (
     <div className="game-scrollbar relative flex h-full min-h-0 flex-col overflow-y-auto overflow-x-hidden pr-1 py-4">
-      {/* Full-viewport jungle background — `fixed` so it spans the
-          entire screen even though the AppShell constrains the page
-          content. Layers stacked with z-index match TopicSelect. */}
-      <div className="pointer-events-none fixed inset-0 -z-0">
-        <img
-          src={bgImage}
-          alt=""
-          aria-hidden
-          className="h-full w-full object-cover opacity-44"
-        />
-        <div className="absolute inset-0 bg-[rgb(8_16_12_/_0.82)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgb(var(--neon-cyan)_/_0.10),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgb(var(--gold)_/_0.10),_transparent_28%)]" />
-      </div>
-
       <div className="relative z-10 mx-auto flex w-full max-w-2xl flex-col">
         {/* Header: gold title + quest stepper */}
         <motion.div

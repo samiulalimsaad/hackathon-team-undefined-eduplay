@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTopics } from '../api/useTopics'
-import bgImage from '../assets/image/bg.webp'
 import { TopicMap, type TopicMapNode } from '../components/ui-game'
 
 const TOPIC_ICONS = [
@@ -74,17 +73,6 @@ export function TopicSelect() {
 
   return (
     <div className="game-scrollbar relative flex h-full min-h-0 flex-col overflow-y-auto overflow-x-hidden pr-1 pt-2">
-      <div className="pointer-events-none absolute inset-0">
-        <img
-          src={bgImage}
-          alt=""
-          aria-hidden
-          className="h-full w-full object-cover opacity-44"
-        />
-        <div className="absolute inset-0 bg-[rgb(8_16_12_/_0.82)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgb(var(--neon-cyan)_/_0.08),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgb(var(--gold)_/_0.08),_transparent_28%)]" />
-      </div>
-
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
         {!detailOpen && (
           <div className="mb-3 shrink-0 text-center">
